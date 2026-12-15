@@ -24,6 +24,11 @@ from basic_image_report_v2 import generate_basic_report_images
 
 
 def run(order_path: Path, out_dir: Path, require_final: bool = False):
+    # A pipeline rerun must revoke the local operator application's approval,
+    # even when invoked outside its review endpoint.
+    if out_dir.name == "delivery" and order_path.parent == out_dir.parent:
+        (out_dir.parent / "delivery_approval.json").unlink(missing_ok=True)
+        (out_dir.parent / f"{out_dir.parent.name}.zip").unlink(missing_ok=True)
     order = json.loads(order_path.read_text(encoding="utf-8"))
     result = process(order)
     out_dir.mkdir(parents=True, exist_ok=True)

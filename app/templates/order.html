@@ -10,6 +10,7 @@
   <main class="shell">
     <div class="topline"><a href="/">← New assessment</a><span>{{ order.order_id }}</span></div>
     {% if message %}<div class="alert success">{{ message }}</div>{% endif %}
+    <p>Delivery status: {{ delivery_state | replace('_', ' ') }}</p>
 
     <section class="hero result-hero">
       <div>
