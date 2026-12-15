@@ -86,16 +86,21 @@
     </section>
 
     <section class="card">
-      <div class="section-title"><div><span>03</span><h2>Delivery files</h2></div><p>Download individual files or the complete package as one ZIP.</p></div>
+      <div class="section-title"><div><span>03</span><h2>Approved customer deliverables</h2></div><p>Only customer deliverables are included in these downloads.</p></div>
       {% if files %}
       <div class="actions" style="justify-content:flex-end; margin-bottom:16px;">
         <a class="primary" href="/order/{{ order.order_id }}/download-all" style="text-decoration:none; display:inline-block;">Download all as {{ order.order_id }}.zip</a>
       </div>
       {% endif %}
+      {% if not files %}<p>Customer downloads are unavailable until review is complete and the current delivery is explicitly approved.</p>{% endif %}
       <div class="file-list">
       {% for filename in files %}<a href="/order/{{ order.order_id }}/download/{{ filename }}">{{ filename }} <span>Download</span></a>{% endfor %}
       </div>
     </section>
+
+    {% if delivery_message %}
+    <section class="card"><h2>Fiverr delivery message — internal operator information</h2><pre class="offer">{{ delivery_message }}</pre></section>
+    {% endif %}
 
     {% if offer %}
     <section class="card">

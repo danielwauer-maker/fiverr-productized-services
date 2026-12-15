@@ -38,6 +38,11 @@ Runtime data is stored under:
 
 This directory is ignored by Git and must never be committed. It can contain customer project files and generated delivery artifacts.
 
+## Customer exports and operator information
+Only an explicitly approved current assessment can be downloaded. Basic exports contain the final PDF and five Basic PNG pages; Standard and Premium exports contain the final PDF. The Fiverr delivery message and optimization offer are shown separately as internal operator information and are not customer ZIP contents. Orders approved by an earlier application version need to be finalized again. Generated operator files are stored in the delivery/internal directory; customer reports are stored in delivery/customer. The customer download policy restricts access to the approved set.
+
+Review, finalization and export operations for the same order are mutually exclusive. If the application or a pipeline process is interrupted, an empty lock directory may remain under `local_runtime/orders/.order-locks/<ORDER-ID>`. After verifying that no operation for that order is running, the operator can remove that empty directory and retry. Never remove a lock while an operation is active.
+
 ## Safety guardrails
 - ZIP extraction blocks path traversal.
 - Only one PBIP project per uploaded ZIP is accepted.

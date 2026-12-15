@@ -56,7 +56,8 @@ class DeliveryApprovalTests(unittest.TestCase):
     def test_explicit_finalization_allows_downloads(self):
         self.approve()
         self.assertEqual(app.download_all('TEST-STD-001').status_code, 200)
-        self.assertEqual(app.download('TEST-STD-001', 'fiverr_delivery_message.txt').status_code, 200)
+        self.assertEqual(app.download('TEST-STD-001', 'Power_BI_Health_Assessment_TEST-STD-001.pdf').status_code, 200)
+        self.assertEqual(app.download('TEST-STD-001', 'fiverr_delivery_message.txt').status_code, 303)
 
     def test_initial_unresolved_review_blocks_finalization(self):
         order = json.loads(self.original_order)
@@ -94,7 +95,7 @@ class DeliveryApprovalTests(unittest.TestCase):
             evidence.write_bytes(original)
         self.assertNotEqual(self.state(), 'delivery_approved')
         self.approve()
-        (self.delivery / 'fiverr_delivery_message.txt').write_text('modified', encoding='utf-8')
+        (self.delivery / 'internal' / 'fiverr_delivery_message.txt').write_text('modified', encoding='utf-8')
         self.assertNotEqual(self.state(), 'delivery_approved')
 
     def test_failed_generation_invalidates_existing_approval(self):
@@ -111,7 +112,7 @@ class DeliveryApprovalTests(unittest.TestCase):
 
     def test_missing_required_output_blocks_approval(self):
         with patch.object(app, 'run', return_value={}):
-            (self.delivery / 'fiverr_delivery_message.txt').unlink()
+            (self.delivery / 'internal' / 'fiverr_delivery_message.txt').unlink()
             app.finalize('TEST-STD-001')
         self.assertNotEqual(self.state(), 'delivery_approved')
 

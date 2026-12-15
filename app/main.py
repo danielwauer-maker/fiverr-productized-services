@@ -2,13 +2,17 @@ from __future__ import annotations
 
 import json
 import hashlib
+import io
+import os
 import re
 import shutil
+import tempfile
 import zipfile
+from functools import wraps
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import Response, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.datastructures import UploadFile
@@ -20,8 +24,9 @@ RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
 
 import sys
 sys.path.insert(0, str(ROOT / "engine"))
-from run_delivery import run  # noqa: E402
+from run_delivery import run as run_pipeline  # noqa: E402
 from process_order import process  # noqa: E402
+from order_lock import order_lock  # noqa: E402
 from PIL import Image  # noqa: E402
 
 app = FastAPI(title="Power BI Audit Center", docs_url=None, redoc_url=None)
@@ -73,6 +78,45 @@ def order_paths(order_id: str) -> tuple[Path, Path, Path]:
     return base, base / "order.json", base / "delivery"
 
 
+def guarded(function):
+    @wraps(function)
+    def wrapper(order_id, *args, **kwargs):
+        with order_lock(order_paths(order_id)[0]):
+            return function(order_id, *args, **kwargs)
+    return wrapper
+
+
+def guarded_http(function):
+    @wraps(function)
+    def wrapper(order_id, *args, **kwargs):
+        try:
+            with order_lock(order_paths(order_id)[0]):
+                return function(order_id, *args, **kwargs)
+        except BlockingIOError:
+            return Response("Another order operation is in progress", status_code=409)
+    return wrapper
+
+
+def guarded_async(function):
+    @wraps(function)
+    async def wrapper(request, order_id=None):
+        if order_id is None:
+            form = await request.form()
+            try:
+                order_id = sanitize_order_id(str(form.get("order_id", "")))
+            except ValueError:
+                return await function(request)
+            args = (request,)
+        else:
+            args = (request, order_id)
+        try:
+            with order_lock(order_paths(order_id)[0]):
+                return await function(*args)
+        except BlockingIOError:
+            return Response("Another order operation is in progress", status_code=409)
+    return wrapper
+
+
 def load_json(path: Path, default=None):
     if not path.exists():
         return default
@@ -105,15 +149,101 @@ def input_fingerprint(order: dict) -> str:
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def approval_fingerprint(order_path: Path, delivery: Path) -> str:
+def customer_artifact_names(order: dict) -> list[str]:
+    order_id = order.get("order_id", "")
+    if sanitize_order_id(order_id) != order_id:
+        raise ValueError("Invalid order ID")
+    package = order.get("package")
+    if package not in PACKAGE_LABELS:
+        raise ValueError("Unknown package")
+    names = [f"Power_BI_Health_Assessment_{order_id}.pdf"]
+    if package == "basic":
+        names += ["01_basic_cover.png", "02_basic_executive_summary.png",
+                  "03_basic_detailed_findings.png", "04_basic_dashboard_model_assessment.png",
+                  "05_basic_prioritized_action_plan.png"]
+    return names
+
+
+def internal_directory(delivery: Path) -> Path:
+    """Keep old orders readable; approval always requires the new layout."""
+    internal = delivery / "internal"
+    return internal if (internal / "processed_assessment.json").is_file() else delivery
+
+
+def run(order_path: Path, delivery: Path, require_final: bool = False):
+    """Generate operator files separately and publish only known report files."""
+    with order_lock(order_path.parent):
+        invalidate_approval(order_path.parent)
+        internal = delivery / "internal"
+        customer = delivery / "customer"
+        if delivery.is_symlink() or internal.is_symlink() or customer.is_symlink():
+            raise ValueError("Unsafe delivery directory")
+        internal.mkdir(parents=True, exist_ok=True)
+        customer.mkdir(parents=True, exist_ok=True)
+        if any(path.is_symlink() for path in internal.rglob("*")):
+            raise ValueError("Unsafe link in internal delivery directory")
+        manifest = run_pipeline(order_path, internal, require_final=require_final)
+        order = load_json(order_path)
+        names = customer_artifact_names(order)
+        # Draft reports remain internal. Basic image pages are customer files
+        # only for a complete assessment; downloads still require approval.
+        if manifest.get("final_ready") is True:
+            for name in names:
+                source = internal / name
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError("Required generated report is missing")
+                data = source.read_bytes()
+                fd, temporary = tempfile.mkstemp(prefix=".report-", dir=customer)
+                try:
+                    with os.fdopen(fd, "wb") as output:
+                        output.write(data)
+                    os.replace(temporary, customer / name)
+                finally:
+                    if os.path.exists(temporary):
+                        os.unlink(temporary)
+                source.unlink()
+        return manifest
+
+
+def read_customer_artifacts(order: dict, delivery: Path) -> dict[str, bytes]:
+    if delivery.is_symlink() or not delivery.is_dir() or (delivery / "customer").is_symlink():
+        raise ValueError("Unsafe delivery directory")
+    delivery = delivery / "customer"
+    if not delivery.is_dir():
+        raise ValueError("Customer delivery directory is missing")
+    artifacts = {}
+    for name in customer_artifact_names(order):
+        path = delivery / name
+        if path.is_symlink() or not path.is_file() or path.resolve().parent != delivery.resolve():
+            raise ValueError("Required deliverable is missing or unsafe")
+        # Reject a symlink introduced between the path check and open where supported.
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+        with os.fdopen(os.open(path, flags), "rb") as source:
+            data = source.read()
+        if not data:
+            raise ValueError("Empty deliverable")
+        if name.endswith(".pdf") and (not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]):
+            raise ValueError("Invalid PDF report")
+        if name.endswith(".png"):
+            with Image.open(io.BytesIO(data)) as image:
+                if image.format != "PNG":
+                    raise ValueError("Invalid PNG report")
+                image.verify()
+        artifacts[name] = data
+    return artifacts
+
+
+def approval_fingerprint(order_path: Path, delivery: Path, artifacts: dict[str, bytes] | None = None) -> str:
     """Re-evaluate current evidence and bind approval to outputs and their bytes.
 
     An absent, inconsistent or unreadable input makes approval unverifiable.
-    This does not make the legacy archive-all export safe for release.
     """
     order = load_json(order_path)
-    result = load_json(delivery / "processed_assessment.json")
-    manifest = load_json(delivery / "delivery_manifest.json")
+    internal = delivery / "internal"
+    if internal.is_symlink() or not internal.is_dir():
+        raise ValueError("Internal delivery directory is missing or unsafe")
+    result = load_json(internal / "processed_assessment.json")
+    manifest = load_json(internal / "delivery_manifest.json")
     if not isinstance(order, dict) or not isinstance(result, dict) or not isinstance(manifest, dict):
         raise ValueError("Missing assessment or delivery metadata")
     before = input_fingerprint(order)
@@ -127,48 +257,36 @@ def approval_fingerprint(order_path: Path, delivery: Path) -> str:
             manifest.get("package") != order.get("package") or
             manifest.get("review_required") != 0 or manifest.get("final_ready") is not True):
         raise ValueError("Delivery manifest is inconsistent")
-    report = f"Power_BI_Health_Assessment_{sanitize_order_id(order['order_id'])}.pdf"
+    names = customer_artifact_names(order)
+    report = names[0]
     if manifest.get("customer_report") != report:
         raise ValueError("Invalid report name")
-    names = [report, "fiverr_delivery_message.txt"]
     if order.get("package") == "basic":
-        images = ["01_basic_cover.png", "02_basic_executive_summary.png",
-                  "03_basic_detailed_findings.png", "04_basic_dashboard_model_assessment.png",
-                  "05_basic_prioritized_action_plan.png"]
-        if manifest.get("basic_report_images") != images:
+        if manifest.get("basic_report_images") != names[1:]:
             raise ValueError("Basic report pages are incomplete")
-        names += images
-    hashes = {}
-    for name in names:
-        path = delivery / name
-        if path.is_symlink() or not path.is_file() or path.resolve().parent != delivery.resolve():
-            raise ValueError("Required deliverable is missing or unsafe")
-        data = path.read_bytes()
-        if not data:
-            raise ValueError("Empty deliverable")
-        if name.endswith(".pdf") and (not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]):
-            raise ValueError("Invalid PDF report")
-        if name.endswith(".png"):
-            with Image.open(path) as image:
-                if image.format != "PNG":
-                    raise ValueError("Invalid PNG report")
-                image.verify()
-        hashes[name] = hashlib.sha256(data).hexdigest()
-    payload = {"input_fingerprint": before, "assessment": current, "manifest": manifest, "deliverables": hashes}
+    artifacts = read_customer_artifacts(order, delivery) if artifacts is None else artifacts
+    if list(artifacts) != names:
+        raise ValueError("Customer artifact set does not match package")
+    hashes = {name: hashlib.sha256(data).hexdigest() for name, data in artifacts.items()}
+    message = internal / "fiverr_delivery_message.txt"
+    if message.is_symlink() or not message.is_file() or not message.stat().st_size:
+        raise ValueError("Operator delivery message is missing or unsafe")
+    payload = {"input_fingerprint": before, "assessment": current, "manifest": manifest,
+               "deliverables": hashes, "operator_message": hashlib.sha256(message.read_bytes()).hexdigest()}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def delivery_state(order_path: Path, delivery: Path) -> str:
     try:
-        result = load_json(delivery / "processed_assessment.json", {})
+        result = load_json(internal_directory(delivery) / "processed_assessment.json", {})
         review = result.get("review", {})
         if review.get("review_required_count") != 0 or review.get("review_required"):
             invalidate_approval(order_path.parent)
             return "review_required"
         fingerprint = approval_fingerprint(order_path, delivery)
         approval = load_json(order_path.parent / "delivery_approval.json", {})
-        if approval == {"version": 1, "fingerprint": fingerprint}:
+        if approval == {"version": 2, "fingerprint": fingerprint}:
             return "delivery_approved"
     except (Exception, SystemExit):
         pass  # Legacy, corrupt and changed orders fail closed.
@@ -176,34 +294,84 @@ def delivery_state(order_path: Path, delivery: Path) -> str:
     return "review_complete_not_approved"
 
 
+@guarded
 def build_delivery_zip(order_id: str) -> Path:
-    """Create a fresh ZIP containing every generated delivery file for this order."""
+    """Atomically publish a ZIP built exclusively from a verified snapshot."""
     clean_id = sanitize_order_id(order_id)
-    base, _, delivery = order_paths(clean_id)
-    if not delivery.exists():
-        raise FileNotFoundError("Delivery directory does not exist.")
+    if clean_id != order_id:
+        raise ValueError("Invalid order ID")
+    base, _, _ = order_paths(clean_id)
+    data = customer_zip_bytes(order_id)
     zip_path = base / f"{clean_id}.zip"
-    zip_path.unlink(missing_ok=True)
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(delivery.rglob("*")):
-            if path.is_file():
-                archive.write(path, arcname=str(path.relative_to(delivery)))
+    fd, temporary = tempfile.mkstemp(prefix=".customer-zip-", dir=base)
+    try:
+        with os.fdopen(fd, "wb") as output:
+            output.write(data)
+        # Verify again before publication; an intervening invalidation fails closed.
+        if approved_snapshot(order_id) != read_zip_artifacts(data):
+            raise ValueError("Delivery changed during ZIP generation")
+        os.replace(temporary, zip_path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
     return zip_path
 
 
+@guarded
+def approved_snapshot(order_id: str) -> dict[str, bytes]:
+    if sanitize_order_id(order_id) != order_id:
+        raise ValueError("Invalid order ID")
+    base, order_path, delivery = order_paths(order_id)
+    approval_path = base / "delivery_approval.json"
+    if delivery_state(order_path, delivery) != "delivery_approved":
+        raise ValueError("Delivery is not approved")
+    approval = load_json(approval_path, {})
+    order = load_json(order_path)
+    if not isinstance(order, dict) or order.get("order_id") != order_id:
+        raise ValueError("Invalid order")
+    artifacts = read_customer_artifacts(order, delivery)
+    fingerprint = approval_fingerprint(order_path, delivery, artifacts)
+    if approval != {"version": 2, "fingerprint": fingerprint} or load_json(approval_path, {}) != approval:
+        raise ValueError("Delivery is not approved")
+    # Check that the files still match the exact bytes that will be sent.
+    if read_customer_artifacts(load_json(order_path), delivery) != artifacts:
+        raise ValueError("Delivery changed during export")
+    if approval_fingerprint(order_path, delivery, artifacts) != fingerprint or load_json(approval_path, {}) != approval:
+        raise ValueError("Approval changed during export")
+    return artifacts
+
+
+@guarded
+def customer_zip_bytes(order_id: str) -> bytes:
+    artifacts = approved_snapshot(order_id)
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, data in artifacts.items():
+            archive.writestr(name, data)
+    if approved_snapshot(order_id) != artifacts:
+        raise ValueError("Delivery changed during export")
+    return output.getvalue()
+
+
+def read_zip_artifacts(data: bytes) -> dict[str, bytes]:
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
+@guarded
 def order_view_context(order_id: str, message: str | None = None) -> dict:
     base, order_path, delivery = order_paths(order_id)
     order = load_json(order_path, {})
-    result = load_json(delivery / "processed_assessment.json", {})
-    manifest = load_json(delivery / "delivery_manifest.json", {})
-    review_payload = load_json(delivery / "review_required.json", {"items": []}) or {"items": []}
-    offer_path = delivery / "optimization_offer.md"
+    internal = internal_directory(delivery)
+    result = load_json(internal / "processed_assessment.json", {})
+    manifest = load_json(internal / "delivery_manifest.json", {})
+    review_payload = load_json(internal / "review_required.json", {"items": []}) or {"items": []}
+    offer_path = internal / "optimization_offer.md"
     offer = offer_path.read_text(encoding="utf-8") if offer_path.exists() else ""
-    files = []
-    if delivery.exists():
-        for p in sorted(delivery.iterdir()):
-            if p.is_file() and p.name not in {"processed_assessment.json", "review_required.json"}:
-                files.append(p.name)
+    state = delivery_state(order_path, delivery)
+    files = customer_artifact_names(order) if state == "delivery_approved" else []
+    message_path = internal / "fiverr_delivery_message.txt"
+    delivery_message = message_path.read_text(encoding="utf-8") if message_path.is_file() and not message_path.is_symlink() else ""
     return {
         "order": order,
         "result": result,
@@ -211,9 +379,10 @@ def order_view_context(order_id: str, message: str | None = None) -> dict:
         "review_items": review_payload.get("items", []),
         "offer": offer,
         "files": files,
+        "delivery_message": delivery_message,
         "message": message,
         "package_labels": PACKAGE_LABELS,
-        "delivery_state": delivery_state(order_path, delivery),
+        "delivery_state": state,
     }
 
 
@@ -232,6 +401,7 @@ def home(request: Request):
 
 
 @app.post("/analyze")
+@guarded_async
 async def analyze_order(request: Request):
     form = await request.form()
     try:
@@ -299,11 +469,15 @@ async def analyze_order(request: Request):
 
 @app.get("/order/{order_id}", response_class=HTMLResponse)
 def view_order(request: Request, order_id: str, finalized: int = 0):
-    context = order_view_context(order_id, "Final delivery generated." if finalized else None)
+    try:
+        context = order_view_context(order_id, "Final delivery generated." if finalized else None)
+    except BlockingIOError:
+        return Response("Another order operation is in progress", status_code=409)
     return templates.TemplateResponse(request=request, name="order.html", context=context)
 
 
 @app.post("/order/{order_id}/review")
+@guarded_async
 async def save_review(request: Request, order_id: str):
     form = await request.form()
     base, order_path, delivery = order_paths(order_id)
@@ -311,7 +485,7 @@ async def save_review(request: Request, order_id: str):
     order = load_json(order_path)
     if not order:
         return RedirectResponse("/", status_code=303)
-    review_payload = load_json(delivery / "review_required.json", {"items": []})
+    review_payload = load_json(internal_directory(delivery) / "review_required.json", {"items": []})
     decisions = {x["rule_id"]: x for x in order.get("confirmed_findings", [])}
     for item in review_payload.get("items", []):
         rid = item["rule_id"]
@@ -333,6 +507,7 @@ async def save_review(request: Request, order_id: str):
 
 
 @app.post("/order/{order_id}/finalize")
+@guarded_http
 def finalize(order_id: str):
     base, order_path, delivery = order_paths(order_id)
     invalidate_approval(base)
@@ -344,7 +519,7 @@ def finalize(order_id: str):
         fingerprint = approval_fingerprint(order_path, delivery)
         approval_path = base / "delivery_approval.json"
         temporary = base / "delivery_approval.tmp"
-        temporary.write_text(json.dumps({"version": 1, "fingerprint": fingerprint}) + "\n", encoding="utf-8")
+        temporary.write_text(json.dumps({"version": 2, "fingerprint": fingerprint}) + "\n", encoding="utf-8")
         temporary.replace(approval_path)
         return RedirectResponse(f"/order/{order_id}?finalized=1", status_code=303)
     except (Exception, SystemExit):
@@ -353,39 +528,37 @@ def finalize(order_id: str):
 
 
 @app.get("/order/{order_id}/download/{filename}")
+@guarded_http
 def download(order_id: str, filename: str):
-    _, order_path, delivery = order_paths(order_id)
-    if delivery_state(order_path, delivery) != "delivery_approved":
+    try:
+        artifacts = approved_snapshot(order_id)
+        if filename not in artifacts:
+            raise ValueError("Not a customer deliverable")
+        data = artifacts[filename]
+    except (Exception, SystemExit):
         return RedirectResponse(f"/order/{order_id}", status_code=303)
-    safe_name = Path(filename).name
-    path = (delivery / safe_name).resolve()
-    if delivery.resolve() not in path.parents or not path.exists() or not path.is_file():
-        return RedirectResponse(f"/order/{order_id}", status_code=303)
-    return FileResponse(
-        path,
-        filename=safe_name,
-        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
+    return Response(
+        data, media_type="application/pdf" if filename.endswith(".pdf") else "image/png",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
 
 @app.get("/order/{order_id}/download-all")
+@guarded_http
 def download_all(order_id: str):
-    _, order_path, delivery = order_paths(order_id)
-    if delivery_state(order_path, delivery) != "delivery_approved":
-        return RedirectResponse(f"/order/{order_id}", status_code=303)
     try:
-        zip_path = build_delivery_zip(order_id)
-    except (ValueError, FileNotFoundError):
+        data = customer_zip_bytes(order_id)
+    except (Exception, SystemExit):
         return RedirectResponse(f"/order/{order_id}", status_code=303)
-    return FileResponse(
-        zip_path,
-        filename=f"{sanitize_order_id(order_id)}.zip",
+    return Response(
+        data,
         media_type="application/zip",
-        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
+        headers={"Content-Disposition": f'attachment; filename="{order_id}.zip"', "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
 
 @app.post("/order/{order_id}/delete")
+@guarded_http
 def delete_order(order_id: str):
     base, _, _ = order_paths(order_id)
     if base.exists():
