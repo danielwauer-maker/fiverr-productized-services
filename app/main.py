@@ -174,6 +174,12 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
     """Generate operator files separately and publish only known report files."""
     with order_lock(order_path.parent):
         invalidate_approval(order_path.parent)
+        order = load_json(order_path)
+        project = Path(order["project_path"]).expanduser().resolve()
+        project_root = project.parent if project.is_file() else project
+        output_root = delivery.resolve()
+        if project_root == output_root or project_root in output_root.parents or output_root in project_root.parents:
+            raise ValueError("The customer project and delivery directories must not overlap")
         internal = delivery / "internal"
         customer = delivery / "customer"
         if delivery.is_symlink() or internal.is_symlink() or customer.is_symlink():
@@ -183,7 +189,6 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
         if any(path.is_symlink() for path in internal.rglob("*")):
             raise ValueError("Unsafe link in internal delivery directory")
         manifest = run_pipeline(order_path, internal, require_final=require_final)
-        order = load_json(order_path)
         names = customer_artifact_names(order)
         # Draft reports remain internal. Basic image pages are customer files
         # only for a complete assessment; downloads still require approval.

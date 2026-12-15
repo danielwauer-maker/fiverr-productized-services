@@ -129,6 +129,17 @@ class DeliveryZipTests(unittest.TestCase):
         app.run_pipeline(order_path, delivery / 'internal')
         self.assertEqual(app.download_all(order_id).status_code, 303)
 
+    def test_project_inside_delivery_is_never_modified(self):
+        order_id, _, order_path, delivery, order = self.make_order('standard')
+        project = delivery / 'customer-project'
+        project.mkdir(exist_ok=True)
+        source = project / 'Customer.pbip'
+        source.write_text('original', encoding='utf-8')
+        order['project_path'] = str(source)
+        order_path.write_text(json.dumps(order), encoding='utf-8')
+        self.assertNotIn('finalized=1', app.finalize(order_id).headers['location'])
+        self.assertEqual(source.read_text(encoding='utf-8'), 'original')
+
     def test_asgi_customer_routes_enforce_policy(self):
         order_id, _, _, _, order = self.make_order('standard')
         async def request(path):
