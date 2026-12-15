@@ -10,9 +10,14 @@
   <main class="shell">
     <div class="topline"><a href="/">← New assessment</a><span>{{ order.order_id }}</span></div>
     {% if message %}<div class="alert success">{{ message }}</div>{% endif %}
-    {% if error %}<div class="alert">Generation failed: {{ error }} Check the inputs and retry.</div>{% endif %}
+    {% if error %}<div class="alert error">The operation could not be completed. Check the project and order inputs, then regenerate the assessment.</div>{% endif %}
     {% if generation_pending %}<div class="alert">The last generation failed or was interrupted. Customer delivery is blocked. Check the order inputs and rerun the assessment before finalizing.</div>{% endif %}
-    <p>Delivery status: {{ delivery_state | replace('_', ' ') }}</p>
+    <nav class="workflow" aria-label="Assessment workflow">
+      <div><span>1 · Project analysis</span><strong>{{ 'Complete' if assessment_state in ['review_required', 'review_complete'] else 'Needs attention' }}</strong></div>
+      <div><span>2 · Expert review</span><strong>{{ 'Required' if assessment_state == 'review_required' else ('Complete' if assessment_state == 'review_complete' else 'Unavailable') }}</strong></div>
+      <div><span>3 · Delivery approval</span><strong>{{ 'Approved' if approved else ('Pending' if assessment_state == 'review_complete' else 'Blocked') }}</strong></div>
+      <div><span>4 · Customer export</span><strong>{{ 'Available' if approved else 'Unavailable' }}</strong></div>
+    </nav>
 
     <section class="hero result-hero">
       <div>
@@ -21,25 +26,43 @@
         <p>{{ result.customer_name or order.customer_name }} · {{ result.business_goal }}</p>
       </div>
       <div class="score-block">
-        <div class="score">{{ result.assessment.score if result.assessment else '—' }}</div>
-        <div>/100</div>
-        <strong>{{ result.assessment.band if result.assessment else '' }}</strong>
+        {% if assessment_state == 'review_complete' %}
+        <span class="score-caption">Validated Health Score</span>
+        <div class="score">{{ result.assessment.score }}<small>/100</small></div>
+        <strong>{{ result.assessment.band }}</strong>
+        {% elif assessment_state == 'review_required' %}
+        <strong>Assessment in progress</strong>
+        <p>Expert review required. The validated score will be available after expert review.</p>
+        {% else %}
+        <strong>Assessment incomplete</strong>
+        <p>A current validated score is unavailable. Regenerate the assessment.</p>
+        {% endif %}
       </div>
     </section>
 
-    <section class="metrics">
-      <div><span>Tables</span><strong>{{ result.analysis.summary.tables if result.analysis else 0 }}</strong></div>
-      <div><span>Measures</span><strong>{{ result.analysis.summary.measures if result.analysis else 0 }}</strong></div>
-      <div><span>Relationships</span><strong>{{ result.analysis.summary.relationships if result.analysis else 0 }}</strong></div>
-      <div><span>Visuals</span><strong>{{ result.analysis.summary.visuals if result.analysis else 0 }}</strong></div>
-      <div><span>Confirmed</span><strong>{{ result.review.confirmed_count if result.review else 0 }}</strong></div>
-      <div><span>Review required</span><strong>{{ result.review.review_required_count if result.review else 0 }}</strong></div>
+    {% if result %}
+    <section class="metrics" aria-label="Project metrics">
+      <div><span>Tables</span><strong>{{ result.analysis.summary.tables }}</strong></div>
+      <div><span>Measures</span><strong>{{ result.analysis.summary.measures }}</strong></div>
+      <div><span>Relationships</span><strong>{{ result.analysis.summary.relationships }}</strong></div>
+      <div><span>Visuals</span><strong>{{ result.analysis.summary.visuals }}</strong></div>
     </section>
+    <section class="card review-summary">
+      <h2>Review progress</h2>
+      <p>Automatic findings are counted separately from expert decisions. Each rule is counted once.</p>
+      <div class="review-counts">
+        <div><strong>{{ counts.automatic }}</strong><span>Automatically confirmed</span></div>
+        <div><strong>{{ counts.expert }}</strong><span>Expert-confirmed</span></div>
+        <div><strong>{{ counts.rejected }}</strong><span>Rejected</span></div>
+        <div><strong>{{ counts.unresolved }}</strong><span>Unresolved expert review</span></div>
+      </div>
+    </section>
+    {% endif %}
 
     {% if review_items %}
     <section class="card">
       <div class="section-title">
-        <div><span>01</span><h2>Expert review</h2></div>
+        <div><span>01</span><h2>Expert review required</h2></div>
         <p>Only these findings still need your decision. Automatic confirmed findings are already scored.</p>
       </div>
       <form action="/order/{{ order.order_id }}/review" method="post">
@@ -68,23 +91,29 @@
         <div class="actions"><button class="primary" type="submit">Save decisions & rerun audit</button></div>
       </form>
     </section>
-    {% else %}
+    {% elif assessment_state == 'review_complete' %}
     <section class="card ready">
       <div class="ready-icon">✓</div>
-      <div><h2>Assessment review complete</h2><p>No unresolved findings remain. The delivery package can be finalized.</p></div>
-      <form action="/order/{{ order.order_id }}/finalize" method="post"><button class="primary" type="submit">Generate final delivery</button></form>
+      <div><h2>Assessment review complete</h2><p>{% if approved %}Delivery approved for the current assessment.{% else %}Approval is pending or was invalidated. Generate final delivery to enable customer exports.{% endif %}</p></div>
+      {% if not approved %}<form action="/order/{{ order.order_id }}/finalize" method="post"><button class="primary" type="submit">Generate final delivery</button></form>{% endif %}
+    </section>
+    {% else %}
+    <section class="card recovery">
+      <h2>{{ 'Generation failed or interrupted' if assessment_state == 'generation_failed' else 'Assessment requires regeneration' }}</h2>
+      <p>Customer export is blocked. Check the project and order inputs, then regenerate the assessment. Existing customer source files are preserved.</p>
+      {% if order.order_id %}<form action="/order/{{ order.order_id }}/regenerate" method="post"><button class="primary" type="submit">Regenerate assessment</button></form>{% endif %}
     </section>
     {% endif %}
 
     <section class="card">
       <div class="section-title"><div><span>02</span><h2>Current findings</h2></div><p>Confirmed issues that currently affect the Health Score.</p></div>
-      {% if result.assessment and result.assessment.findings %}
+      {% if findings %}
       <div class="confirmed-list">
-        {% for f in result.assessment.findings %}
+        {% for f in findings %}
         <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ f.title }}</strong></div><span>{{ f.severity }} · {{ f.effort }} effort · −{{ f.score_deduction }} pts</span></div>
         {% endfor %}
       </div>
-      {% else %}<p class="muted">No confirmed findings yet.</p>{% endif %}
+      {% else %}<p class="muted">{{ "No confirmed findings yet." if result else "Findings are unavailable until the assessment is regenerated." }}</p>{% endif %}
     </section>
 
     <section class="card">
@@ -100,20 +129,27 @@
       </div>
     </section>
 
-    {% if delivery_message %}
-    <section class="card"><h2>Fiverr delivery message — internal operator information</h2><pre class="offer">{{ delivery_message }}</pre></section>
-    {% endif %}
-
-    {% if offer %}
-    <section class="card">
-      <div class="section-title"><div><span>04</span><h2>Optimization offer draft</h2></div><p>Internal draft — review scope and price before sending the Fiverr custom offer.</p></div>
-      <pre class="offer">{{ offer }}</pre>
+    <section class="card internal-section">
+      <div class="section-title"><div><span>04</span><h2>Internal operator information</h2></div><p>For operator review; not included in customer exports.</p></div>
+      <h3>Fiverr delivery message</h3>
+      {% if delivery_message %}<p>Delivery approved. Review the message before copying or sending.</p><pre class="offer" id="delivery-message">{{ delivery_message }}</pre><button type="button" class="copy-button" id="copy-message">Copy delivery message</button><span id="copy-status" role="status"></span>{% else %}<p class="muted">The delivery message is available after current delivery approval.</p>{% endif %}
+      {% if offer %}<h3>Optimization offer draft</h3><p>Internal estimate — manually review scope and price before use.</p><pre class="offer">{{ offer }}</pre>{% endif %}
     </section>
-    {% endif %}
 
     <section class="danger-zone">
       <form action="/order/{{ order.order_id }}/delete" method="post" onsubmit="return confirm('Delete this local order and all generated files?');"><button class="danger" type="submit">Delete local order data</button></form>
     </section>
   </main>
+  {% if delivery_message %}<script>
+    document.getElementById('copy-message').addEventListener('click', async () => {
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(document.getElementById('delivery-message').textContent);
+        status.textContent = 'Copied.';
+      } catch (_) {
+        status.textContent = 'Copy unavailable; select the message and copy it manually.';
+      }
+    });
+  </script>{% endif %}
 </body>
 </html>

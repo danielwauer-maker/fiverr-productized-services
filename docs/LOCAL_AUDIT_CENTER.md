@@ -45,6 +45,13 @@ If generation or publication fails, the previous generation remains available fo
 
 Review, finalization and export operations for the same order are mutually exclusive. If the application or a pipeline process is interrupted, an empty lock directory may remain under `local_runtime/orders/.order-locks/<ORDER-ID>`. After verifying that no operation for that order is running, the operator can remove that empty directory and retry. Never remove a lock while an operation is active.
 
+## Reading the workflow status
+The workflow shows project analysis, expert review, delivery approval and customer export as separate steps. While expert review remains, the page says **Assessment in progress** and hides the provisional score and band. Once all review items are resolved and the current generation, inputs and required reports validate, the operator can see the validated score; approval is still pending until **Generate final delivery** succeeds. Customer downloads and the copyable Fiverr message appear only for a currently approved delivery.
+
+Review counts distinguish automatic confirmations from expert confirmations, rejections and unresolved review items. Automatic findings do not count as manually reviewed items; no completion percentage is inferred. Findings are sorted by priority P1, P2, P3, then other priorities, with case-insensitive title and rule ID as tie-breakers. The original findings and scoring remain unchanged.
+
+If the page reports a failed or interrupted generation, missing or invalid artifacts, changed inputs or a legacy generation, check the project and order details and use **Regenerate assessment**. Earlier generations without a saved input fingerprint also require regeneration. Resolve any review items, then explicitly finalize again. A concurrent-operation notice means another operation holds the order lock; wait and retry. The optimization offer is an internal estimate requiring manual scope and price review. Windows visual and operator acceptance have not yet been performed.
+
 ## Safety guardrails
 - ZIP extraction blocks path traversal.
 - Only one PBIP project per uploaded ZIP is accepted.

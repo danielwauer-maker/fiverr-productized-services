@@ -73,7 +73,7 @@ class ArtifactLifecycleTests(unittest.TestCase):
         original = (old / 'customer' / app.customer_artifact_names(self.order)[0]).read_bytes()
         with patch.object(report_generator, 'generate_pdf', side_effect=RuntimeError('PDF failure')):
             response = app.finalize('LIFECYCLE-001')
-        self.assertIn('PDF%20failure', response.headers['location'])
+        self.assertIn('error=1', response.headers['location'])
         self.assertEqual(app.current_generation(self.delivery), old)
         self.assertEqual((old / 'customer' / app.customer_artifact_names(self.order)[0]).read_bytes(), original)
         self.assertEqual(app.download_all('LIFECYCLE-001').status_code, 303)
@@ -87,7 +87,7 @@ class ArtifactLifecycleTests(unittest.TestCase):
         old = self.finalize()
         with patch.object(run_delivery, 'generate_basic_report_images', side_effect=RuntimeError('PNG failure')):
             response = app.finalize('LIFECYCLE-001')
-        self.assertIn('PNG%20failure', response.headers['location'])
+        self.assertIn('error=1', response.headers['location'])
         self.assertEqual(app.current_generation(self.delivery), old)
         self.assertEqual(app.download_all('LIFECYCLE-001').status_code, 303)
         self.assertNotEqual(self.finalize(), old)
@@ -101,7 +101,7 @@ class ArtifactLifecycleTests(unittest.TestCase):
             return original_replace(src, dst)
         with patch.object(app.os, 'replace', side_effect=fail_pointer):
             response = app.finalize('LIFECYCLE-001')
-        self.assertIn('publication%20failed', response.headers['location'])
+        self.assertIn('error=1', response.headers['location'])
         self.assertEqual(app.current_generation(self.delivery), old)
         self.assertEqual(app.download_all('LIFECYCLE-001').status_code, 303)
         self.assertNotEqual(self.finalize(), old)

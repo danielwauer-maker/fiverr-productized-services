@@ -26,7 +26,7 @@ RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
 import sys
 sys.path.insert(0, str(ROOT / "engine"))
 from run_delivery import run as run_pipeline  # noqa: E402
-from process_order import process  # noqa: E402
+from process_order import process, _build_review  # noqa: E402
 from order_lock import order_lock  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -300,6 +300,7 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
                 read_customer_artifacts(order, stage)
             if before != input_fingerprint(load_json(order_path)):
                 raise ValueError("Assessment inputs changed during generation; retry the operation")
+            (internal / "assessment_input.json").write_text(json.dumps({"fingerprint": before}), encoding="utf-8")
             pointer = delivery / "current_generation.json"
             fd, temporary = tempfile.mkstemp(prefix=".current-", dir=delivery)
             try:
@@ -484,30 +485,102 @@ def read_zip_artifacts(data: bytes) -> dict[str, bytes]:
         return {name: archive.read(name) for name in archive.namelist()}
 
 
+def assessment_view_state(order_path: Path, delivery: Path):
+    """Only expose an assessment after checking its inputs and generation."""
+    if (delivery / "generation_pending.json").exists():
+        return "generation_failed", {}, [], {}
+    try:
+        generation = current_generation(delivery)
+        if generation == delivery:
+            return "regeneration_required", {}, [], {}
+        internal = generation / "internal"
+        order = load_json(order_path)
+        result = load_json(internal / "processed_assessment.json")
+        manifest = load_json(internal / "delivery_manifest.json")
+        original = load_json(internal / "assessment_input.json", {})
+        before = input_fingerprint(order)
+        if original != {"fingerprint": before} or process(order) != result or input_fingerprint(load_json(order_path)) != before:
+            raise ValueError("Stale assessment")
+        confirmed, unresolved, rejected = _build_review(result["analysis"], order)
+        review = result["review"]
+        if (review["review_required"] != unresolved or review["review_required_count"] != len(unresolved)
+                or review["confirmed_count"] != len(confirmed) or review["rejected_count"] != len(rejected)
+                or review["rejected"] != rejected or manifest["order_id"] != order["order_id"]
+                or manifest["package"] != order["package"] or manifest["review_required"] != len(unresolved)
+                or manifest["final_ready"] != (not unresolved)):
+            raise ValueError("Inconsistent review")
+        for name in ("fiverr_delivery_message.txt", "optimization_offer.md"):
+            path = internal / name
+            if not path.is_file() or is_link_or_reparse(path) or not path.stat().st_size:
+                raise ValueError("Missing operator artifact")
+        if unresolved:
+            review_payload = load_json(internal / "review_required.json", {})
+            if review_payload.get("items") != unresolved:
+                raise ValueError("Missing review queue")
+            draft = internal / ("DRAFT_" + customer_artifact_names(order)[0])
+            data = draft.read_bytes()
+            if manifest.get("customer_report") != draft.name or is_link_or_reparse(draft) or not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]:
+                raise ValueError("Missing draft report")
+            if order["package"] == "basic":
+                images = customer_artifact_names(order)[1:]
+                if manifest.get("basic_report_images") != images:
+                    raise ValueError("Missing report pages")
+                for name in images:
+                    path = internal / name
+                    if not path.is_file() or is_link_or_reparse(path):
+                        raise ValueError("Missing report page")
+                    with Image.open(path) as image:
+                        if image.format != "PNG":
+                            raise ValueError("Invalid report page")
+                        image.verify()
+            state = "review_required"
+        else:
+            approval_fingerprint(order_path, delivery)
+            state = "review_complete"
+        automatic = sum(item.get("confirmation_source") == "automatic_rule" for item in confirmed)
+        counts = {"automatic": automatic, "expert": len(confirmed) - automatic,
+                  "rejected": len(rejected), "unresolved": len(unresolved)}
+        return state, result, unresolved, counts
+    except (Exception, SystemExit):
+        return "regeneration_required", {}, [], {}
+
+
+def finding_sort_key(finding):
+    """Priority number, then case-folded title and stable rule ID."""
+    match = re.fullmatch(r"P(\d+)", str(finding.get("priority", "")), re.I)
+    number = int(match.group(1)) if match else 999
+    return (0 if number in (1, 2, 3) else 1, number, str(finding.get("title", "")).casefold(), str(finding.get("rule_id", "")))
+
+
 @guarded
 def order_view_context(order_id: str, message: str | None = None) -> dict:
     base, order_path, delivery = order_paths(order_id)
     order = load_json(order_path, {})
-    internal = internal_directory(delivery)
-    result = load_json(internal / "processed_assessment.json", {})
-    manifest = load_json(internal / "delivery_manifest.json", {})
-    review_payload = load_json(internal / "review_required.json", {"items": []}) or {"items": []}
-    offer_path = internal / "optimization_offer.md"
-    offer = offer_path.read_text(encoding="utf-8") if offer_path.exists() else ""
-    state = delivery_state(order_path, delivery)
-    files = customer_artifact_names(order) if state == "delivery_approved" else []
-    message_path = internal / "fiverr_delivery_message.txt"
-    delivery_message = message_path.read_text(encoding="utf-8") if message_path.is_file() and not message_path.is_symlink() else ""
+    assessment_state, result, review_items, counts = assessment_view_state(order_path, delivery)
+    if assessment_state != "review_complete":
+        invalidate_approval(base)
+    state = delivery_state(order_path, delivery) if assessment_state == "review_complete" else "unapproved"
+    approved = state == "delivery_approved"
+    internal = internal_directory(delivery) if result else None
+    offer_path = internal / "optimization_offer.md" if internal else None
+    offer = offer_path.read_text(encoding="utf-8") if offer_path and offer_path.is_file() and not offer_path.is_symlink() else ""
+    files = customer_artifact_names(order) if approved else []
+    message_path = internal / "fiverr_delivery_message.txt" if internal else None
+    delivery_message = message_path.read_text(encoding="utf-8") if approved and message_path and message_path.is_file() and not message_path.is_symlink() else ""
+    findings = sorted(result.get("assessment", {}).get("findings", []), key=finding_sort_key)
     return {
         "order": order,
         "result": result,
-        "manifest": manifest,
-        "review_items": review_payload.get("items", []),
+        "review_items": review_items,
+        "findings": findings,
+        "counts": counts,
+        "assessment_state": assessment_state,
+        "approved": approved,
         "offer": offer,
         "files": files,
         "delivery_message": delivery_message,
         "generation_pending": (delivery / "generation_pending.json").exists(),
-        "message": message,
+        "message": message if approved else None,
         "package_labels": PACKAGE_LABELS,
         "delivery_state": state,
     }
@@ -584,11 +657,11 @@ async def analyze_order(request: Request):
         order_path.write_text(json.dumps(order, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         run(order_path, delivery, require_final=False)
         return RedirectResponse(f"/order/{order_id}", status_code=303)
-    except Exception as exc:
+    except Exception:
         return templates.TemplateResponse(
             request=request,
             name="index.html",
-            context={"package_labels": PACKAGE_LABELS, "recent": [], "error": str(exc)},
+            context={"package_labels": PACKAGE_LABELS, "recent": [], "error": "Unable to analyze the project. Check the order details and project selection, then try again. Existing orders are not overwritten."},
             status_code=400,
         )
 
@@ -596,11 +669,23 @@ async def analyze_order(request: Request):
 @app.get("/order/{order_id}", response_class=HTMLResponse)
 def view_order(request: Request, order_id: str, finalized: int = 0, error: str = ""):
     try:
-        context = order_view_context(order_id, "Final delivery generated." if finalized else None)
-        context["error"] = error
+        context = order_view_context(order_id)
+        context["error"] = bool(error)
     except BlockingIOError:
-        return Response("Another order operation is in progress", status_code=409)
+        return Response("Another order operation is in progress. Wait for it to finish, then reload this page.", status_code=409)
     return templates.TemplateResponse(request=request, name="order.html", context=context)
+
+
+@app.post("/order/{order_id}/regenerate")
+@guarded_http
+def regenerate(order_id: str):
+    base, order_path, delivery = order_paths(order_id)
+    try:
+        run(order_path, delivery, require_final=False)
+        return RedirectResponse(f"/order/{order_id}", status_code=303)
+    except (Exception, SystemExit):
+        invalidate_approval(base)
+        return RedirectResponse(f"/order/{order_id}?error=1", status_code=303)
 
 
 @app.post("/order/{order_id}/review")
@@ -631,9 +716,8 @@ async def save_review(request: Request, order_id: str):
     order_path.write_text(json.dumps(order, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     try:
         run(order_path, delivery, require_final=False)
-    except (Exception, SystemExit) as exc:
-        from urllib.parse import quote
-        return RedirectResponse(f"/order/{order_id}?error={quote(str(exc) or 'Review generation failed')}", status_code=303)
+    except (Exception, SystemExit):
+        return RedirectResponse(f"/order/{order_id}?error=1", status_code=303)
     return RedirectResponse(f"/order/{order_id}", status_code=303)
 
 
@@ -653,10 +737,9 @@ def finalize(order_id: str):
         temporary.write_text(json.dumps({"version": 3, "fingerprint": fingerprint}) + "\n", encoding="utf-8")
         temporary.replace(approval_path)
         return RedirectResponse(f"/order/{order_id}?finalized=1", status_code=303)
-    except (Exception, SystemExit) as exc:
+    except (Exception, SystemExit):
         invalidate_approval(base)
-        from urllib.parse import quote
-        return RedirectResponse(f"/order/{order_id}?error={quote(str(exc) or 'Generation failed; check the inputs and retry.')}", status_code=303)
+        return RedirectResponse(f"/order/{order_id}?error=1", status_code=303)
 
 
 @app.get("/order/{order_id}/download/{filename}")
