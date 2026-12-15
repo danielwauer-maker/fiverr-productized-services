@@ -95,7 +95,7 @@ class DeliveryApprovalTests(unittest.TestCase):
             evidence.write_bytes(original)
         self.assertNotEqual(self.state(), 'delivery_approved')
         self.approve()
-        (self.delivery / 'internal' / 'fiverr_delivery_message.txt').write_text('modified', encoding='utf-8')
+        (app.current_generation(self.delivery) / 'internal' / 'fiverr_delivery_message.txt').write_text('modified', encoding='utf-8')
         self.assertNotEqual(self.state(), 'delivery_approved')
 
     def test_failed_generation_invalidates_existing_approval(self):
@@ -112,7 +112,7 @@ class DeliveryApprovalTests(unittest.TestCase):
 
     def test_missing_required_output_blocks_approval(self):
         with patch.object(app, 'run', return_value={}):
-            (self.delivery / 'internal' / 'fiverr_delivery_message.txt').unlink()
+            (app.current_generation(self.delivery) / 'internal' / 'fiverr_delivery_message.txt').unlink()
             app.finalize('TEST-STD-001')
         self.assertNotEqual(self.state(), 'delivery_approved')
 

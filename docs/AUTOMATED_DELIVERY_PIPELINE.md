@@ -23,6 +23,13 @@ Turn a manually downloaded customer PBIP/PBIR/TMDL project into a repeatable Pow
 - `optimization_offer.md` – internal custom-offer draft
 - `delivery_manifest.json` – score, readiness and offer range
 
+## Generation, publication and recovery
+The Audit Center builds each assessment in a new `delivery/generations/<id>` directory, validates the complete generation and atomically publishes a pointer to it. Internal files and customer reports are separated inside the generation. Repeated generation invalidates approval; explicit finalization is required again. A failed or interrupted generation blocks exports until a successful retry. Existing legacy orders remain readable, but need fresh generation and finalization before export. Only application-marked, link-free obsolete generations are cleaned automatically; unrelated files and customer sources are preserved.
+
+For standalone CLI use, each invocation stages a fresh output directory and publishes only after successful validation. Existing nonempty directories without the pipeline ownership marker are not replaced: use a new output directory. If interrupted during replacement, inspect any `.audit-backup-*` and `.audit-stage-*` directories beside the output; after confirming no process is active, restore a verified backup if necessary and remove only confirmed pipeline files. The standalone CLI does not grant Audit Center delivery approval.
+
+Per-order operations use a shared lock. After confirming no process is active, remove a stale empty `local_runtime/orders/.order-locks/<ORDER-ID>` directory and retry. Never break an active lock. On Windows, filesystem rename semantics and permissions can prevent publication; the previous generation remains unapproved and a retry is required. Manual Windows acceptance remains outstanding.
+
 ## Package behavior
 ### Basic – Power BI Quick Audit – $80
 Focused diagnostic. Up to five prioritized confirmed findings. Short report. No implementation included.

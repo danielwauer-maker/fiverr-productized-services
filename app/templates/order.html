@@ -10,6 +10,8 @@
   <main class="shell">
     <div class="topline"><a href="/">← New assessment</a><span>{{ order.order_id }}</span></div>
     {% if message %}<div class="alert success">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert">Generation failed: {{ error }} Check the inputs and retry.</div>{% endif %}
+    {% if generation_pending %}<div class="alert">The last generation failed or was interrupted. Customer delivery is blocked. Check the order inputs and rerun the assessment before finalizing.</div>{% endif %}
     <p>Delivery status: {{ delivery_state | replace('_', ' ') }}</p>
 
     <section class="hero result-hero">

@@ -29,7 +29,7 @@ PBIX is intentionally not parsed directly in V1. Convert it locally to PBIP firs
 7. When no review items remain, click **Generate final delivery**.
 8. Download the final PDF and Fiverr delivery message.
 9. Review `optimization_offer.md` before sending any custom Fiverr implementation offer.
-10. Optionally delete the local order from the app after delivery/retention needs are satisfied.
+10. When retention ends, preserve or move customer source files outside the order directory before deleting the local order.
 
 ## Local storage
 Runtime data is stored under:
@@ -39,7 +39,9 @@ Runtime data is stored under:
 This directory is ignored by Git and must never be committed. It can contain customer project files and generated delivery artifacts.
 
 ## Customer exports and operator information
-Only an explicitly approved current assessment can be downloaded. Basic exports contain the final PDF and five Basic PNG pages; Standard and Premium exports contain the final PDF. The Fiverr delivery message and optimization offer are shown separately as internal operator information and are not customer ZIP contents. Orders approved by an earlier application version need to be finalized again. Generated operator files are stored in the delivery/internal directory; customer reports are stored in delivery/customer. The customer download policy restricts access to the approved set.
+Only an explicitly approved current assessment can be downloaded. Basic exports contain the final PDF and five Basic PNG pages; Standard and Premium exports contain the final PDF. The Fiverr delivery message and optimization offer are shown separately as internal operator information and are not customer ZIP contents. Orders approved by an earlier application version need fresh generation and explicit finalization. Each run builds a fresh directory under `delivery/generations/<generation-id>/`, validates its metadata and reports, and atomically switches `delivery/current_generation.json`. Its `internal` and `customer` subdirectories contain only that generation. A completed review does not itself approve a delivery.
+
+If generation or publication fails, the previous generation remains available for operator inspection but is not approved for export. The page shows an error; check the inputs and retry the assessment or finalization. An interrupted or failed run leaves `delivery/generation_pending.json`, which blocks approval until a successful rerun. Do not copy old reports into a new generation. The app removes obsolete marked, link-free generations after successful publication; unknown or unsafe directories and legacy files are left untouched. If abandoned directories remain, first ensure no operation is active, then inspect them and remove only confirmed application-generated data. Customer source projects are never used as cleanup targets. An existing order ID is not overwritten by a new analysis.
 
 Review, finalization and export operations for the same order are mutually exclusive. If the application or a pipeline process is interrupted, an empty lock directory may remain under `local_runtime/orders/.order-locks/<ORDER-ID>`. After verifying that no operation for that order is running, the operator can remove that empty directory and retry. Never remove a lock while an operation is active.
 

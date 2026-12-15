@@ -56,7 +56,7 @@ class DeliveryZipTests(unittest.TestCase):
                 for name in ('DRAFT_report.pdf', 'other.pdf', '99_unexpected.png',
                              'Power_BI_Health_Assessment_OTHER.pdf', 'source.pbip', 'debug.log',
                              'optimization_offer.md', 'fiverr_delivery_message.txt', 'processed_assessment.json'):
-                    (delivery / 'customer' / name).write_bytes(b'not for export')
+                    (app.current_generation(delivery) / 'customer' / name).write_bytes(b'not for export')
                 zip_path = app.build_delivery_zip(order_id)
                 self.assertEqual(zip_path.name, order_id + '.zip')
                 with zipfile.ZipFile(zip_path) as z:
@@ -81,7 +81,7 @@ class DeliveryZipTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.build_delivery_zip(order_id)
         app.finalize(order_id)
-        report = delivery / 'customer' / app.customer_artifact_names(order)[0]
+        report = app.current_generation(delivery) / 'customer' / app.customer_artifact_names(order)[0]
         content = report.read_bytes()
         report.write_bytes(content + b'changed')
         self.assertEqual(app.download_all(order_id).status_code, 303)
@@ -90,6 +90,7 @@ class DeliveryZipTests(unittest.TestCase):
         report.unlink()
         self.assertEqual(app.download_all(order_id).status_code, 303)
         app.finalize(order_id)
+        report = app.current_generation(delivery) / 'customer' / app.customer_artifact_names(order)[0]
         report.unlink()
         target = self.root / 'outside.pdf'
         target.write_bytes(content)
