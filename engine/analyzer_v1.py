@@ -6,6 +6,7 @@ It intentionally does not auto-confirm hybrid/manual rules.
 from pathlib import Path
 import argparse, json, re
 from evidence_v2 import build_records, minimize
+from coverage_v2 import execution_records
 
 HERE=Path(__file__).resolve().parent
 ENGINE=json.loads((HERE/'assessment-engine-v1.json').read_text(encoding='utf-8'))
@@ -61,10 +62,12 @@ def analyze(path:Path):
             single_line_complete=not next_line or bool(re.match(r'^(measure|column|table|relationship)\s',next_line,re.I))
             measures.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'expression':expr.strip(),'expression_complete':single_line_complete and minimize(expr.strip())==expr.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1})
         for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None,'source_path':f.relative_to(project).as_posix()})
-    pages=[]; visuals=[]
+    pages=[]; visuals=[]; json_parse_errors=0
     for f in jsons:
         try: obj=json.loads(f.read_text(encoding='utf-8'))
-        except Exception: continue
+        except Exception:
+            json_parse_errors+=1
+            continue
         if f.name=='page.json': pages.append({'path':str(f.relative_to(project)),'folder':f.parent.name,'id':obj.get('name') or obj.get('id'),'name':obj.get('displayName')})
         if 'visualType' in obj: visuals.append({'path':str(f.relative_to(project)),'id':obj.get('name') or obj.get('id'),'page':f.parent.parent.name,'visualType':obj.get('visualType'),'fields':obj.get('queryFields',[])})
     findings=[]
@@ -101,7 +104,8 @@ def analyze(path:Path):
     for finding in findings:
         finding['structured_evidence_v2'] = build_records(finding, measures, relationships, columns, visuals, pages)
     summary={'project':project.name,'tables':len(tables),'columns':len(columns),'measures':len(measures),'relationships':len(relationships),'pages':len(pages),'visuals':len(visuals)}
-    return {'analyzer_version':'1.0.0','evidence_schema_version':'2.0','source_format':'PBIP/PBIR/TMDL','summary':summary,'metadata':{'tables':tables,'measures':measures,'relationships':relationships,'page_visual_counts':counts},'candidate_findings':findings,
+    executions=execution_records(summary, counts, findings, json_parse_errors)
+    return {'analyzer_version':'1.0.0','evidence_schema_version':'2.0','detector_executions':executions,'source_format':'PBIP/PBIR/TMDL','summary':summary,'metadata':{'tables':tables,'measures':measures,'relationships':relationships,'page_visual_counts':counts},'candidate_findings':findings,
             'delivery_guardrail':'Candidate findings are NOT customer-facing confirmed findings. Hybrid/manual findings require expert validation before scoring/delivery.'}
 
 def main():

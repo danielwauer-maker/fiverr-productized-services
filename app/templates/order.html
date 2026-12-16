@@ -115,6 +115,26 @@
     </section>
     {% endif %}
 
+    {% if result and result.assessment.coverage_v2 %}
+    {% set coverage = result.assessment.coverage_v2 %}
+    <section class="card internal-section" aria-labelledby="coverage-heading">
+      <div class="section-title"><div><span>C</span><h2 id="coverage-heading">Assessment coverage — internal</h2></div><p>Preliminary static assessment; separate from Health Score and expert review.</p></div>
+      <p>No detected finding does not establish that a rule was fully assessed. Detector availability is not actual coverage.</p>
+      <div class="review-counts">
+        <div><strong>{{ coverage.overall.strict_percent if coverage.overall.strict_percent is not none else 'Unavailable' }}{% if coverage.overall.strict_percent is not none %}%{% endif %}</strong><span>Strict coverage</span></div>
+        <div><strong>{{ coverage.overall.partial_percent if coverage.overall.partial_percent is not none else 'Unavailable' }}{% if coverage.overall.partial_percent is not none %}%{% endif %}</strong><span>Partially assessed (separate)</span></div>
+        <div><strong>{{ coverage.expert_review.completed }}/{{ coverage.expert_review.manual_workload }}</strong><span>Expert decisions / manual workload{% if coverage.expert_review.completion_percent is not none %} ({{ coverage.expert_review.completion_percent }}%){% else %} (no review workload){% endif %}</span></div>
+        <div><strong>{{ coverage.overall.catalog_count }}</strong><span>Catalog rules; {{ coverage.overall.denominator }} in denominator</span></div>
+      </div>
+      <p>{% for state,count in coverage.overall.counts.items() %}{{ state | replace('_',' ') | capitalize }}: {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      <p>Detector capability distribution: {% for state,count in coverage.detector_capability_counts.items() %}{{ state | replace('_',' ') }} {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}. These are capability counts, not coverage.</p>
+      <details><summary>Category coverage</summary><div class="coverage-table-wrap"><table class="coverage-table"><thead><tr><th>Category</th><th>Rules</th><th>In scope</th><th>Fully</th><th>Partially</th><th>Not assessed</th><th>Not applicable</th><th>Out of scope</th><th>Unknown</th><th>Strict</th><th>Partial</th></tr></thead><tbody>
+        {% for c in coverage.categories %}<tr><th scope="row">{{ c.category | replace('_',' ') }}</th><td>{{ c.catalog_count }}</td><td>{{ c.in_scope_count }}</td><td>{{ c.counts.fully_assessed }}</td><td>{{ c.counts.partially_assessed }}</td><td>{{ c.counts.not_assessed }}</td><td>{{ c.counts.not_applicable }}</td><td>{{ c.counts.out_of_scope }}</td><td>{{ c.counts.applicability_unknown }}</td><td>{{ c.strict_percent if c.strict_percent is not none else 'Unavailable' }}{% if c.strict_percent is not none %}%{% endif %}</td><td>{{ c.partial_percent if c.partial_percent is not none else 'Unavailable' }}{% if c.partial_percent is not none %}%{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div></details>
+      <details><summary>Rule coverage and limitations</summary>{% for r in coverage.records %}<article class="finding"><strong>{{ r.rule_id }} · {{ r.coverage_status | replace('_',' ') }}</strong><p>{{ r.coverage_rationale }}</p><p>Detector: {{ r.detector_execution_status | replace('_',' ') }}; finding: {{ r.finding_status | replace('_',' ') }}; capability: {{ r.detector_capability | replace('_',' ') }}.</p><p>Missing evidence: {{ r.missing_evidence | join('; ') }}</p><p>Limitations: {{ r.limitations | join(' ') }}</p></article>{% endfor %}</details>
+    </section>
+    {% endif %}
+
     <section class="card">
       <div class="section-title"><div><span>02</span><h2>Current findings</h2></div><p>Rule confirmation does not mean every affected object was inspected.</p></div>
       {% if findings %}
