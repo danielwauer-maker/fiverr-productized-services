@@ -235,3 +235,19 @@ This file is the project source of truth. When product truth changes:
 The supplied Windows Standard acceptance reports 78/100, safe approval and export, and successful invalidation and recovery. CI on the accepted implementation passed 55 tests; the supplied Windows QA reports 53 passed and two symlink tests skipped. Full evidence and limits are in `docs/sprints/FIV-GL-01B.md`. Basic and Premium manual Windows acceptance and real-customer acceptance remain outstanding. Interrupted operations can require manual lock recovery.
 
 Current reports are not yet of commercial launch quality; static analysis is not runtime performance measurement or a complete business review. The Fiverr delivery message omits the P3 count, and optimization estimates require manual validation. Next is **FIV-GL-01C — Assessment Intelligence V2**. The reported recovered design references—three existing Fiverr marketing graphics, one Fiverr example-report preview graphic and the existing five-page Basic report design—are for review and integration in FIV-GL-01D; no missing assets were recreated here.
+
+## 18. FIV-GL-01C.1 evidence foundation
+
+FIV-GL-01B was merged to main. C.1 adds internal deterministic evidence records and a 58-rule capability registry on the feature branch; see `docs/sprints/FIV-GL-01C.1.md` and `docs/EVIDENCE_SCHEMA_V2.md`. Static detector coverage is partial, redaction is not guaranteed, and V1 internal evidence can contain raw expressions. No new customer report design or external data transfer is introduced. C.1 manual Windows acceptance has not occurred. Next package: FIV-GL-01C.2 — Recommendation Intelligence. The Gig remains paused and customer report quality remains insufficient for commercial launch.
+
+## 19. FIV-GL-01C.2 recommendation foundation
+
+C.2 adds conditional internal recommendations for all 58 rules on the existing feature branch, linked to confirmed findings and V2 evidence. The only generated code proposal covers a narrowly verified simple DIVIDE pattern and is not executed. Customer reports and export policy are unchanged; see `docs/RECOMMENDATION_SCHEMA_V2.md` and `docs/sprints/FIV-GL-01C.2.md`. Manual Windows acceptance remains outstanding. The next package is **FIV-GL-01C.3 — Assessment Coverage**. The C.1/C.2 records remain internal and redaction is not infallible.
+
+## 20. FIV-GL-01C.3 assessment coverage
+
+C.3 adds internal, conservative rule coverage and execution records on the existing feature branch. The synthetic Standard reference retains 78/100 and yields 0/58 fully assessed and 13/58 partially assessed; coverage is separate from the Health Score and expert review. No fully-assessed status can currently be established without a trusted completeness and runtime attestation mechanism. See `docs/ASSESSMENT_COVERAGE_V2.md` and `docs/sprints/FIV-GL-01C.3.md`. Customer reports do not yet contain complete coverage information, and commercial launch remains blocked. C.3 manual Windows acceptance has not occurred. Next: FIV-GL-01C.4 — Optimization Potential.
+
+## 21. FIV-GL-01C.4 conditional optimization potential
+
+C.4 adds internal evaluator-based hypothetical scenarios on the feature branch. The synthetic 78/100 reference yields conditional 86 quick wins, 95 P1, 98 P1/P2 and a 100 known-finding arithmetic ceiling; these are not measured outcomes or proof of complete coverage. Current strict coverage remains 0%, partial 22.41%, and 45/58 rules are not assessed. See `docs/OPTIMIZATION_POTENTIAL_V2.md`. Manual Windows acceptance remains outstanding; the Gig is paused. Next: FIV-GL-01C.5 — Commercial Intelligence. C.6/C.7 must provide independently traceable evidence and validation before a rule can be fully assessed; arbitrary flags and finding confirmation alone are insufficient.

@@ -1,0 +1,1977 @@
+{
+  "registry_version": "2.0",
+  "rules": [
+    {
+      "rule_id": "BIZ-001",
+      "title": "Primary KPI lacks a clear business definition",
+      "verify": "KPI definitions, measure names, stakeholder context",
+      "technical_rationale": "A technically correct measure is not useful if stakeholders do not share its definition.",
+      "potential_business_impact": "Potential impact: A technically correct measure is not useful if stakeholders do not share its definition.",
+      "recommended_action": "Agree a written KPI definition, owner, scope and calculation with stakeholders.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Agree a written KPI definition, owner, scope and calculation with stakeholders.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: KPI definitions, measure names, stakeholder context",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Exploratory metrics may be intentionally informal."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Exploratory metrics may be intentionally informal."
+      ],
+      "validation_steps": [
+        "Reconcile representative values against the approved definition and source."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: KPI definitions, measure names, stakeholder context",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "BIZ-002",
+      "title": "Dashboard emphasizes activity metrics over decision-oriented outcomes",
+      "verify": "Page content and stated audience/goals",
+      "technical_rationale": "Reports should prioritize metrics that support decisions and business outcomes.",
+      "potential_business_impact": "Potential impact: Reports should prioritize metrics that support decisions and business outcomes.",
+      "recommended_action": "Review whether activity metrics support the decisions the audience needs to make.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review whether activity metrics support the decisions the audience needs to make.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Page content and stated audience/goals",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Operational dashboards may legitimately focus on activity."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Operational dashboards may legitimately focus on activity."
+      ],
+      "validation_steps": [
+        "Ask stakeholders to validate decision scenarios and chosen outcome measures."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Page content and stated audience/goals",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "BIZ-003",
+      "title": "KPI lacks target, benchmark, trend or comparison context",
+      "verify": "KPI visual context",
+      "technical_rationale": "A number without context is often difficult to interpret or act on.",
+      "potential_business_impact": "Potential impact: A number without context is often difficult to interpret or act on.",
+      "recommended_action": "Determine which target, benchmark or historical comparison is meaningful and available.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Determine which target, benchmark or historical comparison is meaningful and available.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: KPI visual context",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some absolute metrics are self-explanatory or compliance-driven."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Some absolute metrics are self-explanatory or compliance-driven."
+      ],
+      "validation_steps": [
+        "Confirm comparison periods and targets with the metric owner."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: KPI visual context",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "BIZ-004",
+      "title": "Report content is not aligned to the intended audience",
+      "verify": "Audience statement and report pages",
+      "technical_rationale": "Executive, analyst and operational users need different levels of detail and interaction.",
+      "potential_business_impact": "Potential impact: Executive, analyst and operational users need different levels of detail and interaction.",
+      "recommended_action": "Review report content and detail against the stated audience and decisions.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review report content and detail against the stated audience and decisions.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Audience statement and report pages",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "A multipurpose report can serve several audiences if navigation is deliberate."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: A multipurpose report can serve several audiences if navigation is deliberate."
+      ],
+      "validation_steps": [
+        "Walk through representative tasks with intended users."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Audience statement and report pages",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "BIZ-005",
+      "title": "No obvious action path from exception to detail/root cause",
+      "verify": "Drill-through, tooltips, decomposition paths",
+      "technical_rationale": "Decision-support reports should enable users to investigate important deviations efficiently.",
+      "potential_business_impact": "Potential impact: Decision-support reports should enable users to investigate important deviations efficiently.",
+      "recommended_action": "Assess whether users can navigate from exceptions to relevant detail and causes.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Assess whether users can navigate from exceptions to relevant detail and causes.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Drill-through, tooltips, decomposition paths",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Static executive summaries may intentionally stop at high level."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Static executive summaries may intentionally stop at high level."
+      ],
+      "validation_steps": [
+        "Test representative exception-to-detail workflows with users."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Drill-through, tooltips, decomposition paths",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "BIZ-006",
+      "title": "Critical metric logic is disconnected from business process/source-of-truth",
+      "verify": "Documentation, source mapping, stakeholder input",
+      "technical_rationale": "KPI logic should be traceable to an agreed process or authoritative source.",
+      "potential_business_impact": "Potential impact: KPI logic should be traceable to an agreed process or authoritative source.",
+      "recommended_action": "Trace the metric definition to the business process and agreed source of truth.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Trace the metric definition to the business process and agreed source of truth.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Documentation, source mapping, stakeholder input",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Cannot be concluded from PBIX alone; requires customer confirmation."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Cannot be concluded from PBIX alone; requires customer confirmation."
+      ],
+      "validation_steps": [
+        "Reconcile sample results with source owners and document discrepancies."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Documentation, source mapping, stakeholder input",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-001",
+      "title": "Repeated expensive expression that could be stored in a variable",
+      "verify": "DAX parse tree / repeated subexpressions",
+      "technical_rationale": "Variables can improve readability and may avoid repeated evaluation of the same expression.",
+      "potential_business_impact": "Potential impact: Variables can improve readability and may avoid repeated evaluation of the same expression.",
+      "recommended_action": "Inspect repeated subexpressions and consider a variable where evaluation context is preserved.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect repeated subexpressions and consider a variable where evaluation context is preserved.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: DAX parse tree / repeated subexpressions",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Do not rewrite trivial expressions solely to satisfy the rule."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Do not rewrite trivial expressions solely to satisfy the rule."
+      ],
+      "validation_steps": [
+        "Compare results across filter contexts and measure representative runtime."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: DAX parse tree / repeated subexpressions",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-002",
+      "title": "FILTER used as a filter argument where a Boolean filter is possible",
+      "verify": "CALCULATE/CALCULATETABLE filter arguments",
+      "technical_rationale": "Microsoft recommends Boolean filter arguments when possible for better efficiency.",
+      "potential_business_impact": "Potential impact: Microsoft recommends Boolean filter arguments when possible for better efficiency.",
+      "recommended_action": "Inspect filter arguments and consider a Boolean predicate only when its semantics permit it.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect filter arguments and consider a Boolean predicate only when its semantics permit it.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: CALCULATE/CALCULATETABLE filter arguments",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "FILTER is required for complex table expressions and measure-based predicates."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: FILTER is required for complex table expressions and measure-based predicates."
+      ],
+      "validation_steps": [
+        "Compare results for edge cases and benchmark representative queries."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: CALCULATE/CALCULATETABLE filter arguments",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-003",
+      "title": "Division implemented with / where DIVIDE would safely handle zero/blank denominator",
+      "verify": "DAX operators and denominator patterns",
+      "technical_rationale": "DIVIDE can simplify safe denominator handling and often produces cleaner logic.",
+      "potential_business_impact": "Potential impact: DIVIDE can simplify safe denominator handling and often produces cleaner logic.",
+      "recommended_action": "Review division semantics and consider DIVIDE if zero and blank handling are acceptable.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review division semantics and consider DIVIDE if zero and blank handling are acceptable.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: DAX operators and denominator patterns",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Use / when denominator is guaranteed non-zero or alternate handling is intentional."
+      ],
+      "implementation_risks": [
+        "DIVIDE can differ from division for zero and blank denominators; preserve intended semantics."
+      ],
+      "validation_steps": [
+        "Compare positive, negative, zero and blank denominators, totals and filter contexts."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: DAX operators and denominator patterns",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-004",
+      "title": "VALUES plus defensive single-selection logic where SELECTEDVALUE is clearer",
+      "verify": "DAX pattern matching",
+      "technical_rationale": "SELECTEDVALUE can simplify common single-value selection patterns.",
+      "potential_business_impact": "Potential impact: SELECTEDVALUE can simplify common single-value selection patterns.",
+      "recommended_action": "Evaluate SELECTEDVALUE only if the existing alternate-result behavior can be preserved.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Evaluate SELECTEDVALUE only if the existing alternate-result behavior can be preserved.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: DAX pattern matching",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Complex multi-select behavior may require VALUES."
+      ],
+      "implementation_risks": [
+        "A rewrite may change alternate results, blanks or multi-selection behavior."
+      ],
+      "validation_steps": [
+        "Test no selection, single selection, multiple selections, blanks, totals and alternate results."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: DAX pattern matching",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-005",
+      "title": "COUNT used where COUNTROWS over a table better expresses row counting intent",
+      "verify": "DAX expression",
+      "technical_rationale": "COUNTROWS is typically clearer for counting table rows.",
+      "potential_business_impact": "Potential impact: COUNTROWS is typically clearer for counting table rows.",
+      "recommended_action": "Clarify whether the metric counts rows or nonblank values before considering COUNTROWS.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Clarify whether the metric counts rows or nonblank values before considering COUNTROWS.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: DAX expression",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "COUNT is appropriate when counting nonblank numeric/date values in a column."
+      ],
+      "implementation_risks": [
+        "COUNT and COUNTROWS can return different results for blanks, types and row semantics."
+      ],
+      "validation_steps": [
+        "Compare blanks, data types, filter contexts and intended counting semantics."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: DAX expression",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-006",
+      "title": "Measure converts BLANK to zero without a business requirement",
+      "verify": "DAX COALESCE/IF patterns and visual behavior",
+      "technical_rationale": "Returning zero instead of BLANK can densify visuals and change user interpretation.",
+      "potential_business_impact": "Potential impact: Returning zero instead of BLANK can densify visuals and change user interpretation.",
+      "recommended_action": "Review whether zero or BLANK is required before changing conditional output.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review whether zero or BLANK is required before changing conditional output.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: DAX COALESCE/IF patterns and visual behavior",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Zero may be required by the business definition."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Zero may be required by the business definition."
+      ],
+      "validation_steps": [
+        "Test blank and zero inputs, totals and visual behavior with the business owner."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: DAX COALESCE/IF patterns and visual behavior",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-007",
+      "title": "Complex iterator over a high-cardinality table",
+      "verify": "Iterator functions, table cardinality, performance traces",
+      "technical_rationale": "Iterators over large tables can become expensive and may need model or DAX redesign.",
+      "potential_business_impact": "Potential impact: Iterators over large tables can become expensive and may need model or DAX redesign.",
+      "recommended_action": "Inspect iterator semantics and consider aggregation or precomputation only where equivalent.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect iterator semantics and consider aggregation or precomputation only where equivalent.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Iterator functions, table cardinality, performance traces",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some calculations inherently require iterators; measure performance before changing."
+      ],
+      "implementation_risks": [
+        "Replacing an iterator can change row context, filter behavior and results; runtime benefit is unverified."
+      ],
+      "validation_steps": [
+        "Capture representative runtime baselines and compare results and measurements after changes."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Iterator functions, table cardinality, performance traces",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "DAX-008",
+      "title": "Deeply nested IF/SWITCH logic with duplicated branches",
+      "verify": "DAX complexity metrics",
+      "technical_rationale": "Highly nested conditional logic increases maintenance risk and can be refactored.",
+      "potential_business_impact": "Potential impact: Highly nested conditional logic increases maintenance risk and can be refactored.",
+      "recommended_action": "Inspect conditional branches and consider simplifying duplicated logic without changing precedence.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect conditional branches and consider simplifying duplicated logic without changing precedence.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: DAX complexity metrics",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Complex business logic may legitimately require branching."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Complex business logic may legitimately require branching."
+      ],
+      "validation_steps": [
+        "Exercise every branch, fallback, blank case and total."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: DAX complexity metrics",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-009",
+      "title": "Hard-coded business constants embedded across multiple measures",
+      "verify": "Repeated numeric/text constants across measures",
+      "technical_rationale": "Scattered constants make business logic harder to govern and update.",
+      "potential_business_impact": "Potential impact: Scattered constants make business logic harder to govern and update.",
+      "recommended_action": "Inventory repeated constants and consider a governed parameter or shared definition.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inventory repeated constants and consider a governed parameter or shared definition.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Repeated numeric/text constants across measures",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "A one-off stable constant may be acceptable."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: A one-off stable constant may be acceptable."
+      ],
+      "validation_steps": [
+        "Verify values and behavior across all dependent measures and contexts."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Repeated numeric/text constants across measures",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DAX-010",
+      "title": "Measure naming does not communicate business meaning",
+      "verify": "Measure names and report context",
+      "technical_rationale": "Clear measure names improve report authoring and maintainability.",
+      "potential_business_impact": "Potential impact: Clear measure names improve report authoring and maintainability.",
+      "recommended_action": "Review measure names with report authors and clarify ambiguous business meaning.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review measure names with report authors and clarify ambiguous business meaning.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Measure names and report context",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Short technical names may be acceptable in tightly controlled models."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Short technical names may be acceptable in tightly controlled models."
+      ],
+      "validation_steps": [
+        "Check dependent reports and confirm names with business owners."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Measure names and report context",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-001",
+      "title": "Mixed fact and dimension responsibilities in one table",
+      "verify": "Table roles, columns, relationship cardinalities",
+      "technical_rationale": "Tables that mix filtering/grouping attributes with transactional facts can reduce model clarity and optimization potential.",
+      "potential_business_impact": "Potential impact: Tables that mix filtering/grouping attributes with transactional facts can reduce model clarity and optimization potential.",
+      "recommended_action": "Review table roles and evaluate separation of transactional facts and descriptive dimensions.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review table roles and evaluate separation of transactional facts and descriptive dimensions.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Table roles, columns, relationship cardinalities",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Valid for very small/simple models or deliberate denormalization."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Valid for very small/simple models or deliberate denormalization."
+      ],
+      "validation_steps": [
+        "Reconcile grain, keys, filters and measures with existing reports."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Table roles, columns, relationship cardinalities",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-002",
+      "title": "Inconsistent fact table grain",
+      "verify": "Fact table keys, sample rows, measure behavior",
+      "technical_rationale": "Fact rows should represent a consistent grain; mixed grain can produce incorrect aggregations.",
+      "potential_business_impact": "Potential impact: Fact rows should represent a consistent grain; mixed grain can produce incorrect aggregations.",
+      "recommended_action": "Document fact-table grain and investigate rows that mix different levels of detail.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Document fact-table grain and investigate rows that mix different levels of detail.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Fact table keys, sample rows, measure behavior",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "May be intentional only when explicitly modeled and documented."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: May be intentional only when explicitly modeled and documented."
+      ],
+      "validation_steps": [
+        "Reconcile keys and aggregate totals against authoritative source examples."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Fact table keys, sample rows, measure behavior",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-003",
+      "title": "No dedicated date dimension where time intelligence is material",
+      "verify": "Date columns, marked date table, relationships",
+      "technical_rationale": "A dedicated date dimension can support consistent filtering and time intelligence when those capabilities are required.",
+      "potential_business_impact": "Potential impact: date filtering and period calculations may be harder to maintain if relevant requirements are not met.",
+      "recommended_action": "Assess time-intelligence needs before considering a dedicated date table; inspect continuous dates, relationships, granularity and fiscal calendar.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Assess time-intelligence needs before considering a dedicated date table; inspect continuous dates, relationships, granularity and fiscal calendar.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Date columns, marked date table, relationships",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Not required when the report has no meaningful date analysis."
+      ],
+      "implementation_risks": [
+        "A date table or relationship can change date granularity, filter propagation and period calculations."
+      ],
+      "validation_steps": [
+        "Validate date filtering and representative period calculations with the business owner."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Date columns, marked date table, relationships",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-004",
+      "title": "Excessive snowflaking in semantic model",
+      "verify": "Model graph, table sizes, relationship chains",
+      "technical_rationale": "Long relationship chains and many small dimension tables can reduce usability and sometimes performance.",
+      "potential_business_impact": "Potential impact: Long relationship chains and many small dimension tables can reduce usability and sometimes performance.",
+      "recommended_action": "Review dimension relationships and evaluate star-schema or retained snowflake structures against actual needs.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review dimension relationships and evaluate star-schema or retained snowflake structures against actual needs.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Model graph, table sizes, relationship chains",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some normalized structures are justified by reuse or scale."
+      ],
+      "implementation_risks": [
+        "Flattening or restructuring can change hierarchy, granularity, storage and filter behavior."
+      ],
+      "validation_steps": [
+        "Compare hierarchy behavior, granularity, totals and model size where relevant."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Model graph, table sizes, relationship chains",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-005",
+      "title": "Large unused columns retained in model",
+      "verify": "Column usage, cardinality, size statistics",
+      "technical_rationale": "Unused columns increase model size and can increase refresh/query cost.",
+      "potential_business_impact": "Potential impact: Unused columns increase model size and can increase refresh/query cost.",
+      "recommended_action": "Verify column usage, security and relationships before considering removal of unused columns.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Verify column usage, security and relationships before considering removal of unused columns.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Column usage, cardinality, size statistics",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Keep columns needed for RLS, relationships, sort-by, or hidden technical logic."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Keep columns needed for RLS, relationships, sort-by, or hidden technical logic."
+      ],
+      "validation_steps": [
+        "Check dependent objects, refresh and model size after any approved removal."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Column usage, cardinality, size statistics",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-006",
+      "title": "High-cardinality text columns loaded without clear analytical need",
+      "verify": "Cardinality and column usage",
+      "technical_rationale": "High-cardinality columns can increase VertiPaq memory footprint.",
+      "potential_business_impact": "Potential impact: High-cardinality columns can increase VertiPaq memory footprint.",
+      "recommended_action": "Measure text-column cardinality and usage before considering alternative representations.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Measure text-column cardinality and usage before considering alternative representations.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Cardinality and column usage",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "May be required for drill-through, detail tables or identifiers."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: May be required for drill-through, detail tables or identifiers."
+      ],
+      "validation_steps": [
+        "Compare model size, drill-through behavior and required detail."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Cardinality and column usage",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-007",
+      "title": "Implicit measures used for business-critical KPIs",
+      "verify": "Visual field bindings, measure metadata",
+      "technical_rationale": "Explicit measures improve governance, reuse and consistent KPI logic.",
+      "potential_business_impact": "Potential impact: Explicit measures improve governance, reuse and consistent KPI logic.",
+      "recommended_action": "Identify implicit aggregations and consider explicit measures where consistent KPI logic is required.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Identify implicit aggregations and consider explicit measures where consistent KPI logic is required.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Visual field bindings, measure metadata",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Implicit measures are acceptable for ad-hoc/simple reporting."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Implicit measures are acceptable for ad-hoc/simple reporting."
+      ],
+      "validation_steps": [
+        "Reconcile results and report bindings with the business definition."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Visual field bindings, measure metadata",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "DMA-008",
+      "title": "Calculated columns used where a measure or Power Query transformation is more appropriate",
+      "verify": "Calculated column expressions, usage",
+      "technical_rationale": "Calculated columns consume model storage and may be unnecessary when logic can be evaluated at query or refresh time.",
+      "potential_business_impact": "Potential impact: Calculated columns consume model storage and may be unnecessary when logic can be evaluated at query or refresh time.",
+      "recommended_action": "Review calculated-column usage and evaluate measure or query alternatives where semantics permit.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review calculated-column usage and evaluate measure or query alternatives where semantics permit.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Calculated column expressions, usage",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Calculated columns are valid when row-level persisted values are needed."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Calculated columns are valid when row-level persisted values are needed."
+      ],
+      "validation_steps": [
+        "Compare row-level behavior, refresh, storage and report results."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Calculated column expressions, usage",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-001",
+      "title": "Measures, tables or columns use inconsistent naming conventions",
+      "verify": "Metadata naming patterns",
+      "technical_rationale": "Consistent naming reduces authoring friction and maintenance cost.",
+      "potential_business_impact": "Potential impact: Consistent naming reduces authoring friction and maintenance cost.",
+      "recommended_action": "Review naming conventions and align names where clarification is needed.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review naming conventions and align names where clarification is needed.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Metadata naming patterns",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Legacy/source naming may be intentionally preserved."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Legacy/source naming may be intentionally preserved."
+      ],
+      "validation_steps": [
+        "Verify dependencies and confirm terminology with model authors."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Metadata naming patterns",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-002",
+      "title": "Technical fields visible to report authors without a clear need",
+      "verify": "Hidden property and dependency graph",
+      "technical_rationale": "Hiding keys and technical columns improves self-service usability.",
+      "potential_business_impact": "Potential impact: Hiding keys and technical columns improves self-service usability.",
+      "recommended_action": "Review technical fields exposed to authors; hide only fields not needed for authoring.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review technical fields exposed to authors; hide only fields not needed for authoring.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Hidden property and dependency graph",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Fields may need visibility for advanced authors or troubleshooting."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Fields may need visibility for advanced authors or troubleshooting."
+      ],
+      "validation_steps": [
+        "Check authoring workflows, relationships and security after visibility changes."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Hidden property and dependency graph",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-003",
+      "title": "Business-critical measures lack descriptions or documentation",
+      "verify": "Measure description metadata",
+      "technical_rationale": "Descriptions improve governance, handover and discoverability.",
+      "potential_business_impact": "Potential impact: Descriptions improve governance, handover and discoverability.",
+      "recommended_action": "Inspect actual descriptions, ownership, KPI definitions and maintenance needs before correcting documentation.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect actual descriptions, ownership, KPI definitions and maintenance needs before correcting documentation.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Measure description metadata",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Small single-owner models may rely on external documentation."
+      ],
+      "implementation_risks": [
+        "Incorrect documentation can mislead authors; do not infer missing descriptions or business criticality."
+      ],
+      "validation_steps": [
+        "Confirm a documentation gap with the model owner and review revised descriptions."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Measure description metadata",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-004",
+      "title": "Orphaned/unused measures or calculated objects remain in model",
+      "verify": "Dependency graph and visual usage",
+      "technical_rationale": "Unused objects increase clutter and maintenance overhead.",
+      "potential_business_impact": "Potential impact: Unused objects increase clutter and maintenance overhead.",
+      "recommended_action": "Investigate object dependencies and ownership before considering removal of unused objects.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Investigate object dependencies and ownership before considering removal of unused objects.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Dependency graph and visual usage",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Objects may support external reports, Analyze in Excel or future work."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Objects may support external reports, Analyze in Excel or future work."
+      ],
+      "validation_steps": [
+        "Verify report, calculation and security dependencies before and after removal."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Dependency graph and visual usage",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-005",
+      "title": "No clear display folders or semantic organization in a measure-heavy model",
+      "verify": "Measure count and displayFolder metadata",
+      "technical_rationale": "Display folders can improve discoverability when many measures exist.",
+      "potential_business_impact": "Potential impact: Display folders can improve discoverability when many measures exist.",
+      "recommended_action": "Assess whether display folders improve discoverability for the actual model audience.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Assess whether display folders improve discoverability for the actual model audience.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Measure count and displayFolder metadata",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Not necessary for small models."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Not necessary for small models."
+      ],
+      "validation_steps": [
+        "Review folder organization with model authors and test navigation."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Measure count and displayFolder metadata",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-006",
+      "title": "Hard-coded environment/source settings reduce portability",
+      "verify": "Power Query source strings and parameters",
+      "technical_rationale": "Parameters or environment-aware configuration make deployment and maintenance safer.",
+      "potential_business_impact": "Potential impact: Parameters or environment-aware configuration make deployment and maintenance safer.",
+      "recommended_action": "Inspect source settings and consider environment-specific parameters without embedding credentials.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect source settings and consider environment-specific parameters without embedding credentials.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Power Query source strings and parameters",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Single-environment personal reports may not need portability."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Single-environment personal reports may not need portability."
+      ],
+      "validation_steps": [
+        "Test authorized deployment and refresh across representative environments."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Power Query source strings and parameters",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-007",
+      "title": "RLS/security design is undocumented or overly complex",
+      "verify": "Roles, DAX filters, relationship propagation",
+      "technical_rationale": "Security logic should be understandable, testable and maintainable.",
+      "potential_business_impact": "Potential impact: Security logic should be understandable, testable and maintainable.",
+      "recommended_action": "Review RLS definitions and documentation with the security owner.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review RLS definitions and documentation with the security owner.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Roles, DAX filters, relationship propagation",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Complex security can be valid; requires explicit test evidence."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Complex security can be valid; requires explicit test evidence."
+      ],
+      "validation_steps": [
+        "Test allowed and denied access using representative roles."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Roles, DAX filters, relationship propagation",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "GOV-008",
+      "title": "No ownership or refresh/support information for business-critical report",
+      "verify": "Customer documentation / deployment context",
+      "technical_rationale": "Operational ownership is part of maintainable BI delivery.",
+      "potential_business_impact": "Potential impact: Operational ownership is part of maintainable BI delivery.",
+      "recommended_action": "Confirm ownership, refresh contacts and support procedures with stakeholders.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Confirm ownership, refresh contacts and support procedures with stakeholders.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Customer documentation / deployment context",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Personal/ad-hoc reports may not need formal ownership."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Personal/ad-hoc reports may not need formal ownership."
+      ],
+      "validation_steps": [
+        "Review documented responsibilities and test the escalation route."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Customer documentation / deployment context",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "PERF-001",
+      "title": "Report page contains excessive number of query-generating visuals",
+      "verify": "Visual count per page and Performance Analyzer",
+      "technical_rationale": "Some visuals may issue queries; the static count does not establish query activity or measured runtime.",
+      "potential_business_impact": "Potential impact: a complex page may affect usability or runtime; measurements and user context are required.",
+      "recommended_action": "Review visual necessity, interactions, query behavior and page organization; use Performance Analyzer.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review visual necessity, interactions, query behavior and page organization; use Performance Analyzer.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Visual count per page and Performance Analyzer",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some executive walls/TV layouts intentionally use many visuals."
+      ],
+      "implementation_risks": [
+        "Removing or rearranging visuals can impair user workflows; runtime gains are unverified."
+      ],
+      "validation_steps": [
+        "Capture comparable before and after runtime measurements; do not infer latency from visual count."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Visual count per page and Performance Analyzer",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-002",
+      "title": "High-cardinality fields used in visuals without clear need",
+      "verify": "Visual fields and cardinality",
+      "technical_rationale": "Rendering many categories or unique values can increase query and visual cost.",
+      "potential_business_impact": "Potential impact: Rendering many categories or unique values can increase query and visual cost.",
+      "recommended_action": "Measure cardinality and inspect how fields are used in visuals before proposing changes.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Measure cardinality and inspect how fields are used in visuals before proposing changes.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Visual fields and cardinality",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Detail tables/drill-through pages may intentionally show high-cardinality fields."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Detail tables/drill-through pages may intentionally show high-cardinality fields."
+      ],
+      "validation_steps": [
+        "Compare representative queries and verify that required detail remains available."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Visual fields and cardinality",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-003",
+      "title": "Large model includes columns unused by relationships, measures or report visuals",
+      "verify": "Dependency graph and model metadata",
+      "technical_rationale": "Removing unused columns can reduce model size and refresh/query overhead.",
+      "potential_business_impact": "Potential impact: Removing unused columns can reduce model size and refresh/query overhead.",
+      "recommended_action": "Inventory column dependencies and measure model size before considering removal.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inventory column dependencies and measure model size before considering removal.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Dependency graph and model metadata",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Retain technical/security columns even when hidden from reports."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Retain technical/security columns even when hidden from reports."
+      ],
+      "validation_steps": [
+        "Verify reports, security and refresh and compare measured model size."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Dependency graph and model metadata",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-004",
+      "title": "DirectQuery/composite model used without source/query performance safeguards",
+      "verify": "Storage modes, source type, query patterns",
+      "technical_rationale": "DirectQuery performance depends heavily on source design, folding and query patterns.",
+      "potential_business_impact": "Potential impact: DirectQuery performance depends heavily on source design, folding and query patterns.",
+      "recommended_action": "Review DirectQuery source capacity, query patterns and safeguards with source owners.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review DirectQuery source capacity, query patterns and safeguards with source owners.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Storage modes, source type, query patterns",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "DirectQuery may be required for latency, size or governance reasons."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: DirectQuery may be required for latency, size or governance reasons."
+      ],
+      "validation_steps": [
+        "Measure representative query latency and source behavior under agreed conditions."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Storage modes, source type, query patterns",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-005",
+      "title": "Performance Analyzer shows consistently slow visual/query execution",
+      "verify": "Performance Analyzer timings",
+      "technical_rationale": "Measured slow queries are stronger evidence than static heuristics and require prioritization.",
+      "potential_business_impact": "Potential impact: Measured slow queries are stronger evidence than static heuristics and require prioritization.",
+      "recommended_action": "Capture reproducible Performance Analyzer traces and investigate the slow components.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Capture reproducible Performance Analyzer traces and investigate the slow components.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Performance Analyzer timings",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Exclude transient network/capacity anomalies before final finding."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Exclude transient network/capacity anomalies before final finding."
+      ],
+      "validation_steps": [
+        "Repeat comparable runtime tests under representative conditions."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Performance Analyzer timings",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-006",
+      "title": "Auto date/time tables proliferate in a model that should use a shared date dimension",
+      "verify": "Model metadata / auto date tables",
+      "technical_rationale": "Multiple hidden date tables can increase model size and fragment time logic.",
+      "potential_business_impact": "Potential impact: Multiple hidden date tables can increase model size and fragment time logic.",
+      "recommended_action": "Review auto date/time tables and evaluate a shared date table where appropriate.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review auto date/time tables and evaluate a shared date table where appropriate.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Model metadata / auto date tables",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Acceptable for very small self-service reports."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Acceptable for very small self-service reports."
+      ],
+      "validation_steps": [
+        "Validate date filters, time calculations and dependent visuals."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Model metadata / auto date tables",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-007",
+      "title": "Model size or refresh duration is disproportionate to business scope",
+      "verify": "Model size, refresh telemetry, data volume",
+      "technical_rationale": "Oversized models and long refresh times can reduce reliability and user adoption.",
+      "potential_business_impact": "Potential impact: Oversized models and long refresh times can reduce reliability and user adoption.",
+      "recommended_action": "Measure model size and refresh duration against actual business and service requirements.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Measure model size and refresh duration against actual business and service requirements.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Model size, refresh telemetry, data volume",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Benchmarks depend on capacity, mode and business requirements."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Benchmarks depend on capacity, mode and business requirements."
+      ],
+      "validation_steps": [
+        "Compare repeatable refresh and size baselines after approved changes."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Model size, refresh telemetry, data volume",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PERF-008",
+      "title": "Visual interaction pattern triggers unnecessary cross-highlighting/filtering",
+      "verify": "Edit interactions configuration and observed behavior",
+      "technical_rationale": "Unneeded interactions can cause additional queries and confusing UX.",
+      "potential_business_impact": "Potential impact: Unneeded interactions can cause additional queries and confusing UX.",
+      "recommended_action": "Review visual interactions and disable only interactions that do not serve user tasks.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review visual interactions and disable only interactions that do not serve user tasks.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Edit interactions configuration and observed behavior",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Interactions may be required for analytical flow."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Interactions may be required for analytical flow."
+      ],
+      "validation_steps": [
+        "Compare user workflows, filtering and measured query behavior."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Edit interactions configuration and observed behavior",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": true
+    },
+    {
+      "rule_id": "PQT-001",
+      "title": "Filter applied late in query instead of early",
+      "verify": "M step order and folding state",
+      "technical_rationale": "Filtering early reduces rows processed by later steps and can improve folding/performance.",
+      "potential_business_impact": "Potential impact: Filtering early reduces rows processed by later steps and can improve folding/performance.",
+      "recommended_action": "Inspect query steps and evaluate earlier filters when source and semantics allow.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect query steps and evaluate earlier filters when source and semantics allow.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: M step order and folding state",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some later filters depend on columns created by prior steps."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Some later filters depend on columns created by prior steps."
+      ],
+      "validation_steps": [
+        "Compare resulting rows and folding behavior against the baseline."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: M step order and folding state",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "PQT-002",
+      "title": "Query folding broken early for a foldable source",
+      "verify": "Connector type, native query/folding indicators",
+      "technical_rationale": "For foldable sources, preserving query folding can significantly improve refresh performance.",
+      "potential_business_impact": "Potential impact: For foldable sources, preserving query folding can significantly improve refresh performance.",
+      "recommended_action": "Inspect folding diagnostics and identify the first non-foldable step before changing it.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect folding diagnostics and identify the first non-foldable step before changing it.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Connector type, native query/folding indicators",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "CSV/Excel and other non-query-engine sources do not support folding."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: CSV/Excel and other non-query-engine sources do not support folding."
+      ],
+      "validation_steps": [
+        "Verify folding, output and refresh behavior with the actual source."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Connector type, native query/folding indicators",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "PQT-003",
+      "title": "Expensive operations performed before row/column reduction",
+      "verify": "M step order",
+      "technical_rationale": "Sorts, joins and complex transformations should generally occur after reducing unnecessary data.",
+      "potential_business_impact": "Potential impact: Sorts, joins and complex transformations should generally occur after reducing unnecessary data.",
+      "recommended_action": "Inspect operation order and consider early row or column reduction where equivalent.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect operation order and consider early row or column reduction where equivalent.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: M step order",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Business logic may require the operation earlier."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Business logic may require the operation earlier."
+      ],
+      "validation_steps": [
+        "Compare query output, folding and representative refresh measurements."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: M step order",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "PQT-004",
+      "title": "Incorrect or delayed data type assignment",
+      "verify": "M type steps and model column types",
+      "technical_rationale": "Correct data types support reliable transformations, model compression and semantics.",
+      "potential_business_impact": "Potential impact: Correct data types support reliable transformations, model compression and semantics.",
+      "recommended_action": "Review source and target data types, conversion timing and error handling.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review source and target data types, conversion timing and error handling.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: M type steps and model column types",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some sources intentionally delay typing until after parsing."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Some sources intentionally delay typing until after parsing."
+      ],
+      "validation_steps": [
+        "Test nulls, invalid values, locale-sensitive conversions and downstream results."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: M type steps and model column types",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "PQT-005",
+      "title": "Large monolithic query with weak modularity",
+      "verify": "M code complexity and query dependencies",
+      "technical_rationale": "Splitting complex logic into understandable modules/functions can improve maintainability.",
+      "potential_business_impact": "Potential impact: Splitting complex logic into understandable modules/functions can improve maintainability.",
+      "recommended_action": "Review query responsibilities and consider modular steps without duplicating source work.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review query responsibilities and consider modular steps without duplicating source work.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: M code complexity and query dependencies",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Excessive fragmentation can also hurt clarity; use judgment."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Excessive fragmentation can also hurt clarity; use judgment."
+      ],
+      "validation_steps": [
+        "Compare refresh behavior, query outputs and maintainability."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: M code complexity and query dependencies",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "PQT-006",
+      "title": "Repeated source logic that should be parameterized or reused",
+      "verify": "Repeated M fragments, source strings",
+      "technical_rationale": "Parameters/functions can reduce duplication and make refresh logic easier to maintain.",
+      "potential_business_impact": "Potential impact: Parameters/functions can reduce duplication and make refresh logic easier to maintain.",
+      "recommended_action": "Identify repeated source logic and evaluate parameters or shared queries where safe.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Identify repeated source logic and evaluate parameters or shared queries where safe.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Repeated M fragments, source strings",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Small stable queries may not benefit from abstraction."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Small stable queries may not benefit from abstraction."
+      ],
+      "validation_steps": [
+        "Validate environment-specific behavior, folding and output equivalence."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Repeated M fragments, source strings",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "REL-001",
+      "title": "Bi-directional relationship without a clear modeling requirement",
+      "verify": "Relationship cross-filter direction and model paths",
+      "technical_rationale": "Bidirectional filtering can hurt performance and create confusing filter behavior.",
+      "potential_business_impact": "Potential impact: Bidirectional filtering can hurt performance and create confusing filter behavior.",
+      "recommended_action": "Review intended filter propagation and evaluate single-direction filtering only where requirements permit.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review intended filter propagation and evaluate single-direction filtering only where requirements permit.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Relationship cross-filter direction and model paths",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Valid for specific many-to-many, one-to-one, slicer-with-data or dimension-to-dimension scenarios."
+      ],
+      "implementation_risks": [
+        "Changing filter direction may alter slicers, totals, security propagation or dependent calculations."
+      ],
+      "validation_steps": [
+        "Compare slicers, totals, filter paths and security behavior before and after."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Relationship cross-filter direction and model paths",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "REL-002",
+      "title": "Many-to-many relationship without explicit bridge/design rationale",
+      "verify": "Relationship cardinality and bridge tables",
+      "technical_rationale": "Uncontrolled many-to-many relationships can create ambiguous or surprising results.",
+      "potential_business_impact": "Potential impact: Uncontrolled many-to-many relationships can create ambiguous or surprising results.",
+      "recommended_action": "Review grain and uniqueness; evaluate a bridge or alternative dimensional structure only if warranted.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review grain and uniqueness; evaluate a bridge or alternative dimensional structure only if warranted.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Relationship cardinality and bridge tables",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Many-to-many is valid when deliberately designed."
+      ],
+      "implementation_risks": [
+        "Changing a many-to-many design may alter grain, duplicate handling, filters or totals."
+      ],
+      "validation_steps": [
+        "Reconcile totals, duplicates, filter behavior and business semantics."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Relationship cardinality and bridge tables",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "REL-003",
+      "title": "Ambiguous filter propagation path",
+      "verify": "Relationship graph and active paths",
+      "technical_rationale": "Multiple active filter paths can create unpredictable behavior or model ambiguity.",
+      "potential_business_impact": "Potential impact: Multiple active filter paths can create unpredictable behavior or model ambiguity.",
+      "recommended_action": "Map active filter paths and evaluate whether ambiguous propagation can be reduced.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Map active filter paths and evaluate whether ambiguous propagation can be reduced.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Relationship graph and active paths",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Some scenarios use inactive relationships intentionally; verify semantics."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Some scenarios use inactive relationships intentionally; verify semantics."
+      ],
+      "validation_steps": [
+        "Exercise filters and security paths and compare totals across representative scenarios."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Relationship graph and active paths",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "REL-004",
+      "title": "One-to-one relationship used where tables could be consolidated",
+      "verify": "Relationship cardinality and table structure",
+      "technical_rationale": "One-to-one relationships are often avoidable and add model complexity.",
+      "potential_business_impact": "Potential impact: One-to-one relationships are often avoidable and add model complexity.",
+      "recommended_action": "Examine one-to-one table boundaries and assess whether consolidation fits refresh and security needs.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Examine one-to-one table boundaries and assess whether consolidation fits refresh and security needs.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Relationship cardinality and table structure",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "May be needed for security, storage mode or source-bound constraints."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: May be needed for security, storage mode or source-bound constraints."
+      ],
+      "validation_steps": [
+        "Check row matching, security boundaries and resulting totals."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Relationship cardinality and table structure",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "REL-005",
+      "title": "Inactive relationship exists without a visible usage pattern",
+      "verify": "Inactive relationships and USERELATIONSHIP references",
+      "technical_rationale": "Unused inactive relationships add maintenance complexity.",
+      "potential_business_impact": "Potential impact: Unused inactive relationships add maintenance complexity.",
+      "recommended_action": "Locate the intended use of inactive relationships before considering removal or activation.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Locate the intended use of inactive relationships before considering removal or activation.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Inactive relationships and USERELATIONSHIP references",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "May be reserved for future or specialized calculations; verify documentation."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: May be reserved for future or specialized calculations; verify documentation."
+      ],
+      "validation_steps": [
+        "Test measures, filter paths and expected results that depend on each relationship."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Inactive relationships and USERELATIONSHIP references",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "REL-006",
+      "title": "Relationship keys have incompatible or inefficient data types",
+      "verify": "Key data types, relationship metadata",
+      "technical_rationale": "Relationship key consistency is important for correctness and efficient model behavior.",
+      "potential_business_impact": "Potential impact: Relationship key consistency is important for correctness and efficient model behavior.",
+      "recommended_action": "Inspect key data types and values; align them only when semantics and source constraints permit.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Inspect key data types and values; align them only when semantics and source constraints permit.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Key data types, relationship metadata",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Technical surrogate keys may intentionally differ from source business keys."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Technical surrogate keys may intentionally differ from source business keys."
+      ],
+      "validation_steps": [
+        "Compare key matches, blanks, refresh behavior and model size."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Key data types, relationship metadata",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "UX-001",
+      "title": "Page lacks clear visual hierarchy for primary KPIs",
+      "verify": "Screenshot/page review",
+      "technical_rationale": "Users should immediately understand the most important information and next analytical step.",
+      "potential_business_impact": "Potential impact: Users should immediately understand the most important information and next analytical step.",
+      "recommended_action": "Review visual hierarchy and prioritize the information needed for primary decisions.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review visual hierarchy and prioritize the information needed for primary decisions.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Screenshot/page review",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Exploratory pages may intentionally distribute emphasis."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Exploratory pages may intentionally distribute emphasis."
+      ],
+      "validation_steps": [
+        "Test representative user tasks and confirm the key KPI is discoverable."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Screenshot/page review",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "UX-002",
+      "title": "Inconsistent spacing, alignment or sizing across visuals",
+      "verify": "Screenshot/page grid review",
+      "technical_rationale": "Consistent layout improves perceived quality and scanability.",
+      "potential_business_impact": "Potential impact: Consistent layout improves perceived quality and scanability.",
+      "recommended_action": "Review alignment, spacing and visual sizing against a consistent layout.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review alignment, spacing and visual sizing against a consistent layout.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Screenshot/page grid review",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Intentional asymmetry can be valid if it supports hierarchy."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Intentional asymmetry can be valid if it supports hierarchy."
+      ],
+      "validation_steps": [
+        "Inspect representative screen sizes and check readability."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Screenshot/page grid review",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "UX-003",
+      "title": "Color usage lacks semantic consistency or sufficient restraint",
+      "verify": "Theme, conditional formatting, screenshot",
+      "technical_rationale": "Consistent semantic color improves comprehension and reduces cognitive load.",
+      "potential_business_impact": "Potential impact: Consistent semantic color improves comprehension and reduces cognitive load.",
+      "recommended_action": "Review whether colors have consistent meaning and sufficient contrast.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review whether colors have consistent meaning and sufficient contrast.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Theme, conditional formatting, screenshot",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Brand requirements can justify broader palettes."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Brand requirements can justify broader palettes."
+      ],
+      "validation_steps": [
+        "Check contrast and interpretation with representative users."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Theme, conditional formatting, screenshot",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "UX-004",
+      "title": "Visual type does not match the analytical question",
+      "verify": "Visual type, fields, stated business question",
+      "technical_rationale": "Choosing the wrong chart type can obscure or distort the intended comparison/trend.",
+      "potential_business_impact": "Potential impact: Choosing the wrong chart type can obscure or distort the intended comparison/trend.",
+      "recommended_action": "Match visual types to the analytical question and nature of the data.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Match visual types to the analytical question and nature of the data.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Visual type, fields, stated business question",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Specialized audiences may prefer domain-specific visuals."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Specialized audiences may prefer domain-specific visuals."
+      ],
+      "validation_steps": [
+        "Compare alternative visuals using representative user tasks."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Visual type, fields, stated business question",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "UX-005",
+      "title": "Navigation/filter state is difficult to understand",
+      "verify": "Slicers, bookmarks, navigation elements",
+      "technical_rationale": "Users need visible context for filters, page state and navigation.",
+      "potential_business_impact": "Potential impact: Users need visible context for filters, page state and navigation.",
+      "recommended_action": "Review navigation and filter-state cues for clarity.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review navigation and filter-state cues for clarity.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Slicers, bookmarks, navigation elements",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Simple single-page reports may not need explicit navigation."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Simple single-page reports may not need explicit navigation."
+      ],
+      "validation_steps": [
+        "Test navigation, active filters and reset paths with users."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Slicers, bookmarks, navigation elements",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    },
+    {
+      "rule_id": "UX-006",
+      "title": "Page is overloaded with competing visuals or dense detail",
+      "verify": "Visual density and user task",
+      "technical_rationale": "Overloaded pages reduce comprehension and can also increase query cost.",
+      "potential_business_impact": "Potential impact: Overloaded pages reduce comprehension and can also increase query cost.",
+      "recommended_action": "Review competing visuals and consider splitting detail across pages where useful.",
+      "implementation_steps": [
+        "Capture the current behavior and relevant baseline.",
+        "Review competing visuals and consider splitting detail across pages where useful.",
+        "Review the proposed change with the responsible owner before implementation."
+      ],
+      "prerequisites": [
+        "Verify the required evidence: Visual density and user task",
+        "Confirm the intended semantics, dependencies and applicable business context."
+      ],
+      "relevant_exceptions": [
+        "Operational monitoring screens may intentionally be dense."
+      ],
+      "implementation_risks": [
+        "Check this rule-specific exception and potential downstream effects: Operational monitoring screens may intentionally be dense."
+      ],
+      "validation_steps": [
+        "Check comprehension and navigation before and after changes."
+      ],
+      "acceptance_criteria": [
+        "The owner confirms expected behavior and relevant regression checks pass."
+      ],
+      "required_additional_context": [
+        "Verify the required evidence: Visual density and user task",
+        "Confirm business intent, dependencies and applicable runtime evidence."
+      ],
+      "runtime_validation_required": false
+    }
+  ]
+}

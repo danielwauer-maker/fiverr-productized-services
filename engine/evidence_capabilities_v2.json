@@ -1,0 +1,959 @@
+{
+  "registry_version": "2.0",
+  "rules": [
+    {
+      "rule_id": "BIZ-001",
+      "category": "business_kpi_alignment",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "KPI definitions, measure names, stakeholder context"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "KPI definitions, measure names, stakeholder context",
+      "expert_context": "Exploratory metrics may be intentionally informal.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "BIZ-002",
+      "category": "business_kpi_alignment",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Page content and stated audience/goals"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Page content and stated audience/goals",
+      "expert_context": "Operational dashboards may legitimately focus on activity.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "BIZ-003",
+      "category": "business_kpi_alignment",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "KPI visual context"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "KPI visual context",
+      "expert_context": "Some absolute metrics are self-explanatory or compliance-driven.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "BIZ-004",
+      "category": "business_kpi_alignment",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Audience statement and report pages"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Audience statement and report pages",
+      "expert_context": "A multipurpose report can serve several audiences if navigation is deliberate.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "BIZ-005",
+      "category": "business_kpi_alignment",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Drill-through, tooltips, decomposition paths"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Drill-through, tooltips, decomposition paths",
+      "expert_context": "Static executive summaries may intentionally stop at high level.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "BIZ-006",
+      "category": "business_kpi_alignment",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Documentation, source mapping, stakeholder input"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Documentation, source mapping, stakeholder input",
+      "expert_context": "Cannot be concluded from PBIX alone; requires customer confirmation.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "UX-001",
+      "category": "dashboard_ux_visual_design",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Screenshot/page review"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Screenshot/page review",
+      "expert_context": "Exploratory pages may intentionally distribute emphasis.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "UX-002",
+      "category": "dashboard_ux_visual_design",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Screenshot/page grid review"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Screenshot/page grid review",
+      "expert_context": "Intentional asymmetry can be valid if it supports hierarchy.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "UX-003",
+      "category": "dashboard_ux_visual_design",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Theme, conditional formatting, screenshot"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Theme, conditional formatting, screenshot",
+      "expert_context": "Brand requirements can justify broader palettes.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "UX-004",
+      "category": "dashboard_ux_visual_design",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Visual type, fields, stated business question"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Visual type, fields, stated business question",
+      "expert_context": "Specialized audiences may prefer domain-specific visuals.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "UX-005",
+      "category": "dashboard_ux_visual_design",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Slicers, bookmarks, navigation elements"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Slicers, bookmarks, navigation elements",
+      "expert_context": "Simple single-page reports may not need explicit navigation.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "UX-006",
+      "category": "dashboard_ux_visual_design",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Visual density and user task"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Visual density and user task",
+      "expert_context": "Operational monitoring screens may intentionally be dense.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DMA-001",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Table roles, columns, relationship cardinalities"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Table roles, columns, relationship cardinalities",
+      "expert_context": "Valid for very small/simple models or deliberate denormalization.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DMA-002",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Fact table keys, sample rows, measure behavior"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Fact table keys, sample rows, measure behavior",
+      "expert_context": "May be intentional only when explicitly modeled and documented.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DMA-003",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Date columns, marked date table, relationships"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Date columns, marked date table, relationships",
+      "expert_context": "Not required when the report has no meaningful date analysis.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DMA-004",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Model graph, table sizes, relationship chains"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Model graph, table sizes, relationship chains",
+      "expert_context": "Some normalized structures are justified by reuse or scale.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DMA-005",
+      "category": "data_model_architecture",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Column usage, cardinality, size statistics"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Column usage, cardinality, size statistics",
+      "expert_context": "Keep columns needed for RLS, relationships, sort-by, or hidden technical logic.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DMA-006",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Cardinality and column usage"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Cardinality and column usage",
+      "expert_context": "May be required for drill-through, detail tables or identifiers.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DMA-007",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Visual field bindings, measure metadata"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Visual field bindings, measure metadata",
+      "expert_context": "Implicit measures are acceptable for ad-hoc/simple reporting.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DMA-008",
+      "category": "data_model_architecture",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Calculated column expressions, usage"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Calculated column expressions, usage",
+      "expert_context": "Calculated columns are valid when row-level persisted values are needed.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DAX-001",
+      "category": "dax_quality",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "DAX parse tree / repeated subexpressions"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "DAX parse tree / repeated subexpressions",
+      "expert_context": "Do not rewrite trivial expressions solely to satisfy the rule.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DAX-002",
+      "category": "dax_quality",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "CALCULATE/CALCULATETABLE filter arguments"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "CALCULATE/CALCULATETABLE filter arguments",
+      "expert_context": "FILTER is required for complex table expressions and measure-based predicates.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DAX-003",
+      "category": "dax_quality",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "DAX operators and denominator patterns"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "DAX operators and denominator patterns",
+      "expert_context": "Use / when denominator is guaranteed non-zero or alternate handling is intentional.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DAX-004",
+      "category": "dax_quality",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "DAX pattern matching"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "DAX pattern matching",
+      "expert_context": "Complex multi-select behavior may require VALUES.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DAX-005",
+      "category": "dax_quality",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "DAX expression"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "DAX expression",
+      "expert_context": "COUNT is appropriate when counting nonblank numeric/date values in a column.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DAX-006",
+      "category": "dax_quality",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "DAX COALESCE/IF patterns and visual behavior"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "DAX COALESCE/IF patterns and visual behavior",
+      "expert_context": "Zero may be required by the business definition.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DAX-007",
+      "category": "dax_quality",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Iterator functions, table cardinality, performance traces"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Iterator functions, table cardinality, performance traces",
+      "expert_context": "Some calculations inherently require iterators; measure performance before changing.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DAX-008",
+      "category": "dax_quality",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "DAX complexity metrics"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "DAX complexity metrics",
+      "expert_context": "Complex business logic may legitimately require branching.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "DAX-009",
+      "category": "dax_quality",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Repeated numeric/text constants across measures"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Repeated numeric/text constants across measures",
+      "expert_context": "A one-off stable constant may be acceptable.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "DAX-010",
+      "category": "dax_quality",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Measure names and report context"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Measure names and report context",
+      "expert_context": "Short technical names may be acceptable in tightly controlled models.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "GOV-001",
+      "category": "maintainability_governance",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Metadata naming patterns"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Metadata naming patterns",
+      "expert_context": "Legacy/source naming may be intentionally preserved.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "GOV-002",
+      "category": "maintainability_governance",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Hidden property and dependency graph"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Hidden property and dependency graph",
+      "expert_context": "Fields may need visibility for advanced authors or troubleshooting.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "GOV-003",
+      "category": "maintainability_governance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Measure description metadata"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Measure description metadata",
+      "expert_context": "Small single-owner models may rely on external documentation.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "GOV-004",
+      "category": "maintainability_governance",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Dependency graph and visual usage"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Dependency graph and visual usage",
+      "expert_context": "Objects may support external reports, Analyze in Excel or future work.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "GOV-005",
+      "category": "maintainability_governance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Measure count and displayFolder metadata"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Measure count and displayFolder metadata",
+      "expert_context": "Not necessary for small models.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "GOV-006",
+      "category": "maintainability_governance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Power Query source strings and parameters"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Power Query source strings and parameters",
+      "expert_context": "Single-environment personal reports may not need portability.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "GOV-007",
+      "category": "maintainability_governance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Roles, DAX filters, relationship propagation"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Roles, DAX filters, relationship propagation",
+      "expert_context": "Complex security can be valid; requires explicit test evidence.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "GOV-008",
+      "category": "maintainability_governance",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Customer documentation / deployment context"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Customer documentation / deployment context",
+      "expert_context": "Personal/ad-hoc reports may not need formal ownership.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-001",
+      "category": "performance",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Visual count per page and Performance Analyzer"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "report JSON"
+      ],
+      "required_source_metadata": "Visual count per page and Performance Analyzer",
+      "expert_context": "Some executive walls/TV layouts intentionally use many visuals.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "PERF-002",
+      "category": "performance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Visual fields and cardinality"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Visual fields and cardinality",
+      "expert_context": "Detail tables/drill-through pages may intentionally show high-cardinality fields.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-003",
+      "category": "performance",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Dependency graph and model metadata"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Dependency graph and model metadata",
+      "expert_context": "Retain technical/security columns even when hidden from reports.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-004",
+      "category": "performance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Storage modes, source type, query patterns"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Storage modes, source type, query patterns",
+      "expert_context": "DirectQuery may be required for latency, size or governance reasons.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-005",
+      "category": "performance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Performance Analyzer timings"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Performance Analyzer timings",
+      "expert_context": "Exclude transient network/capacity anomalies before final finding.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-006",
+      "category": "performance",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Model metadata / auto date tables"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Model metadata / auto date tables",
+      "expert_context": "Acceptable for very small self-service reports.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-007",
+      "category": "performance",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Model size, refresh telemetry, data volume"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Model size, refresh telemetry, data volume",
+      "expert_context": "Benchmarks depend on capacity, mode and business requirements.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PERF-008",
+      "category": "performance",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "Edit interactions configuration and observed behavior"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "runtime_evidence_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "Edit interactions configuration and observed behavior",
+      "expert_context": "Interactions may be required for analytical flow.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "Required to establish real performance or cardinality; not collected.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PQT-001",
+      "category": "power_query_transformation",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "M step order and folding state"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "M step order and folding state",
+      "expert_context": "Some later filters depend on columns created by prior steps.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PQT-002",
+      "category": "power_query_transformation",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Connector type, native query/folding indicators"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Connector type, native query/folding indicators",
+      "expert_context": "CSV/Excel and other non-query-engine sources do not support folding.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PQT-003",
+      "category": "power_query_transformation",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "M step order"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "M step order",
+      "expert_context": "Business logic may require the operation earlier.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PQT-004",
+      "category": "power_query_transformation",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "M type steps and model column types"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "M type steps and model column types",
+      "expert_context": "Some sources intentionally delay typing until after parsing.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PQT-005",
+      "category": "power_query_transformation",
+      "detection_mode": "manual",
+      "required_evidence_types": [
+        "M code complexity and query dependencies"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "expert_context_required",
+      "supported_source_formats": [],
+      "required_source_metadata": "M code complexity and query dependencies",
+      "expert_context": "Excessive fragmentation can also hurt clarity; use judgment.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "PQT-006",
+      "category": "power_query_transformation",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Repeated M fragments, source strings"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Repeated M fragments, source strings",
+      "expert_context": "Small stable queries may not benefit from abstraction.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "REL-001",
+      "category": "relationships",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Relationship cross-filter direction and model paths"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Relationship cross-filter direction and model paths",
+      "expert_context": "Valid for specific many-to-many, one-to-one, slicer-with-data or dimension-to-dimension scenarios.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "REL-002",
+      "category": "relationships",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Relationship cardinality and bridge tables"
+      ],
+      "detector_available": true,
+      "evidence_support_status": "partial_static",
+      "supported_source_formats": [
+        "TMDL"
+      ],
+      "required_source_metadata": "Relationship cardinality and bridge tables",
+      "expert_context": "Many-to-many is valid when deliberately designed.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "Detector is a static heuristic; rule scope is not fully verified."
+    },
+    {
+      "rule_id": "REL-003",
+      "category": "relationships",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Relationship graph and active paths"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Relationship graph and active paths",
+      "expert_context": "Some scenarios use inactive relationships intentionally; verify semantics.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "REL-004",
+      "category": "relationships",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Relationship cardinality and table structure"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Relationship cardinality and table structure",
+      "expert_context": "May be needed for security, storage mode or source-bound constraints.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "REL-005",
+      "category": "relationships",
+      "detection_mode": "hybrid",
+      "required_evidence_types": [
+        "Inactive relationships and USERELATIONSHIP references"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Inactive relationships and USERELATIONSHIP references",
+      "expert_context": "May be reserved for future or specialized calculations; verify documentation.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    },
+    {
+      "rule_id": "REL-006",
+      "category": "relationships",
+      "detection_mode": "automatic",
+      "required_evidence_types": [
+        "Key data types, relationship metadata"
+      ],
+      "detector_available": false,
+      "evidence_support_status": "unsupported",
+      "supported_source_formats": [],
+      "required_source_metadata": "Key data types, relationship metadata",
+      "expert_context": "Technical surrogate keys may intentionally differ from source business keys.",
+      "customer_context": "Business requirements and intended behavior where relevant; not inferred.",
+      "runtime_evidence": "No runtime evidence collected; may be required by expert review.",
+      "limitations": "No V1 static detector is implemented for this rule."
+    }
+  ]
+}
