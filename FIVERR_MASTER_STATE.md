@@ -243,3 +243,7 @@ FIV-GL-01B was merged to main. C.1 adds internal deterministic evidence records 
 ## 19. FIV-GL-01C.2 recommendation foundation
 
 C.2 adds conditional internal recommendations for all 58 rules on the existing feature branch, linked to confirmed findings and V2 evidence. The only generated code proposal covers a narrowly verified simple DIVIDE pattern and is not executed. Customer reports and export policy are unchanged; see `docs/RECOMMENDATION_SCHEMA_V2.md` and `docs/sprints/FIV-GL-01C.2.md`. Manual Windows acceptance remains outstanding. The next package is **FIV-GL-01C.3 — Assessment Coverage**. The C.1/C.2 records remain internal and redaction is not infallible.
+
+## 20. FIV-GL-01C.3 assessment coverage
+
+C.3 adds internal, conservative rule coverage and execution records on the existing feature branch. The synthetic Standard reference retains 78/100 and yields 0/58 fully assessed and 13/58 partially assessed; coverage is separate from the Health Score and expert review. No fully-assessed status can currently be established without a trusted completeness and runtime attestation mechanism. See `docs/ASSESSMENT_COVERAGE_V2.md` and `docs/sprints/FIV-GL-01C.3.md`. Customer reports do not yet contain complete coverage information, and commercial launch remains blocked. C.3 manual Windows acceptance has not occurred. Next: FIV-GL-01C.4 — Optimization Potential.
