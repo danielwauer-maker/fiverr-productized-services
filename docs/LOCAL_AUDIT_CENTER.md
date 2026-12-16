@@ -70,3 +70,7 @@ Implementation is not included in the audit. The generated optimization offer is
 ## Acceptance and commercial boundary
 
 The supplied synthetic Standard Windows acceptance verified the 78/100 reference, approval gating, a one-PDF ZIP, invalidation and recovery; see `docs/sprints/FIV-GL-01B.md`. Basic and Premium manual Windows acceptance and real customer acceptance remain open. The Gig is paused and current customer report quality is insufficient for commercial launch. Static analysis cannot establish runtime performance or complete business review. The delivery message omits the P3 count; review it manually. Optimization estimates require manual validation.
+
+## Internal structured evidence
+
+The operator can inspect V2 evidence and its limitations for review and confirmed findings. Direct metadata and static heuristics do not prove runtime performance or business requirements. Confirmation applies at rule level and does not establish that every listed object was inspected. V2 minimization cannot guarantee removal of all secrets; legacy internal evidence may contain raw expressions. Never treat these internal records as automatically customer-safe. See `docs/EVIDENCE_SCHEMA_V2.md`. C.1 manual Windows acceptance is outstanding.

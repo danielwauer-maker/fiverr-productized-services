@@ -16,4 +16,4 @@ Hero Gig: **I will professionally audit your Power BI report, DAX and data model
 
 ## Current status
 
-FIV-GL-01B technical implementation and synthetic Standard Windows acceptance are documented in [the sprint record](docs/sprints/FIV-GL-01B.md); the feature branch remains under review. The Fiverr Gig is paused and commercial launch is blocked by report quality and outstanding acceptance. Basic and Premium manual Windows acceptance and real customer acceptance remain open. Next: FIV-GL-01C — Assessment Intelligence V2.
+FIV-GL-01B technical implementation and synthetic Standard Windows acceptance are documented in [the sprint record](docs/sprints/FIV-GL-01B.md); the implementation is merged to main. The Fiverr Gig is paused and commercial launch is blocked by report quality and outstanding acceptance. Basic and Premium manual Windows acceptance and real customer acceptance remain open. FIV-GL-01C.1 adds internal structured evidence on its feature branch; see [the evidence schema](docs/EVIDENCE_SCHEMA_V2.md). Next: FIV-GL-01C.2 — Recommendation Intelligence.
