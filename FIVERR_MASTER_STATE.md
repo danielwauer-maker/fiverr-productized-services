@@ -247,3 +247,7 @@ C.2 adds conditional internal recommendations for all 58 rules on the existing f
 ## 20. FIV-GL-01C.3 assessment coverage
 
 C.3 adds internal, conservative rule coverage and execution records on the existing feature branch. The synthetic Standard reference retains 78/100 and yields 0/58 fully assessed and 13/58 partially assessed; coverage is separate from the Health Score and expert review. No fully-assessed status can currently be established without a trusted completeness and runtime attestation mechanism. See `docs/ASSESSMENT_COVERAGE_V2.md` and `docs/sprints/FIV-GL-01C.3.md`. Customer reports do not yet contain complete coverage information, and commercial launch remains blocked. C.3 manual Windows acceptance has not occurred. Next: FIV-GL-01C.4 — Optimization Potential.
+
+## 21. FIV-GL-01C.4 conditional optimization potential
+
+C.4 adds internal evaluator-based hypothetical scenarios on the feature branch. The synthetic 78/100 reference yields conditional 86 quick wins, 95 P1, 98 P1/P2 and a 100 known-finding arithmetic ceiling; these are not measured outcomes or proof of complete coverage. Current strict coverage remains 0%, partial 22.41%, and 45/58 rules are not assessed. See `docs/OPTIMIZATION_POTENTIAL_V2.md`. Manual Windows acceptance remains outstanding; the Gig is paused. Next: FIV-GL-01C.5 — Commercial Intelligence. C.6/C.7 must provide independently traceable evidence and validation before a rule can be fully assessed; arbitrary flags and finding confirmation alone are insufficient.

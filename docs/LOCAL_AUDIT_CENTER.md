@@ -78,3 +78,7 @@ The operator can inspect V2 evidence and its limitations for review and confirme
 ## Internal assessment coverage
 
 The operator view separates strict and partial coverage from Health Score, expert review completion and detector capability. The rule table explains missing evidence and limitations. A missing finding does not prove complete assessment. Coverage stays internal; existing customer reports do not yet communicate complete coverage. In this conservative version no rule is marked fully assessed because full source, expert, business and runtime attestation is not available. Stale or invalid generations do not show current coverage. See `docs/ASSESSMENT_COVERAGE_V2.md`. C.3 manual Windows acceptance remains outstanding.
+
+## Internal optimization scenarios
+
+After current expert review is complete, the operator can inspect conditional score scenarios and use a transient custom selection. The server re-runs the V1 evaluator; the preview does not modify the assessment or approve delivery. These are arithmetic assumptions, not implemented changes or validated results. Coverage remains separate; even a hypothetical 100/100 does not establish full coverage. See `docs/OPTIMIZATION_POTENTIAL_V2.md`. C.4 manual Windows acceptance has not occurred.
