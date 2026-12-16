@@ -27,6 +27,7 @@ import sys
 sys.path.insert(0, str(ROOT / "engine"))
 from run_delivery import run as run_pipeline  # noqa: E402
 from process_order import process, _build_review  # noqa: E402
+from evaluate import RULES as ASSESSMENT_RULES  # noqa: E402
 from order_lock import order_lock  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -38,6 +39,19 @@ PACKAGE_LABELS = {
     "basic": "Power BI Quick Audit — $80",
     "standard": "Power BI Health Audit — $150",
     "premium": "Complete Power BI Assessment — $250",
+}
+
+# These V1 catalog titles are stronger than the observations available from
+# static analysis. The rule ID and underlying assessment remain unchanged.
+DISPLAY_TITLES = {
+    'REL-001': 'Bidirectional relationship — review intended filtering',
+    'REL-002': 'Many-to-many relationship — review model semantics',
+    'DAX-005': 'COUNT pattern — review counting semantics',
+    'DAX-007': 'Iterator pattern — cardinality and runtime are unverified',
+    'DMA-003': 'Date column indicator — business need requires review',
+    'DMA-004': 'Dimension relationship — review model structure',
+    'PERF-001': 'Visual count indicator — runtime is unmeasured',
+    'GOV-003': 'Measure documentation — verify actual gaps',
 }
 
 
@@ -564,6 +578,11 @@ def order_view_context(order_id: str, message: str | None = None) -> dict:
     internal = internal_directory(delivery) if result else None
     offer_path = internal / "optimization_offer.md" if internal else None
     offer = offer_path.read_text(encoding="utf-8") if offer_path and offer_path.is_file() and not offer_path.is_symlink() else ""
+    # Existing draft offers use catalog titles that can overstate what the
+    # static detector established. Keep the saved artifact intact but show
+    # appropriately qualified labels in the operator preview.
+    for rule_id, label in DISPLAY_TITLES.items():
+        offer = offer.replace(ASSESSMENT_RULES[rule_id]['title'], label)
     files = customer_artifact_names(order) if approved else []
     message_path = internal / "fiverr_delivery_message.txt" if internal else None
     delivery_message = message_path.read_text(encoding="utf-8") if approved and message_path and message_path.is_file() and not message_path.is_symlink() else ""
@@ -582,6 +601,7 @@ def order_view_context(order_id: str, message: str | None = None) -> dict:
         "generation_pending": (delivery / "generation_pending.json").exists(),
         "message": message if approved else None,
         "package_labels": PACKAGE_LABELS,
+        "display_titles": DISPLAY_TITLES,
         "delivery_state": state,
     }
 

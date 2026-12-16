@@ -71,7 +71,7 @@
           <article class="finding">
             <div class="finding-head">
               <div><span class="pill">{{ f.rule_id }}</span><span class="mode">{{ f.detection_mode }}</span></div>
-              <strong>{{ f.title }}</strong>
+              <strong>{{ display_titles.get(f.rule_id, f.title) }}</strong>
             </div>
             <p class="review-note">{{ f.review_note }}</p>
             <details><summary>Evidence and limitations (internal)</summary>
@@ -120,7 +120,7 @@
       {% if findings %}
       <div class="confirmed-list">
         {% for f in findings %}
-        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ f.title }}</strong><details><summary>Internal structured evidence</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details>
+        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ display_titles.get(f.rule_id, f.title) }}</strong><details><summary>Internal structured evidence</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details>
         {% for rec in result.assessment.recommendations_v2 if rec.rule_id == f.rule_id %}
         <details><summary>Internal recommendation — operator review required</summary>
           <h3>{{ rec.recommendation_title }}</h3><p>{{ rec.observation_summary }}</p>

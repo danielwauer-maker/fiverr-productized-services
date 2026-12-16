@@ -178,6 +178,8 @@ class RecommendationTests(unittest.TestCase):
         self.assertIn('Internal recommendation — operator review required', html)
         self.assertIn('Margin = DIVIDE([Profit], [Revenue])', html)
         self.assertIn('Proposed validation (not yet executed)', html)
+        self.assertIn('Iterator pattern — cardinality and runtime are unverified', html)
+        self.assertNotIn('Complex iterator over a high-cardinality table', html)
 
 
 if __name__ == '__main__':
