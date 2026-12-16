@@ -571,11 +571,13 @@ def finding_sort_key(finding):
 
 def commercial_context(base, order, result):
     path = base / "commercial_plan_v2.json"
-    if is_link_or_reparse(path):
-        return {"commercial_status": "stale"}
     try:
-        if not path.exists():
+        try:
+            unsafe = is_link_or_reparse(path)
+        except FileNotFoundError:
             return {}
+        if unsafe:
+            return {"commercial_status": "stale"}
         if not path.is_file() or path.stat().st_size > 2000000:
             raise ValueError("Invalid commercial state")
         saved = load_json(path)
@@ -592,7 +594,11 @@ def commercial_context(base, order, result):
 
 def save_commercial_state(base, payload):
     target = base / "commercial_plan_v2.json"
-    if is_link_or_reparse(target):
+    try:
+        unsafe = is_link_or_reparse(target)
+    except FileNotFoundError:
+        unsafe = False
+    if unsafe:
         raise ValueError("Unsafe commercial state")
     fd, name = tempfile.mkstemp(prefix=".commercial-", dir=base)
     try:
