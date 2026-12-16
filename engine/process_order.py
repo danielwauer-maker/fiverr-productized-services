@@ -15,6 +15,7 @@ from analyzer_v1 import analyze
 from evaluate import evaluate
 from recommendation_v2 import build_recommendations
 from coverage_v2 import build_coverage
+from optimization_v2 import build_potential
 
 REQUIRED = [
     "order_id", "package", "project_path", "business_goal", "primary_concern",
@@ -110,6 +111,8 @@ def process(order):
     assessment["recommendation_schema_version"] = "2.0"
     assessment["recommendations_v2"] = build_recommendations(assessment["findings"])
     assessment["coverage_v2"] = build_coverage(analysis, order, confirmed, review_queue, rejected)
+    assessment["optimization_review"] = {"unresolved_rule_ids": sorted(item["rule_id"] for item in review_queue)}
+    assessment["optimization_potential_v2"] = build_potential(assessment, [item["rule_id"] for item in review_queue])
     return {
         "order_id": order["order_id"],
         "package": order["package"],

@@ -27,6 +27,7 @@ import sys
 sys.path.insert(0, str(ROOT / "engine"))
 from run_delivery import run as run_pipeline  # noqa: E402
 from process_order import process, _build_review  # noqa: E402
+from optimization_v2 import simulate  # noqa: E402
 from evaluate import RULES as ASSESSMENT_RULES  # noqa: E402
 from order_lock import order_lock  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -706,6 +707,20 @@ def regenerate(order_id: str):
     except (Exception, SystemExit):
         invalidate_approval(base)
         return RedirectResponse(f"/order/{order_id}?error=1", status_code=303)
+
+
+@app.post("/order/{order_id}/scenario-preview", response_class=HTMLResponse)
+@guarded_async
+async def scenario_preview(request: Request, order_id: str):
+    form = await request.form()
+    context = order_view_context(order_id)
+    if context['assessment_state'] != 'review_complete':
+        return Response('A current assessment with completed expert review is required.', status_code=409)
+    try:
+        context['custom_scenario'] = simulate(context['result']['assessment'], form.getlist('rule_id'))
+    except (ValueError, KeyError, TypeError):
+        return Response('Select only current confirmed findings and retry.', status_code=400)
+    return templates.TemplateResponse(request=request, name='order.html', context=context)
 
 
 @app.post("/order/{order_id}/review")

@@ -115,6 +115,30 @@
     </section>
     {% endif %}
 
+    {% if assessment_state == 'review_complete' and result.assessment.optimization_potential_v2.status == 'conditional_scenarios_available' %}
+    {% set potential = result.assessment.optimization_potential_v2 %}
+    <section class="card internal-section" aria-labelledby="potential-heading">
+      <div class="section-title"><div><span>O</span><h2 id="potential-heading">Optimization potential — internal</h2></div><p>Conditional arithmetic; not a prediction or a validated improvement.</p></div>
+      <p>Current assessed score: <strong>{{ result.assessment.score }}/100</strong>. Actual validated improvement: <strong>unavailable</strong>. Scenarios assume selected findings are resolved; no implementation or runtime improvement is verified.</p>
+      <p>Coverage: strict {{ result.assessment.coverage_v2.overall.strict_percent if result.assessment.coverage_v2.overall.strict_percent is not none else 'unavailable' }}{% if result.assessment.coverage_v2.overall.strict_percent is not none %}%{% endif %}; partial {{ result.assessment.coverage_v2.overall.partial_percent if result.assessment.coverage_v2.overall.partial_percent is not none else 'unavailable' }}{% if result.assessment.coverage_v2.overall.partial_percent is not none %}%{% endif %}; not assessed {{ result.assessment.coverage_v2.overall.counts.not_assessed }}/{{ result.assessment.coverage_v2.overall.catalog_count }}. A hypothetical 100/100 does not establish full coverage.</p>
+      {% for scenario in potential.scenarios %}
+      <details><summary>{{ scenario.scenario_title }} — conditional {{ scenario.conditional_target_score }}/100 ({{ '+' if scenario.conditional_recoverable_points >= 0 else '' }}{{ scenario.conditional_recoverable_points }} points); {{ scenario.selected_rule_ids | length }} findings</summary>
+        <p>Selected rules: {{ scenario.selected_rule_ids | join(', ') if scenario.selected_rule_ids else 'none' }}. Nominal deductions: {{ scenario.nominal_selected_deductions }}; actual conditional score change: {{ scenario.conditional_recoverable_points }}. Individual gains need not be additive.</p>
+        <p>Category changes: {% for category in scenario.category_score_changes if category.change %}{{ category.category | replace('_',' ') }} +{{ category.change }}{% if not loop.last %}; {% endif %}{% else %}none{% endfor %}.</p>
+        {% if scenario.required_prerequisites %}<p>Prerequisites: {{ scenario.required_prerequisites | join(' ') }}</p>{% endif %}
+        {% if scenario.evidence_limitations %}<p>Evidence limitations: {{ scenario.evidence_limitations | join(' ') }}</p>{% endif %}
+      </details>
+      {% endfor %}
+      <details><summary>Finding-level conditional potential</summary>{% for item in potential.finding_potential %}<p>{{ item.priority }} · {{ item.rule_id }}: nominal {{ item.nominal_deduction }}, individual marginal gain {{ item.individual_marginal_gain }}. Linked evidence: {{ item.evidence_ids | length }}; linked recommendations: {{ item.recommendation_ids | length }}.</p>{% endfor %}</details>
+      <form action="/order/{{ order.order_id }}/scenario-preview" method="post">
+        <h3>Custom conditional preview</h3><p>Select confirmed findings. This preview does not change the assessment or delivery approval.</p>
+        {% for f in findings %}<label class="choice"><input type="checkbox" name="rule_id" value="{{ f.rule_id }}"> {{ f.priority }} · {{ f.rule_id }} · {{ display_titles.get(f.rule_id, f.title) }}</label>{% endfor %}
+        <button class="primary" type="submit">Calculate custom preview</button>
+      </form>
+      {% if custom_scenario %}<p role="status">Custom conditional target: <strong>{{ custom_scenario.conditional_target_score }}/100</strong> (+{{ custom_scenario.conditional_recoverable_points }} points), {{ custom_scenario.selected_rule_ids | length }} selected. Not a validated result.</p>{% endif %}
+    </section>
+    {% endif %}
+
     {% if result and result.assessment.coverage_v2 %}
     {% set coverage = result.assessment.coverage_v2 %}
     <section class="card internal-section" aria-labelledby="coverage-heading">
