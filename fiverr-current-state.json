@@ -4,8 +4,8 @@
   "status_date": "2026-12-16",
   "phase": "Technical Standard acceptance documented; commercial launch blocked",
   "current_sprint": {
-    "id": "FIV-GL-01C.1",
-    "name": "Evidence Intelligence V2",
+    "id": "FIV-GL-01C.2",
+    "name": "Recommendation Intelligence V2",
     "status": "feature_branch_automated_qa_pending_review"
   },
   "hero_gig": {
@@ -78,9 +78,10 @@
     "10": {"completion_percent": 80, "status": "gig_requirements_gallery_identity_publish_steps_pending"},
     "15": {"completion_percent": 100, "status": "delivery_pipeline_and_local_operator_ui_done"}
   },
-  "next_sprint": {"id": "FIV-GL-01C.2", "name": "Recommendation Intelligence"},
+  "next_sprint": {"id": "FIV-GL-01C.3", "name": "Assessment Coverage"},
   "fiv_gl_01b": {"status": "merged_standard_acceptance_documented", "evidence": "docs/sprints/FIV-GL-01B.md", "optimized_98_verified_this_sprint": false},
   "evidence_intelligence_v2": {"schema_version": "2.0", "rules": 58, "status": "feature_branch_pending_review", "manual_windows_acceptance": "not_performed", "evidence_schema": "docs/EVIDENCE_SCHEMA_V2.md"},
+  "recommendation_intelligence_v2": {"schema_version": "2.0", "rules": 58, "status": "feature_branch_pending_review", "manual_windows_acceptance": "not_performed", "schema": "docs/RECOMMENDATION_SCHEMA_V2.md"},
   "design_references": {"status": "reported recovered references; review in FIV-GL-01D", "items": ["three existing Fiverr marketing graphics", "one Fiverr example-report preview graphic", "existing five-page Basic report design"], "assets_independently_verified": false},
   "known_limitations": ["Basic and Premium manual Windows acceptance outstanding", "Two local Windows symlink tests skipped; CI passed", "Manual stale-lock recovery may be necessary", "Real customer acceptance outstanding", "Optimized 98/100 not independently reproduced in this sprint", "Customer report quality insufficient for commercial launch", "Static review is not runtime performance measurement or a complete business review", "Fiverr delivery message omits P3 count", "Optimization estimates require manual validation"],
   "release_candidate": {

@@ -239,3 +239,7 @@ Current reports are not yet of commercial launch quality; static analysis is not
 ## 18. FIV-GL-01C.1 evidence foundation
 
 FIV-GL-01B was merged to main. C.1 adds internal deterministic evidence records and a 58-rule capability registry on the feature branch; see `docs/sprints/FIV-GL-01C.1.md` and `docs/EVIDENCE_SCHEMA_V2.md`. Static detector coverage is partial, redaction is not guaranteed, and V1 internal evidence can contain raw expressions. No new customer report design or external data transfer is introduced. C.1 manual Windows acceptance has not occurred. Next package: FIV-GL-01C.2 — Recommendation Intelligence. The Gig remains paused and customer report quality remains insufficient for commercial launch.
+
+## 19. FIV-GL-01C.2 recommendation foundation
+
+C.2 adds conditional internal recommendations for all 58 rules on the existing feature branch, linked to confirmed findings and V2 evidence. The only generated code proposal covers a narrowly verified simple DIVIDE pattern and is not executed. Customer reports and export policy are unchanged; see `docs/RECOMMENDATION_SCHEMA_V2.md` and `docs/sprints/FIV-GL-01C.2.md`. Manual Windows acceptance remains outstanding. The next package is **FIV-GL-01C.3 — Assessment Coverage**. The C.1/C.2 records remain internal and redaction is not infallible.
