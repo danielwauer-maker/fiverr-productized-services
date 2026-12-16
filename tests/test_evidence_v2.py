@@ -60,6 +60,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(dax['observed_value'], '/')
         rel = next(x for x in rules['REL-002'] if x['object_name'] == 'r2')
         self.assertEqual((rel['relationship_from'], rel['relationship_to']), ('Budget.ProductKey', 'FactSales.ProductKey'))
+        self.assertEqual((rel['from_table'], rel['from_column'], rel['to_table'], rel['to_column']), ('Budget', 'ProductKey', 'FactSales', 'ProductKey'))
+        self.assertGreater(rel['source_location'], 0)
         self.assertEqual((rel['from_cardinality'], rel['to_cardinality'], rel['cross_filter_direction']), ('many', 'many', 'bothDirections'))
         visual = rules['PERF-001'][0]
         self.assertEqual((visual['report_page_id'], visual['report_page_name'], visual['visual_type']), ('Executive', 'Executive', 'card'))

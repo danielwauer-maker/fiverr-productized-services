@@ -68,7 +68,7 @@ def make_record(rule_id, mode, evidence_type, *, rationale, limitation, **fields
               'evidence_basis': 'static_heuristic' if evidence_type == 'date_column_indicator' else 'direct_metadata',
               'detection_basis': 'static_heuristic',
               'detection_rationale': minimize(rationale), 'evidence_limitations': minimize(limitation, 500),
-              'review_requirement': 'expert_context_required',
+              'review_requirement': 'automatic_confirmation_eligible' if mode == 'automatic' else 'expert_confirmation_required',
               'required_additional_context': 'Validate semantics, business context and runtime evidence where relevant.',
               'metadata_state': 'unknown_when_null', 'relative_source_path': None,
               'object_type': None, 'object_name': None, 'qualified_object_name': None}
@@ -143,7 +143,7 @@ def build_records(finding, measures, relationships, columns, visuals, pages):
                     relationship_to=rel.get('toColumn'), from_table=from_table, from_column=from_column,
                     to_table=to_table, to_column=to_column, from_cardinality=rel.get('fromCardinality'),
                     to_cardinality=rel.get('toCardinality'), cross_filter_direction=rel.get('crossFilteringBehavior'),
-                    active=rel.get('isActive'), relative_source_path=rel.get('source_path'))
+                    active=rel.get('isActive'), relative_source_path=rel.get('source_path'), source_location=rel.get('source_line'))
     elif rid == 'DMA-003':
         for col in columns:
             if f"{col['table']}.{col['name']}" in evidence.get('date_columns', []):

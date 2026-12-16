@@ -45,8 +45,9 @@ def analyze(path:Path):
     for f in tmdls:
         text=f.read_text(encoding='utf-8',errors='ignore')
         if f.name.lower().startswith('relationship'):
-            for name,block in REL_BLOCK_RE.findall(text):
-                relationships.append({'name':name.strip(),'source_path':f.relative_to(project).as_posix(),'fromColumn':prop(block,'fromColumn'),'toColumn':prop(block,'toColumn'),
+            for match in REL_BLOCK_RE.finditer(text):
+                name,block=match.groups()
+                relationships.append({'name':name.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1,'fromColumn':prop(block,'fromColumn'),'toColumn':prop(block,'toColumn'),
                     'fromCardinality':prop(block,'fromCardinality'),'toCardinality':prop(block,'toCardinality'),
                     'crossFilteringBehavior':prop(block,'crossFilteringBehavior'),'isActive':prop(block,'isActive')})
             continue
