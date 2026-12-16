@@ -74,7 +74,17 @@
               <strong>{{ f.title }}</strong>
             </div>
             <p class="review-note">{{ f.review_note }}</p>
-            <details><summary>Evidence</summary><pre>{{ f.evidence_hits | tojson(indent=2) }}</pre></details>
+            <details><summary>Evidence and limitations (internal)</summary>
+              {% for ev in f.structured_evidence_v2 %}
+              <article class="evidence-item"><strong>{{ ev.object_type or 'Object unavailable' }}: {{ ev.qualified_object_name or ev.object_name or 'Unknown' }}</strong>
+                {% if ev.relative_source_path %}<p>Source: {{ ev.relative_source_path }}{% if ev.source_location %}, line {{ ev.source_location }}{% endif %}</p>{% endif %}
+                {% if ev.expression_excerpt %}<pre>{{ ev.expression_excerpt }}</pre>{% endif %}
+                {% if ev.relationship_from %}<p>Relationship: {{ ev.relationship_from }} → {{ ev.relationship_to or 'unknown' }}; cardinality: {{ ev.from_cardinality or 'unknown' }} to {{ ev.to_cardinality or 'unknown' }}; cross-filter: {{ ev.cross_filter_direction or 'unknown' }}; active: {{ ev.active or 'unknown' }}</p>{% endif %}
+                {% if ev.report_page_id %}<p>Page: {{ ev.report_page_name or 'name unavailable' }} ({{ ev.report_page_id }}); visual: {{ ev.visual_id or 'unknown' }} · {{ ev.visual_type or 'unknown' }}</p>{% endif %}
+                <p>{{ ev.detection_rationale }}</p><p><strong>Limitations:</strong> {{ ev.evidence_limitations }}</p><p><strong>Additional context:</strong> {{ ev.required_additional_context }}</p>
+              </article>
+              {% else %}<p>Structured object evidence is unavailable; expert context is required.</p>{% endfor %}
+            </details>
             <div class="decision-row">
               <label class="choice confirm"><input type="radio" name="decision__{{ f.rule_id }}" value="confirmed" required> Confirm finding</label>
               <label class="choice reject"><input type="radio" name="decision__{{ f.rule_id }}" value="rejected" required> Reject</label>
@@ -106,11 +116,11 @@
     {% endif %}
 
     <section class="card">
-      <div class="section-title"><div><span>02</span><h2>Current findings</h2></div><p>Confirmed issues that currently affect the Health Score.</p></div>
+      <div class="section-title"><div><span>02</span><h2>Current findings</h2></div><p>Rule confirmation does not mean every affected object was inspected.</p></div>
       {% if findings %}
       <div class="confirmed-list">
         {% for f in findings %}
-        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ f.title }}</strong></div><span>{{ f.severity }} · {{ f.effort }} effort · −{{ f.score_deduction }} pts</span></div>
+        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ f.title }}</strong><details><summary>Internal structured evidence</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details></div><span>{{ f.severity }} · {{ f.effort }} effort · −{{ f.score_deduction }} pts</span></div>
         {% endfor %}
       </div>
       {% else %}<p class="muted">{{ "No confirmed findings yet." if result else "Findings are unavailable until the assessment is regenerated." }}</p>{% endif %}

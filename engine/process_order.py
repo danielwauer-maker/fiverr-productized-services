@@ -49,10 +49,15 @@ def _dedupe_candidates(candidates):
         if rid not in grouped:
             grouped[rid] = dict(item)
             grouped[rid]["evidence_hits"] = [item.get("evidence")]
+            grouped[rid]["structured_evidence_v2"] = list(item.get("structured_evidence_v2", []))
         else:
             grouped[rid]["evidence_hits"].append(item.get("evidence"))
+            grouped[rid]["structured_evidence_v2"].extend(item.get("structured_evidence_v2", []))
             if item.get("confidence") == "high":
                 grouped[rid]["confidence"] = "high"
+    for candidate in grouped.values():
+        unique = {entry["evidence_id"]: entry for entry in candidate["structured_evidence_v2"]}
+        candidate["structured_evidence_v2"] = [unique[key] for key in sorted(unique)]
     return list(grouped.values())
 
 
@@ -70,7 +75,7 @@ def _build_review(analysis, order):
         decision = decisions.get(rule_id)
         if decision:
             status = decision.get("status")
-            merged = {**candidate, **decision}
+            merged = {**candidate, **decision, "structured_evidence_v2": candidate["structured_evidence_v2"]}
             if status == "confirmed":
                 confirmed.append(merged)
             else:
@@ -88,9 +93,9 @@ def _build_review(analysis, order):
         if rule_id in seen:
             continue
         if decision.get("status") == "confirmed":
-            confirmed.append(dict(decision))
+            confirmed.append({**decision, "structured_evidence_v2": []})
         else:
-            rejected.append(dict(decision))
+            rejected.append({**decision, "structured_evidence_v2": []})
 
     return confirmed, review_queue, rejected
 
