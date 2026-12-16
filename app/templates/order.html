@@ -201,7 +201,7 @@
       <div class="section-title"><div><span>04</span><h2>Internal operator information</h2></div><p>For operator review; not included in customer exports.</p></div>
       <h3>Fiverr delivery message</h3>
       {% if delivery_message %}<p>Delivery approved. Review the message before copying or sending.</p><pre class="offer" id="delivery-message">{{ delivery_message }}</pre><button type="button" class="copy-button" id="copy-message">Copy delivery message</button><span id="copy-status" role="status"></span>{% else %}<p class="muted">The delivery message is available after current delivery approval.</p>{% endif %}
-      {% if offer %}<h3>Optimization offer draft</h3><p>Legacy heuristic estimate — unverified; use Commercial Intelligence for explicit pricing.</p><pre class="offer">{{ offer }}</pre>{% endif %}
+      {% if offer %}<h3>Optimization offer draft</h3><p>Internal estimate — legacy heuristic, unverified; use Commercial Intelligence for explicit pricing.</p><pre class="offer">{{ offer }}</pre>{% endif %}
     </section>
 
     <section class="danger-zone">

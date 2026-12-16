@@ -69,6 +69,8 @@ class CommercialUITests(unittest.TestCase):
         status, html = self.request()
         self.assertEqual(status, 200)
         self.assertIn('Commercial intelligence', html)
+        self.assertIn('Internal estimate', html)
+        self.assertIn('legacy heuristic, unverified', html)
         self.assertEqual(self.request('POST','/commercial',{'action':'select','rule_id':'DAX-003'})[0],200)
         self.assertFalse(self.state.exists())
         self.assertEqual(self.request('POST','/commercial',self.values())[0],303)
