@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from analyzer_v1 import analyze
 from evaluate import evaluate
+from recommendation_v2 import build_recommendations
 
 REQUIRED = [
     "order_id", "package", "project_path", "business_goal", "primary_concern",
@@ -105,6 +106,8 @@ def process(order):
     analysis = analyze(project_path)
     confirmed, review_queue, rejected = _build_review(analysis, order)
     assessment = evaluate(confirmed)
+    assessment["recommendation_schema_version"] = "2.0"
+    assessment["recommendations_v2"] = build_recommendations(assessment["findings"])
     return {
         "order_id": order["order_id"],
         "package": order["package"],

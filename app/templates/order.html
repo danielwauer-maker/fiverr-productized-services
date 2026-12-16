@@ -120,7 +120,20 @@
       {% if findings %}
       <div class="confirmed-list">
         {% for f in findings %}
-        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ f.title }}</strong><details><summary>Internal structured evidence</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details></div><span>{{ f.severity }} · {{ f.effort }} effort · −{{ f.score_deduction }} pts</span></div>
+        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ f.title }}</strong><details><summary>Internal structured evidence</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details>
+        {% for rec in result.assessment.recommendations_v2 if rec.rule_id == f.rule_id %}
+        <details><summary>Internal recommendation — operator review required</summary>
+          <h3>{{ rec.recommendation_title }}</h3><p>{{ rec.observation_summary }}</p>
+          <p><strong>Proposed action:</strong> {{ rec.recommended_action }}</p>
+          <p><strong>Technical rationale:</strong> {{ rec.technical_rationale }}</p>
+          <p><strong>Potential business impact:</strong> {{ rec.potential_business_impact }}</p>
+          <p><strong>Affected objects and evidence:</strong></p><pre>{{ rec.affected_objects | tojson(indent=2) }}</pre>
+          <p><strong>Implementation steps:</strong></p><ul>{% for step in rec.implementation_steps %}<li>{{ step }}</li>{% endfor %}</ul>
+          {% for example in rec.code_examples %}<p>Conditional example — not executed:</p><pre>{{ example.before_code }}
+→ {{ example.proposed_code }}</pre><p>{{ example.limitations }}</p>{% endfor %}
+          <p><strong>Proposed validation (not yet executed):</strong></p><ul>{% for step in rec.validation_steps %}<li>{{ step }}</li>{% endfor %}</ul>
+          <p><strong>Evidence limitations:</strong> {{ rec.evidence_limitations | join(' ') }}</p>
+        </details>{% endfor %}</div><span>{{ f.severity }} · {{ f.effort }} effort · −{{ f.score_deduction }} pts</span></div>
         {% endfor %}
       </div>
       {% else %}<p class="muted">{{ "No confirmed findings yet." if result else "Findings are unavailable until the assessment is regenerated." }}</p>{% endif %}

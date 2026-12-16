@@ -5,7 +5,7 @@ It intentionally does not auto-confirm hybrid/manual rules.
 """
 from pathlib import Path
 import argparse, json, re
-from evidence_v2 import build_records
+from evidence_v2 import build_records, minimize
 
 HERE=Path(__file__).resolve().parent
 ENGINE=json.loads((HERE/'assessment-engine-v1.json').read_text(encoding='utf-8'))
@@ -55,7 +55,11 @@ def analyze(path:Path):
         table=tm.group(1).strip() if tm else f.stem
         tables.append(table)
         for match in MEASURE_RE.finditer(text):
-            name,expr=match.groups(); measures.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'expression':expr.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1})
+            name,expr=match.groups()
+            remainder=text[match.end():].splitlines()
+            next_line=next((line.strip() for line in remainder if line.strip()), '')
+            single_line_complete=not next_line or bool(re.match(r'^(measure|column|table|relationship)\s',next_line,re.I))
+            measures.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'expression':expr.strip(),'expression_complete':single_line_complete and minimize(expr.strip())==expr.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1})
         for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None,'source_path':f.relative_to(project).as_posix()})
     pages=[]; visuals=[]
     for f in jsons:

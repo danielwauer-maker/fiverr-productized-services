@@ -129,7 +129,7 @@ def build_records(finding, measures, relationships, columns, visuals, pages):
                 add('dax_expression', 'A static expression pattern was observed; it is not a measured runtime result.',
                     object_type='measure', object_name=measure['name'], table_name=measure['table'] if measure.get('table_declared') else None,
                     measure_name=measure['name'], qualified_object_name=f"{measure['table']}[{measure['name']}]" if measure.get('table_declared') else None,
-                    expression_excerpt=measure['expression'], observed_property='pattern', observed_value=observed,
+                    expression_excerpt=measure['expression'], expression_complete=measure.get('expression_complete', False), observed_property='pattern', observed_value=observed,
                     relative_source_path=measure.get('source_path'), source_location=measure.get('source_line'))
     elif rid in {'REL-001', 'REL-002', 'DMA-004'}:
         for rel in relationships:
