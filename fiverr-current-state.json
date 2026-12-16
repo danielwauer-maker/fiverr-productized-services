@@ -1,15 +1,15 @@
 {
   "project": "Fiverr Premium Seller / Productized Expert Services",
   "owner": "Daniel Wauer",
-  "status_date": "2026-10-30",
-  "phase": "Go-Live Ready / Manual Fiverr Publish Gate",
+  "status_date": "2026-12-16",
+  "phase": "Technical Standard acceptance documented; commercial launch blocked",
   "current_sprint": {
-    "id": "10",
-    "name": "Fiverr Launch",
-    "status": "manual_gate",
-    "completion_percent": 80
+    "id": "FIV-GL-01B",
+    "name": "Delivery and Security Hardening",
+    "status": "technical_acceptance_documented_pending_review"
   },
   "hero_gig": {
+    "status": "paused",
     "title": "I will audit and optimize your Power BI report, DAX and data model",
     "product_name": "Power BI Health Assessment",
     "usp": "A professional Power BI health assessment combining technical quality, performance, dashboard UX and business value.",
@@ -33,7 +33,8 @@
     "qa_tests": "8/8 pass"
   },
   "local_audit_center": {
-    "status": "merged_qa_pass",
+    "status": "feature_branch_standard_acceptance_documented_pending_review",
+    "acceptance": {"synthetic_standard": "operator_reported_pass", "reference_score": 78, "windows_qa": {"discovered": 55, "passed": 53, "failed": 0, "skipped": 2}, "basic_premium_manual_windows": "not_performed", "real_customer": "outstanding"},
     "framework": "FastAPI",
     "url": "http://127.0.0.1:8000",
     "windows_launcher": "start_audit_center.bat",
@@ -51,7 +52,8 @@
     "standard_target_pages": "8-12",
     "premium_target_pages": "12-18",
     "pdf_generator": "reportlab",
-    "visual_qa": "generator_smoke_test_passed",
+    "visual_qa": "commercial_quality_not_ready",
+    "optimized_reference_verification": "98/100 documented; not independently reproduced during FIV-GL-01B",
     "before_score": 78,
     "after_score": 98,
     "improvement_points": 20
@@ -76,11 +78,16 @@
     "10": {"completion_percent": 80, "status": "gig_requirements_gallery_identity_publish_steps_pending"},
     "15": {"completion_percent": 100, "status": "delivery_pipeline_and_local_operator_ui_done"}
   },
+  "next_sprint": {"id": "FIV-GL-01C", "name": "Assessment Intelligence V2"},
+  "fiv_gl_01b": {"status": "technical_standard_acceptance_documented_pending_review", "evidence": "docs/sprints/FIV-GL-01B.md", "optimized_98_verified_this_sprint": false},
+  "design_references": {"status": "reported recovered references; review in FIV-GL-01D", "items": ["three existing Fiverr marketing graphics", "one Fiverr example-report preview graphic", "existing five-page Basic report design"], "assets_independently_verified": false},
+  "known_limitations": ["Basic and Premium manual Windows acceptance outstanding", "Two local Windows symlink tests skipped; CI passed", "Manual stale-lock recovery may be necessary", "Real customer acceptance outstanding", "Optimized 98/100 not independently reproduced in this sprint", "Customer report quality insufficient for commercial launch", "Static review is not runtime performance measurement or a complete business review", "Fiverr delivery message omits P3 count", "Optimization estimates require manual validation"],
   "release_candidate": {
-    "automated_qa": "pass",
+    "automated_qa": "accepted implementation CI 49650121951 passed; documentation revision requires its own CI",
+    "commercial_readiness": "blocked: report quality and remaining acceptance work",
     "delivery_pipeline": "merged to main",
     "local_audit_center": "merged to main after QA run 10 pass",
     "internal_order": "ORDER-STD-001 reproduces 78/100",
-    "manual_checklist": "docs/MANUAL_LAUNCH_CHECKLIST.md"
+    "manual_checklist": "docs/sprints/FIV-GL-01B.md"
   }
 }

@@ -65,7 +65,7 @@ Do not overwhelm the buyer with the full internal rule library.
 - scope and revision boundary restated in delivery note
 
 ## 9. Delivery
-Deliver the PDF assessment plus a concise summary message. Implementation is not included unless it is explicitly part of a custom offer.
+Complete expert review, explicitly finalize the current assessment, and verify that the approved customer export contains only the purchased package deliverables. The Fiverr message and optimization offer are internal operator information; review the message manually, including its omitted P3 count. Implementation is not included unless it is explicitly part of a custom offer. The Gig remains paused: technical acceptance does not authorize publication or commercial delivery.
 
 ## 10. Revision handling
 A revision covers factual corrections or clarification of the delivered assessment. A modified Power BI file is a new Re-Validation scope.
@@ -81,3 +81,7 @@ Record:
 - review outcome when available
 
 Use this data to optimize pricing and automation after real orders.
+
+## 12. FIV-GL-01B acceptance boundary
+
+The supplied synthetic Standard Windows acceptance verified 78/100, approval gating, a one-PDF ZIP and invalidation/recovery. Basic and Premium manual Windows acceptance and real customer acceptance remain outstanding. Current report quality is insufficient for commercial launch. Static analysis does not measure runtime performance or complete business context. Optimization estimates require manual validation. See `docs/sprints/FIV-GL-01B.md` for evidence, symlink test skips and lock recovery.

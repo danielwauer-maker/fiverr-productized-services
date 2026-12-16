@@ -1,11 +1,11 @@
 # Fiverr Project – Master State
 
-**Project:** Fiverr Premium Seller / Productized Expert Services  
-**Owner:** Daniel Wauer  
-**Repository:** `danielwauer-maker/fiverr-productized-services`  
-**Status date:** 2026-10-30  
-**Current gate:** Sprint 10 – Manual Fiverr Publish Gate  
-**Overall phase:** Go-Live Ready / Manual Fiverr Publish Gate
+**Project:** Fiverr Premium Seller / Productized Expert Services
+**Owner:** Daniel Wauer
+**Repository:** `danielwauer-maker/fiverr-productized-services`
+**Status date:** 2026-12-16
+**Current gate:** FIV-GL-01B technical Standard acceptance documented; review pending
+**Overall phase:** Commercial launch blocked — report quality and remaining acceptance work
 
 ---
 
@@ -13,15 +13,17 @@
 Build a premium Fiverr presence for productized Power BI, DAX, data-modeling and business-systems expert services. Maximize effective hourly revenue through narrow scope, repeatable delivery and progressive automation.
 
 ## 2. Strategic Positioning
-**Positioning:** premium specialist / boutique consultancy, not low-cost freelancer.  
-**Launch identity:** Daniel Wauer. Final umbrella brand postponed.  
-**Core principle:** sell diagnosis, assessment, prioritization and optimization planning before large implementation work.  
+**Positioning:** premium specialist / boutique consultancy, not low-cost freelancer.
+**Launch identity:** Daniel Wauer. Final umbrella brand postponed.
+**Core principle:** sell diagnosis, assessment, prioritization and optimization planning before large implementation work.
 **Differentiator:** technical quality + business understanding + UX/reporting perspective.
 
 ## 3. Hero Gig
 **I will audit and optimize your Power BI report, DAX and data model**
 
-Product: **Power BI Health Assessment**  
+The Fiverr Gig is paused. Technical acceptance does not authorize activation or publication.
+
+Product: **Power BI Health Assessment**
 Primary promise: **Know what to fix before you spend time fixing it.**
 
 ### Packages
@@ -52,6 +54,9 @@ Implementation is not included. The natural paid follow-up is a custom optimizat
 | 14 | Business Central Expert Assessment | DEFERRED until initial market signal |
 | 15 | Automation Expansion | **DONE 100% V1** — delivery pipeline + local Audit Center merged |
 | 16 | Scale toward Level 2 / Top Rated | DEFERRED until real orders |
+| FIV-GL-01B | Delivery and Security Hardening | Technical Standard acceptance documented; feature branch pending review — see `docs/sprints/FIV-GL-01B.md` |
+| FIV-GL-01C | Assessment Intelligence V2 | NEXT |
+| FIV-GL-01D | Design reference review and integration | PLANNED |
 
 ## 5. Assessment Engine V1
 58 rules across eight weighted areas:
@@ -115,9 +120,9 @@ The server binds only to localhost. The UI supports:
 - optional severity, business impact and effort adjustment;
 - automatic rerun after review decisions;
 - final delivery generation;
-- direct download of report, Fiverr message and offer files;
+- explicitly approved customer PDF/PNG downloads; the Fiverr message and optimization offer remain internal operator information;
 - optimization-offer preview;
-- deletion of local order/customer data.
+- local order deletion only after customer source files inside the order directory have been preserved or moved.
 
 Runtime customer data is stored under `local_runtime/orders/` and ignored by Git. Browser ZIP extraction rejects path traversal. PBIX remains a manual local conversion to PBIP before analysis.
 
@@ -139,12 +144,7 @@ Core report principles:
 5. Assessment boundaries are stated explicitly; static analysis does not pretend to replace runtime/business validation.
 
 ## 10. Demo Truth
-Verified reproducible demo:
-- Before: **78/100 – Good**
-- After: **98/100 – Excellent**
-- Improvement: **+20 points**
-
-This is a fictional/reproducible demo, never a fabricated customer result.
+Synthetic Standard reference: **78/100 – Good**, verified in automated tests and the operator-reported Windows acceptance. The optimized **98/100** is a documented reference scenario, but was not independently reproduced during FIV-GL-01B. Neither is a real customer result.
 
 ## 11. Canonical Operations Files
 - `docs/AUTOMATED_DELIVERY_PIPELINE.md`
@@ -197,7 +197,7 @@ Remaining Fiverr actions:
 
 The intro video is not a blocker for launch and may be added later.
 
-After publication, record the final Gig URL/date here and move to Sprint 11.
+The Gig remains paused. Do not publish until report quality, package acceptance and the remaining commercial gate are resolved. No publication is authorized by FIV-GL-01B.
 
 ## 14. Real-Order Operator Workflow
 1. Download the customer PBIX/PBIP from Fiverr.
@@ -212,7 +212,7 @@ After publication, record the final Gig URL/date here and move to Sprint 11.
 10. Download and upload the final PDF to Fiverr and use the generated delivery message.
 11. Review `optimization_offer.md`, adjust scope/price if needed and send a custom implementation offer when appropriate.
 12. After implementation, offer Re-Validation.
-13. Delete local order/customer data from the Audit Center when no longer needed.
+13. Follow the retention policy; preserve or move customer source files outside the order directory before deleting an order.
 
 ## 15. Planned Follow-up Gigs
 1. Power BI / DAX Troubleshooting
@@ -229,3 +229,9 @@ This file is the project source of truth. When product truth changes:
 4. preserve evidence/tests;
 5. never commit customer files or sensitive delivery artifacts;
 6. do not represent planned certifications, customers or outcomes as completed facts.
+
+## 17. FIV-GL-01B acceptance and next work
+
+The supplied Windows Standard acceptance reports 78/100, safe approval and export, and successful invalidation and recovery. CI on the accepted implementation passed 55 tests; the supplied Windows QA reports 53 passed and two symlink tests skipped. Full evidence and limits are in `docs/sprints/FIV-GL-01B.md`. Basic and Premium manual Windows acceptance and real-customer acceptance remain outstanding. Interrupted operations can require manual lock recovery.
+
+Current reports are not yet of commercial launch quality; static analysis is not runtime performance measurement or a complete business review. The Fiverr delivery message omits the P3 count, and optimization estimates require manual validation. Next is **FIV-GL-01C — Assessment Intelligence V2**. The reported recovered design references—three existing Fiverr marketing graphics, one Fiverr example-report preview graphic and the existing five-page Basic report design—are for review and integration in FIV-GL-01D; no missing assets were recreated here.
