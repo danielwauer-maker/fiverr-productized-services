@@ -72,6 +72,7 @@ def _round50(value):
 
 
 def build_optimization_offer(result):
+    language = report_language(result)
     findings = _sorted_findings(result)
     profile = PROFILES[result["package"]]
     low_h, high_h = _effort_hours(findings)
@@ -80,16 +81,35 @@ def build_optimization_offer(result):
     high_price = max(low_price + 100, _round50(high_h * hourly))
     top = findings[:5]
     bullets = "\n".join(f"- {f.get('priority', 'P?')}: {f.get('title')}" for f in top) or "- No remediation scope has been confirmed yet."
+    bullets_de = "\n".join(f"- {f.get('priority', 'P?')}: {customer_finding(f, language)[0]}" for f in top) or "- Noch kein Maßnahmenumfang bestätigt."
+    offer_de = f"""Power BI Optimierung – individuelles Angebot
+
+Vorgeschlagener Umfang:
+{bullets_de}
+
+Geschätzter Aufwand: {low_h:.1f}–{high_h:.1f} Stunden
+Unverbindlicher Preisrahmen: ${low_price}–${high_price}
+
+Der endgültige Preis setzt eine Umfangsprüfung voraus. Die Umsetzung ist nicht Teil der Prüfung.
+"""
     return {
         "estimated_hours_low": round(low_h, 1),
         "estimated_hours_high": round(high_h, 1),
         "suggested_price_low_usd": low_price,
         "suggested_price_high_usd": high_price,
-        "text": f"""Power BI Optimization – Custom Offer\n\nBased on the assessment, I recommend a focused optimization phase addressing the highest-priority findings first.\n\nProposed scope:\n{bullets}\n\nEstimated implementation effort: {low_h:.1f}–{high_h:.1f} hours\nSuggested Fiverr custom-offer range: ${low_price}–${high_price}\n\nThe final fixed price should be confirmed after a short scope check. Implementation is separate from the assessment and can be followed by a Re-Validation to verify the improvements.\n"""
+        "text": offer_de if language == "de" else f"""Power BI Optimization – Custom Offer\n\nBased on the assessment, I recommend a focused optimization phase addressing the highest-priority findings first.\n\nProposed scope:\n{bullets}\n\nEstimated implementation effort: {low_h:.1f}–{high_h:.1f} hours\nSuggested Fiverr custom-offer range: ${low_price}–${high_price}\n\nThe final fixed price should be confirmed after a short scope check. Implementation is separate from the assessment and can be followed by a Re-Validation to verify the improvements.\n"""
     }
 
 
+def report_language(result):
+    language = result.get("language", "en")
+    if language not in ("en", "de"):
+        raise ValueError("Unsupported report language")
+    return language
+
+
 def build_delivery_summary(result):
+    language = report_language(result)
     score = result["assessment"]["score"]
     band = result["assessment"]["band"]
     findings = _sorted_findings(result)
@@ -99,6 +119,23 @@ def build_delivery_summary(result):
     if other:
         priority_summary += f", {other} other"
     top = findings[:3]
+    if language == "de":
+        top_de = "\n".join(f"- {f.get('priority', 'P?')}: {customer_finding(f, language)[0]}" for f in top) or "- Keine bestätigten technischen Feststellungen im Prüfumfang."
+        return f"""Guten Tag {result.get('customer_name', '')},
+
+vielen Dank für Ihren Auftrag. Die Power-BI-Prüfung für {result.get('project_name', 'Ihr Projekt')} ist abgeschlossen.
+
+Gesamtbewertung: {score}/100
+Bestätigte Feststellungen: {len(findings)}
+
+Höchste Prioritäten:
+{top_de}
+
+Der beigefügte Bericht erläutert die Feststellungen und empfohlenen nächsten Schritte. Fachliche und laufzeitbezogene Aussagen bedürfen gegebenenfalls weiterer Validierung.
+
+Mit freundlichen Grüßen
+Daniel
+"""
     top_text = "\n".join(f"- {f['priority']}: {customer_finding(f)[0]}" for f in top) or "- No confirmed technical findings in the assessed scope."
     return f"""Hi {result.get('customer_name', 'there')},
 
@@ -132,9 +169,7 @@ def generate_pdf(result, output_path: Path):
     except ImportError as exc:
         raise RuntimeError("PDF generation requires reportlab. Install with: pip install -r requirements.txt") from exc
 
-    language = result.get("language", "en")
-    if language not in ("en", "de"):
-        raise ValueError("Unsupported report language")
+    language = report_language(result)
     labels_de = {"Executive Summary":"Zusammenfassung","Health Overview":"Bewertungsübersicht","Business goal":"Geschäftsziel","Primary concern":"Hauptanliegen","Priority Findings":"Priorisierte Feststellungen","Recommended Next Steps":"Empfohlene nächste Schritte","Optimization Blueprint":"Optimierungsplan","Assessment Boundary":"Prüfungsumfang und Grenzen","Area":"Bereich","Score points":"Bewertungspunkte","POWER BI HEALTH ASSESSMENT":"POWER BI QUALITÄTSPRÜFUNG","Clear findings. Clear priorities. Actionable next steps.":"Klare Feststellungen. Klare Prioritäten. Konkrete nächste Schritte."}
     labels_de.update({"The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked.":"Die Bewertung berücksichtigt bestätigte Feststellungen im geprüften Umfang. Sie belegt nicht, dass alle Regeln oder Geschäftsanforderungen geprüft wurden.","Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings.":"Die Kategoriepunkte bilden das Bewertungsmodell ab. Sie messen weder die Vollständigkeit noch die eigenständige Qualität einer Kategorie.","No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation.":"Im aktuell automatisiert geprüften Umfang wurden keine Feststellungen bestätigt. Dies garantiert keine Fehlerfreiheit; hybride und manuelle Prüfungen können weiterhin eine fachliche Validierung erfordern.","This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.":"Diese Prüfung ist eine statische technische Analyse der bereitgestellten Power-BI-Projektinformationen. Sie ersetzt weder Produktionsmonitoring noch fachliche Validierung, Datenquellenprüfung oder Anwenderabnahme. Feststellungen mit Laufzeit- oder Geschäftskontext müssen vor der Umsetzung validiert werden.","Review priority findings":"Priorisierte Feststellungen prüfen","Validate evidence and business context before deciding on changes.":"Nachweise und Geschäftskontext vor Änderungen validieren.","Assess potential quick wins":"Kurzfristige Verbesserungen bewerten","Estimate effort and dependencies before selecting work.":"Aufwand und Abhängigkeiten vor der Auswahl bewerten.","Validate performance and behavior":"Leistung und Verhalten validieren","Re-test model behavior, refresh/query performance and key report interactions.":"Modellverhalten, Aktualisierungs- und Abfrageleistung sowie zentrale Berichtsinteraktionen erneut testen.","Re-Validate":"Erneut prüfen","Run the assessment again after implementation and document the improvement.":"Nach der Umsetzung die Prüfung wiederholen und die Verbesserungen dokumentieren.","The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.":"Empfohlene Reihenfolge: Modellkorrektheit → Beziehungs- und Filterverhalten → DAX- und Transformationsqualität → Leistung → Benutzerfreundlichkeit und Berichtsdesign → Governance. Strukturelle Ursachen werden vor nachgelagerten Symptomen behandelt."})
     labels_de.update({"Recommendation": "Empfehlung", "Severity": "Schweregrad", "Indicative effort": "Geschätzter Aufwand", "high": "hoch", "medium": "mittel", "low": "niedrig", "critical": "kritisch"})
@@ -268,6 +303,7 @@ def generate_deliverables(result, out_dir: Path):
     summary = {
         "order_id": result["order_id"],
         "package": result["package"],
+        "language": report_language(result),
         "score": result["assessment"]["score"],
         "band": result["assessment"]["band"],
         "confirmed_findings": len(result["assessment"].get("findings", [])),
