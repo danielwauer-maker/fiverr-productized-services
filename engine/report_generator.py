@@ -200,10 +200,10 @@ def generate_pdf(result, output_path: Path):
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(name="TitleWhite", parent=styles["Title"], textColor=colors.white, fontSize=25, leading=30, spaceAfter=8))
     styles.add(ParagraphStyle(name="SubWhite", parent=styles["BodyText"], textColor=colors.white, fontSize=11, leading=16))
-    styles.add(ParagraphStyle(name="H1Navy", parent=styles["Heading1"], textColor=navy, fontSize=20, leading=24, spaceAfter=10))
+    styles.add(ParagraphStyle(name="H1Navy", parent=styles["Heading1"], textColor=navy, fontSize=23, leading=27, spaceAfter=10))
     styles.add(ParagraphStyle(name="H2Blue", parent=styles["Heading2"], textColor=blue, fontSize=13, leading=16, spaceAfter=5))
     styles.add(ParagraphStyle(name="BodySmall", parent=styles["BodyText"], fontSize=9.5, leading=14, textColor=colors.HexColor("#1E2A36")))
-    styles.add(ParagraphStyle(name="Score", parent=styles["Title"], alignment=TA_CENTER, fontSize=34, textColor=green if score >= 85 else orange if score >= 70 else red))
+    styles.add(ParagraphStyle(name="Score", parent=styles["Title"], alignment=TA_CENTER, fontSize=38, leading=44, textColor=navy))
     styles.add(ParagraphStyle(name="Muted", parent=styles["BodyText"], fontSize=8.5, leading=12, textColor=muted))
 
     doc = SimpleDocTemplate(str(output_path), pagesize=A4, rightMargin=16*mm, leftMargin=16*mm, topMargin=14*mm, bottomMargin=14*mm,
@@ -213,7 +213,7 @@ def generate_pdf(result, output_path: Path):
     class CategoryBar(Flowable):
         def __init__(self, value, maximum):
             super().__init__()
-            self.width, self.height = 65*mm, 4*mm
+            self.width, self.height = 63*mm, 4*mm
             self.ratio = value / maximum if value is not None and maximum else None
         def draw(self):
             self.canv.setFillColor(colors.HexColor("#D9E0E7"))
@@ -232,7 +232,13 @@ def generate_pdf(result, output_path: Path):
                    [Paragraph(tr("Clear findings. Clear priorities. Actionable next steps."), styles["SubWhite"])]],
                   colWidths=[178*mm], rowHeights=[None,None,20*mm,None,None,12*mm,None])
     cover.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), navy), ("BOX", (0,0), (-1,-1), 0, navy), ("LEFTPADDING", (0,0), (-1,-1), 12*mm), ("RIGHTPADDING", (0,0), (-1,-1), 12*mm), ("TOPPADDING", (0,0), (-1,-1), 8*mm), ("BOTTOMPADDING", (0,0), (-1,-1), 8*mm)]))
-    story.extend([cover, Spacer(1, 10*mm), Paragraph(f"{score}/100 · {_safe(tr(band))}", styles["Score"]), Paragraph(f"{len(result['assessment'].get('findings', []))} {'bestätigte Feststellungen' if language == 'de' else 'confirmed findings'}", styles["H2Blue"]), Paragraph(tr("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked."), styles["Muted"]), PageBreak()])
+    cover_metrics = Table([
+        [Paragraph("GESAMTBEWERTUNG" if language == "de" else "OVERALL HEALTH SCORE", styles["Muted"]), Paragraph("BESTÄTIGTE FESTSTELLUNGEN" if language == "de" else "CONFIRMED FINDINGS", styles["Muted"])],
+        [Paragraph(f"{score}/100", styles["Score"]), Paragraph(str(len(result["assessment"].get("findings", []))), styles["Score"])],
+        [Paragraph(_safe(tr(band)), styles["H2Blue"]), Paragraph("Im geprüften Umfang" if language == "de" else "Within assessed scope", styles["BodySmall"])]
+    ], colWidths=[89*mm,89*mm])
+    cover_metrics.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),light),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("LINEBEFORE",(1,0),(1,-1),1,colors.HexColor("#D9E0E7")),("TOPPADDING",(0,0),(-1,-1),8),("BOTTOMPADDING",(0,0),(-1,-1),8),("LEFTPADDING",(0,0),(-1,-1),12)]))
+    story.extend([cover, Spacer(1,8*mm), cover_metrics, Spacer(1,5*mm), Paragraph(tr("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked."), styles["Muted"]), PageBreak()])
 
     story.append(Paragraph(tr("Executive Summary"), styles["H1Navy"]))
     story.append(Paragraph((f"Die geprüfte Power-BI-Lösung erreicht <b>{score}/100</b> ({_safe(tr(band))}). Die Prüfung betrachtet technische Qualität, Wartbarkeit und Berichtsreife anhand der verfügbaren statischen Projektnachweise." if language == "de" else f"The assessed Power BI solution achieved a Health Score of <b>{score}/100</b> ({_safe(band)}). The assessment focused on technical quality, maintainability and reporting readiness within the available static project evidence."), styles["BodySmall"]))
