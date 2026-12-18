@@ -29,7 +29,7 @@ Use `docs/FIVERR_HERO_GIG_COPY.md`.
 - [ ] Add Gig description
 - [ ] Add 10 FAQs
 - [ ] Add buyer requirements
-- [ ] Enable only the launch extras supported cleanly by Fiverr: 24h Priority Delivery and 30-Minute Expert Consultation
+- [ ] Verify consultation scope and availability before enabling any extras
 
 ## D. Gallery / proof
 Upload in this order:
@@ -39,7 +39,7 @@ Upload in this order:
 
 Where Fiverr allows PDF portfolio/gallery documents, use `report/Power_BI_Health_Assessment_Demo.pdf`.
 
-Keep the **78 → 98** statement clearly labeled as a verified demo case, not a customer result.
+Do not publish the 78 → 98 claim or graphics containing it. The 98 score is a conditional scenario, not a verified implemented improvement. Use the frozen synthetic report samples instead of the legacy demo PDF.
 
 ## E. Video — manual recording required
 Use `docs/FIVERR_VIDEO_SCRIPT.md` and the storyboard.
@@ -57,7 +57,7 @@ Use `docs/FIVERR_VIDEO_SCRIPT.md` and the storyboard.
 - [ ] Revision boundary is clear
 - [ ] Images are readable at thumbnail size
 - [ ] Demo is labeled correctly
-- [ ] Prices match frozen V1: **$79 / $149 / $249**
+- [ ] Prices match frozen V1: **$80 / $150 / $250**
 - [ ] Delivery matches frozen V1: **2 / 3 / 4 days**
 - [ ] Category and any mandatory metadata are correct
 
