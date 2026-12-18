@@ -77,6 +77,16 @@ class BasicImageReportTests(unittest.TestCase):
         rows = basic_category_points(result)
         self.assertEqual([points for _, points in rows[:4]], ["Unavailable"] * 4)
 
+    def test_basic_finding_selection_matches_pdf(self):
+        from basic_customer_report_v3 import _findings
+        from report_generator import _sorted_findings, PROFILES
+        result = sample_result()
+        limit = PROFILES["basic"]["max_priority_findings"]
+        self.assertEqual(len(_findings(result)), limit)
+        self.assertEqual(_findings(result), _sorted_findings(result)[:limit])
+        result["assessment"]["findings"] = []
+        self.assertEqual(_findings(result), [])
+
     def test_uses_current_assessment_score(self):
         result = sample_result(77)
         self.assertEqual(_overall_score(result), 77)
