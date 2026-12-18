@@ -73,8 +73,11 @@ def build_delivery_summary(result):
     score = result["assessment"]["score"]
     band = result["assessment"]["band"]
     findings = _sorted_findings(result)
-    p1 = sum(1 for f in findings if f.get("priority") == "P1")
-    p2 = sum(1 for f in findings if f.get("priority") == "P2")
+    counts = {p: sum(1 for f in findings if f.get("priority") == p) for p in PRIORITY_ORDER}
+    other = len(findings) - sum(counts.values())
+    priority_summary = ", ".join(f"{count} {p}" for p, count in counts.items())
+    if other:
+        priority_summary += f", {other} other"
     top = findings[:3]
     top_text = "\n".join(f"- {f['priority']}: {customer_finding(f)[0]}" for f in top) or "- No confirmed technical findings in the assessed scope."
     return f"""Hi {result.get('customer_name', 'there')},
@@ -82,7 +85,7 @@ def build_delivery_summary(result):
 thank you for your order. I completed the Power BI assessment for {result.get('project_name', 'your project')}.
 
 Health Score: {score}/100 – {band}
-Confirmed priority findings: {len(findings)} ({p1} P1, {p2} P2)
+Confirmed priority findings: {len(findings)} ({priority_summary})
 
 Top priorities:
 {top_text}
