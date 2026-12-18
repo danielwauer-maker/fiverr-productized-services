@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+{% set de = order.language == "de" %}
+<html lang="{{ 'de' if de else 'en' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,15 +9,15 @@
 </head>
 <body>
   <main class="shell">
-    <div class="topline"><a href="/">← New assessment</a><span>{{ order.order_id }} · {{ "Deutsch" if order.language == "de" else "English" }}</span></div>
+    <div class="topline"><a href="/">{{ "← Neue Prüfung" if de else "← New assessment" }}</a><span>{{ order.order_id }} · {{ "Deutsch" if order.language == "de" else "English" }}</span></div>
     {% if message %}<div class="alert success">{{ message }}</div>{% endif %}
     {% if error %}<div class="alert error">The operation could not be completed. Check the project and order inputs, then regenerate the assessment.</div>{% endif %}
     {% if generation_pending %}<div class="alert">The last generation failed or was interrupted. Customer delivery is blocked. Check the order inputs and rerun the assessment before finalizing.</div>{% endif %}
     <nav class="workflow" aria-label="Assessment workflow">
-      <div><span>1 · Project analysis</span><strong>{{ 'Complete' if assessment_state in ['review_required', 'review_complete'] else 'Needs attention' }}</strong></div>
-      <div><span>2 · Expert review</span><strong>{{ 'Required' if assessment_state == 'review_required' else ('Complete' if assessment_state == 'review_complete' else 'Unavailable') }}</strong></div>
-      <div><span>3 · Delivery approval</span><strong>{{ 'Approved' if approved else ('Pending' if assessment_state == 'review_complete' else 'Blocked') }}</strong></div>
-      <div><span>4 · Customer export</span><strong>{{ 'Available' if approved else 'Unavailable' }}</strong></div>
+      <div><span>{{ "1 · Projektanalyse" if de else "1 · Project analysis" }}</span><strong>{{ ('Abgeschlossen' if de else 'Complete') if assessment_state in ['review_required', 'review_complete'] else ('Handlungsbedarf' if de else 'Needs attention') }}</strong></div>
+      <div><span>{{ "2 · Expertenprüfung" if de else "2 · Expert review" }}</span><strong>{{ ('Erforderlich' if de else 'Required') if assessment_state == 'review_required' else (('Abgeschlossen' if de else 'Complete') if assessment_state == 'review_complete' else ('Nicht verfügbar' if de else 'Unavailable')) }}</strong></div>
+      <div><span>{{ "3 · Lieferfreigabe" if de else "3 · Delivery approval" }}</span><strong>{{ ('Freigegeben' if de else 'Approved') if approved else (('Ausstehend' if de else 'Pending') if assessment_state == 'review_complete' else ('Gesperrt' if de else 'Blocked')) }}</strong></div>
+      <div><span>{{ "4 · Kundenexport" if de else "4 · Customer export" }}</span><strong>{{ ('Verfügbar' if de else 'Available') if approved else ('Nicht verfügbar' if de else 'Unavailable') }}</strong></div>
     </nav>
 
     <section class="hero result-hero">
@@ -27,34 +28,34 @@
       </div>
       <div class="score-block">
         {% if assessment_state == 'review_complete' %}
-        <span class="score-caption">Validated Health Score</span>
+        <span class="score-caption">{{ "Validierte Gesamtbewertung" if de else "Validated Health Score" }}</span>
         <div class="score">{{ result.assessment.score }}<small>/100</small></div>
         <strong>{{ result.assessment.band }}</strong>
         {% elif assessment_state == 'review_required' %}
-        <strong>Assessment in progress</strong>
-        <p>Expert review required. The validated score will be available after expert review.</p>
+        <strong>{{ "Prüfung läuft" if de else "Assessment in progress" }}</strong>
+        <p>{{ "Expertenprüfung erforderlich. Die validierte Bewertung folgt nach der Prüfung." if de else "Expert review required. The validated score will be available after expert review." }}</p>
         {% else %}
-        <strong>Assessment incomplete</strong>
-        <p>A current validated score is unavailable. Regenerate the assessment.</p>
+        <strong>{{ "Prüfung unvollständig" if de else "Assessment incomplete" }}</strong>
+        <p>{{ "Keine aktuelle validierte Bewertung verfügbar. Prüfung erneut ausführen." if de else "A current validated score is unavailable. Regenerate the assessment." }}</p>
         {% endif %}
       </div>
     </section>
 
     {% if result %}
     <section class="metrics" aria-label="Project metrics">
-      <div><span>Tables</span><strong>{{ result.analysis.summary.tables }}</strong></div>
-      <div><span>Measures</span><strong>{{ result.analysis.summary.measures }}</strong></div>
-      <div><span>Relationships</span><strong>{{ result.analysis.summary.relationships }}</strong></div>
-      <div><span>Visuals</span><strong>{{ result.analysis.summary.visuals }}</strong></div>
+      <div><span>{{ "Tabellen" if de else "Tables" }}</span><strong>{{ result.analysis.summary.tables }}</strong></div>
+      <div><span>{{ "Measures" if de else "Measures" }}</span><strong>{{ result.analysis.summary.measures }}</strong></div>
+      <div><span>{{ "Beziehungen" if de else "Relationships" }}</span><strong>{{ result.analysis.summary.relationships }}</strong></div>
+      <div><span>{{ "Visuals" if de else "Visuals" }}</span><strong>{{ result.analysis.summary.visuals }}</strong></div>
     </section>
     <section class="card review-summary">
-      <h2>Review progress</h2>
-      <p>Automatic findings are counted separately from expert decisions. Each rule is counted once.</p>
+      <h2>{{ "Prüffortschritt" if de else "Review progress" }}</h2>
+      <p>{{ "Automatische Feststellungen und Expertenentscheidungen werden getrennt gezählt. Jede Regel zählt einmal." if de else "Automatic findings are counted separately from expert decisions. Each rule is counted once." }}</p>
       <div class="review-counts">
-        <div><strong>{{ counts.automatic }}</strong><span>Automatically confirmed</span></div>
-        <div><strong>{{ counts.expert }}</strong><span>Expert-confirmed</span></div>
-        <div><strong>{{ counts.rejected }}</strong><span>Rejected</span></div>
-        <div><strong>{{ counts.unresolved }}</strong><span>Unresolved expert review</span></div>
+        <div><strong>{{ counts.automatic }}</strong><span>{{ "Automatisch bestätigt" if de else "Automatically confirmed" }}</span></div>
+        <div><strong>{{ counts.expert }}</strong><span>{{ "Fachlich bestätigt" if de else "Expert-confirmed" }}</span></div>
+        <div><strong>{{ counts.rejected }}</strong><span>{{ "Abgelehnt" if de else "Rejected" }}</span></div>
+        <div><strong>{{ counts.unresolved }}</strong><span>{{ "Offene Expertenprüfung" if de else "Unresolved expert review" }}</span></div>
       </div>
     </section>
     {% endif %}
@@ -62,8 +63,8 @@
     {% if review_items %}
     <section class="card">
       <div class="section-title">
-        <div><span>01</span><h2>Expert review required</h2></div>
-        <p>Only these findings still need your decision. Automatic confirmed findings are already scored.</p>
+        <div><span>01</span><h2>{{ "Expertenprüfung erforderlich" if de else "Expert review required" }}</h2></div>
+        <p>{{ "Nur diese Feststellungen benötigen Ihre Entscheidung. Automatisch bestätigte Feststellungen sind bereits bewertet." if de else "Only these findings still need your decision. Automatic confirmed findings are already scored." }}</p>
       </div>
       <form action="/order/{{ order.order_id }}/review" method="post">
         <div class="findings">
@@ -74,7 +75,7 @@
               <strong>{{ display_titles.get(f.rule_id, f.title) }}</strong>
             </div>
             <p class="review-note">{{ f.review_note }}</p>
-            <details><summary>Evidence and limitations (internal)</summary>
+            <details><summary>{{ "Nachweise und Grenzen (intern)" if de else "Evidence and limitations (internal)" }}</summary>
               {% for ev in f.structured_evidence_v2 %}
               <article class="evidence-item"><strong>{{ ev.object_type or 'Object unavailable' }}: {{ ev.qualified_object_name or ev.object_name or 'Unknown' }}</strong>
                 {% if ev.relative_source_path %}<p>Source: {{ ev.relative_source_path }}{% if ev.source_location %}, line {{ ev.source_location }}{% endif %}</p>{% endif %}
@@ -86,39 +87,39 @@
               {% else %}<p>Structured object evidence is unavailable; expert context is required.</p>{% endfor %}
             </details>
             <div class="decision-row">
-              <label class="choice confirm"><input type="radio" name="decision__{{ f.rule_id }}" value="confirmed" required> Confirm finding</label>
-              <label class="choice reject"><input type="radio" name="decision__{{ f.rule_id }}" value="rejected" required> Reject</label>
+              <label class="choice confirm"><input type="radio" name="decision__{{ f.rule_id }}" value="confirmed" required> {{ "Feststellung bestätigen" if de else "Confirm finding" }}</label>
+              <label class="choice reject"><input type="radio" name="decision__{{ f.rule_id }}" value="rejected" required> {{ "Ablehnen" if de else "Reject" }}</label>
             </div>
             <div class="tri-grid">
-              <label>Severity<select name="severity__{{ f.rule_id }}"><option value="low">Low</option><option value="medium" {% if f.default_severity == 'medium' %}selected{% endif %}>Medium</option><option value="high" {% if f.default_severity == 'high' %}selected{% endif %}>High</option><option value="critical" {% if f.default_severity == 'critical' %}selected{% endif %}>Critical</option></select></label>
-              <label>Business impact<select name="impact__{{ f.rule_id }}"><option value="low">Low</option><option value="medium" {% if f.default_business_impact == 'medium' %}selected{% endif %}>Medium</option><option value="high" {% if f.default_business_impact == 'high' %}selected{% endif %}>High</option></select></label>
-              <label>Effort<select name="effort__{{ f.rule_id }}"><option value="low">Low</option><option value="medium" {% if f.default_effort == 'medium' %}selected{% endif %}>Medium</option><option value="high" {% if f.default_effort == 'high' %}selected{% endif %}>High</option></select></label>
+              <label>{{ "Schweregrad" if de else "Severity" }}<select name="severity__{{ f.rule_id }}"><option value="low">{{ "Niedrig" if de else "Low" }}</option><option value="medium" {% if f.default_severity == 'medium' %}selected{% endif %}>{{ "Mittel" if de else "Medium" }}</option><option value="high" {% if f.default_severity == 'high' %}selected{% endif %}>{{ "Hoch" if de else "High" }}</option><option value="critical" {% if f.default_severity == 'critical' %}selected{% endif %}>{{ "Kritisch" if de else "Critical" }}</option></select></label>
+              <label>{{ "Geschäftsauswirkung" if de else "Business impact" }}<select name="impact__{{ f.rule_id }}"><option value="low">{{ "Niedrig" if de else "Low" }}</option><option value="medium" {% if f.default_business_impact == 'medium' %}selected{% endif %}>{{ "Mittel" if de else "Medium" }}</option><option value="high" {% if f.default_business_impact == 'high' %}selected{% endif %}>{{ "Hoch" if de else "High" }}</option></select></label>
+              <label>{{ "Aufwand" if de else "Effort" }}<select name="effort__{{ f.rule_id }}"><option value="low">{{ "Niedrig" if de else "Low" }}</option><option value="medium" {% if f.default_effort == 'medium' %}selected{% endif %}>{{ "Mittel" if de else "Medium" }}</option><option value="high" {% if f.default_effort == 'high' %}selected{% endif %}>{{ "Hoch" if de else "High" }}</option></select></label>
             </div>
-            <label>Internal note<input name="notes__{{ f.rule_id }}" placeholder="Optional rationale or customer-specific context"></label>
+            <label>{{ "Interne Notiz" if de else "Internal note" }}<input name="notes__{{ f.rule_id }}" placeholder="Optional rationale or customer-specific context"></label>
           </article>
         {% endfor %}
         </div>
-        <div class="actions"><button class="primary" type="submit">Save decisions & rerun audit</button></div>
+        <div class="actions"><button class="primary" type="submit">{{ "Entscheidungen speichern und Prüfung wiederholen" if de else "Save decisions & rerun audit" }}</button></div>
       </form>
     </section>
     {% elif assessment_state == 'review_complete' %}
     <section class="card ready">
       <div class="ready-icon">✓</div>
-      <div><h2>Assessment review complete</h2><p>{% if approved %}Delivery approved for the current assessment.{% else %}Approval is pending or was invalidated. Generate final delivery to enable customer exports.{% endif %}</p></div>
-      {% if not approved %}<form action="/order/{{ order.order_id }}/finalize" method="post"><button class="primary" type="submit">Generate final delivery</button></form>{% endif %}
+      <div><h2>{{ "Expertenprüfung abgeschlossen" if de else "Assessment review complete" }}</h2><p>{% if approved %}Delivery approved for the current assessment.{% else %}Approval is pending or was invalidated. Generate final delivery to enable customer exports.{% endif %}</p></div>
+      {% if not approved %}<form action="/order/{{ order.order_id }}/finalize" method="post"><button class="primary" type="submit">{{ "Finale Lieferung erstellen" if de else "Generate final delivery" }}</button></form>{% endif %}
     </section>
     {% else %}
     <section class="card recovery">
       <h2>{{ 'Generation failed or interrupted' if assessment_state == 'generation_failed' else 'Assessment requires regeneration' }}</h2>
       <p>Customer export is blocked. Check the project and order inputs, then regenerate the assessment. Existing customer source files are preserved.</p>
-      {% if order.order_id %}<form action="/order/{{ order.order_id }}/regenerate" method="post"><button class="primary" type="submit">Regenerate assessment</button></form>{% endif %}
+      {% if order.order_id %}<form action="/order/{{ order.order_id }}/regenerate" method="post"><button class="primary" type="submit">{{ "Prüfung erneut ausführen" if de else "Regenerate assessment" }}</button></form>{% endif %}
     </section>
     {% endif %}
 
     {% if assessment_state == 'review_complete' and result.assessment.optimization_potential_v2.status == 'conditional_scenarios_available' %}
     {% set potential = result.assessment.optimization_potential_v2 %}
     <section class="card internal-section" aria-labelledby="potential-heading">
-      <div class="section-title"><div><span>O</span><h2 id="potential-heading">Optimization potential — internal</h2></div><p>Conditional arithmetic; not a prediction or a validated improvement.</p></div>
+      <div class="section-title"><div><span>O</span><h2 id="potential-heading">{{ "Optimierungspotenzial — intern" if de else "Optimization potential — internal" }}</h2></div><p>Conditional arithmetic; not a prediction or a validated improvement.</p></div>
       <p>Current assessed score: <strong>{{ result.assessment.score }}/100</strong>. Actual validated improvement: <strong>unavailable</strong>. Scenarios assume selected findings are resolved; no implementation or runtime improvement is verified.</p>
       <p>Coverage: strict {{ result.assessment.coverage_v2.overall.strict_percent if result.assessment.coverage_v2.overall.strict_percent is not none else 'unavailable' }}{% if result.assessment.coverage_v2.overall.strict_percent is not none %}%{% endif %}; partial {{ result.assessment.coverage_v2.overall.partial_percent if result.assessment.coverage_v2.overall.partial_percent is not none else 'unavailable' }}{% if result.assessment.coverage_v2.overall.partial_percent is not none %}%{% endif %}; not assessed {{ result.assessment.coverage_v2.overall.counts.not_assessed }}/{{ result.assessment.coverage_v2.overall.catalog_count }}. A hypothetical 100/100 does not establish full coverage.</p>
       {% for scenario in potential.scenarios %}
@@ -131,9 +132,9 @@
       {% endfor %}
       <details><summary>Finding-level conditional potential</summary>{% for item in potential.finding_potential %}<p>{{ item.priority }} · {{ item.rule_id }}: nominal {{ item.nominal_deduction }}, individual marginal gain {{ item.individual_marginal_gain }}. Linked evidence: {{ item.evidence_ids | length }}; linked recommendations: {{ item.recommendation_ids | length }}.</p>{% endfor %}</details>
       <form action="/order/{{ order.order_id }}/scenario-preview" method="post">
-        <h3>Custom conditional preview</h3><p>Select confirmed findings. This preview does not change the assessment or delivery approval.</p>
+        <h3>{{ "Individuelle bedingte Vorschau" if de else "Custom conditional preview" }}</h3><p>Select confirmed findings. This preview does not change the assessment or delivery approval.</p>
         {% for f in findings %}<label class="choice"><input type="checkbox" name="rule_id" value="{{ f.rule_id }}"> {{ f.priority }} · {{ f.rule_id }} · {{ display_titles.get(f.rule_id, f.title) }}</label>{% endfor %}
-        <button class="primary" type="submit">Calculate custom preview</button>
+        <button class="primary" type="submit">{{ "Individuelle Vorschau berechnen" if de else "Calculate custom preview" }}</button>
       </form>
       {% if custom_scenario %}<p role="status">Custom conditional target: <strong>{{ custom_scenario.conditional_target_score }}/100</strong> (+{{ custom_scenario.conditional_recoverable_points }} points), {{ custom_scenario.selected_rule_ids | length }} selected. Not a validated result.</p>{% endif %}
     </section>
@@ -142,31 +143,31 @@
     {% if result and result.assessment.coverage_v2 %}
     {% set coverage = result.assessment.coverage_v2 %}
     <section class="card internal-section" aria-labelledby="coverage-heading">
-      <div class="section-title"><div><span>C</span><h2 id="coverage-heading">Assessment coverage — internal</h2></div><p>Preliminary static assessment; separate from Health Score and expert review.</p></div>
+      <div class="section-title"><div><span>C</span><h2 id="coverage-heading">{{ "Prüfabdeckung — intern" if de else "Assessment coverage — internal" }}</h2></div><p>Preliminary static assessment; separate from Health Score and expert review.</p></div>
       <p>No detected finding does not establish that a rule was fully assessed. Detector availability is not actual coverage.</p>
       <div class="review-counts">
-        <div><strong>{{ coverage.overall.strict_percent if coverage.overall.strict_percent is not none else 'Unavailable' }}{% if coverage.overall.strict_percent is not none %}%{% endif %}</strong><span>Strict coverage</span></div>
-        <div><strong>{{ coverage.overall.partial_percent if coverage.overall.partial_percent is not none else 'Unavailable' }}{% if coverage.overall.partial_percent is not none %}%{% endif %}</strong><span>Partially assessed (separate)</span></div>
+        <div><strong>{{ coverage.overall.strict_percent if coverage.overall.strict_percent is not none else ('Nicht verfügbar' if de else 'Unavailable') }}{% if coverage.overall.strict_percent is not none %}%{% endif %}</strong><span>Strict coverage</span></div>
+        <div><strong>{{ coverage.overall.partial_percent if coverage.overall.partial_percent is not none else ('Nicht verfügbar' if de else 'Unavailable') }}{% if coverage.overall.partial_percent is not none %}%{% endif %}</strong><span>Partially assessed (separate)</span></div>
         <div><strong>{{ coverage.expert_review.completed }}/{{ coverage.expert_review.manual_workload }}</strong><span>Expert decisions / manual workload{% if coverage.expert_review.completion_percent is not none %} ({{ coverage.expert_review.completion_percent }}%){% else %} (no review workload){% endif %}</span></div>
         <div><strong>{{ coverage.overall.catalog_count }}</strong><span>Catalog rules; {{ coverage.overall.denominator }} in denominator</span></div>
       </div>
       <p>{% for state,count in coverage.overall.counts.items() %}{{ state | replace('_',' ') | capitalize }}: {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
       <p>Detector capability distribution: {% for state,count in coverage.detector_capability_counts.items() %}{{ state | replace('_',' ') }} {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}. These are capability counts, not coverage.</p>
-      <details><summary>Category coverage</summary><div class="coverage-table-wrap"><table class="coverage-table"><thead><tr><th>Category</th><th>Rules</th><th>In scope</th><th>Fully</th><th>Partially</th><th>Not assessed</th><th>Not applicable</th><th>Out of scope</th><th>Unknown</th><th>Strict</th><th>Partial</th></tr></thead><tbody>
-        {% for c in coverage.categories %}<tr><th scope="row">{{ c.category | replace('_',' ') }}</th><td>{{ c.catalog_count }}</td><td>{{ c.in_scope_count }}</td><td>{{ c.counts.fully_assessed }}</td><td>{{ c.counts.partially_assessed }}</td><td>{{ c.counts.not_assessed }}</td><td>{{ c.counts.not_applicable }}</td><td>{{ c.counts.out_of_scope }}</td><td>{{ c.counts.applicability_unknown }}</td><td>{{ c.strict_percent if c.strict_percent is not none else 'Unavailable' }}{% if c.strict_percent is not none %}%{% endif %}</td><td>{{ c.partial_percent if c.partial_percent is not none else 'Unavailable' }}{% if c.partial_percent is not none %}%{% endif %}</td></tr>{% endfor %}
+      <details><summary>{{ "Kategorieabdeckung" if de else "Category coverage" }}</summary><div class="coverage-table-wrap"><table class="coverage-table"><thead><tr><th>Category</th><th>Rules</th><th>In scope</th><th>Fully</th><th>Partially</th><th>Not assessed</th><th>Not applicable</th><th>Out of scope</th><th>Unknown</th><th>Strict</th><th>Partial</th></tr></thead><tbody>
+        {% for c in coverage.categories %}<tr><th scope="row">{{ c.category | replace('_',' ') }}</th><td>{{ c.catalog_count }}</td><td>{{ c.in_scope_count }}</td><td>{{ c.counts.fully_assessed }}</td><td>{{ c.counts.partially_assessed }}</td><td>{{ c.counts.not_assessed }}</td><td>{{ c.counts.not_applicable }}</td><td>{{ c.counts.out_of_scope }}</td><td>{{ c.counts.applicability_unknown }}</td><td>{{ c.strict_percent if c.strict_percent is not none else ('Nicht verfügbar' if de else 'Unavailable') }}{% if c.strict_percent is not none %}%{% endif %}</td><td>{{ c.partial_percent if c.partial_percent is not none else ('Nicht verfügbar' if de else 'Unavailable') }}{% if c.partial_percent is not none %}%{% endif %}</td></tr>{% endfor %}
       </tbody></table></div></details>
-      <details><summary>Rule coverage and limitations</summary>{% for r in coverage.records %}<article class="finding"><strong>{{ r.rule_id }} · {{ r.coverage_status | replace('_',' ') }}</strong><p>{{ r.coverage_rationale }}</p><p>Detector: {{ r.detector_execution_status | replace('_',' ') }}; finding: {{ r.finding_status | replace('_',' ') }}; capability: {{ r.detector_capability | replace('_',' ') }}.</p><p>Missing evidence: {{ r.missing_evidence | join('; ') }}</p><p>Limitations: {{ r.limitations | join(' ') }}</p></article>{% endfor %}</details>
+      <details><summary>{{ "Regelabdeckung und Grenzen" if de else "Rule coverage and limitations" }}</summary>{% for r in coverage.records %}<article class="finding"><strong>{{ r.rule_id }} · {{ r.coverage_status | replace('_',' ') }}</strong><p>{{ r.coverage_rationale }}</p><p>Detector: {{ r.detector_execution_status | replace('_',' ') }}; finding: {{ r.finding_status | replace('_',' ') }}; capability: {{ r.detector_capability | replace('_',' ') }}.</p><p>Missing evidence: {{ r.missing_evidence | join('; ') }}</p><p>Limitations: {{ r.limitations | join(' ') }}</p></article>{% endfor %}</details>
     </section>
     {% endif %}
 
     <section class="card">
-      <div class="section-title"><div><span>02</span><h2>Current findings</h2></div><p>Rule confirmation does not mean every affected object was inspected.</p></div>
+      <div class="section-title"><div><span>02</span><h2>{{ "Aktuelle Feststellungen" if de else "Current findings" }}</h2></div><p>Rule confirmation does not mean every affected object was inspected.</p></div>
       {% if findings %}
       <div class="confirmed-list">
         {% for f in findings %}
-        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ display_titles.get(f.rule_id, f.title) }}</strong><details><summary>Internal structured evidence</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details>
+        <div class="confirmed-item"><div><span class="priority">{{ f.priority }}</span><strong>{{ display_titles.get(f.rule_id, f.title) }}</strong><details><summary>{{ "Interne strukturierte Nachweise" if de else "Internal structured evidence" }}</summary>{% if f.structured_evidence_v2 %}<pre>{{ f.structured_evidence_v2 | tojson(indent=2) }}</pre>{% else %}<p>No static object evidence; confirm context manually.</p>{% endif %}</details>
         {% for rec in result.assessment.recommendations_v2 if rec.rule_id == f.rule_id %}
-        <details><summary>Internal recommendation — operator review required</summary>
+        <details><summary>{{ "Interne Empfehlung — Prüfung erforderlich" if de else "Internal recommendation — operator review required" }}</summary>
           <h3>{{ rec.recommendation_title }}</h3><p>{{ rec.observation_summary }}</p>
           <p><strong>Proposed action:</strong> {{ rec.recommended_action }}</p>
           <p><strong>Technical rationale:</strong> {{ rec.technical_rationale }}</p>
@@ -184,7 +185,7 @@
     </section>
 
     <section class="card">
-      <div class="section-title"><div><span>03</span><h2>Approved customer deliverables</h2></div><p>Only customer deliverables are included in these downloads.</p></div>
+      <div class="section-title"><div><span>03</span><h2>{{ "Freigegebene Kundendateien" if de else "Approved customer deliverables" }}</h2></div><p>{{ "Diese Downloads enthalten ausschließlich Kundendateien." if de else "Only customer deliverables are included in these downloads." }}</p></div>
       {% if files %}
       <div class="actions" style="justify-content:flex-end; margin-bottom:16px;">
         <a class="primary" href="/order/{{ order.order_id }}/download-all" style="text-decoration:none; display:inline-block;">Download all as {{ order.order_id }}.zip</a>
@@ -192,20 +193,20 @@
       {% endif %}
       {% if not files %}<p>Customer downloads are unavailable until review is complete and the current delivery is explicitly approved.</p>{% endif %}
       <div class="file-list">
-      {% for filename in files %}<a href="/order/{{ order.order_id }}/download/{{ filename }}">{{ filename }} <span>Download</span></a>{% endfor %}
+      {% for filename in files %}<a href="/order/{{ order.order_id }}/download/{{ filename }}">{{ filename }} <span>{{ "Herunterladen" if de else "Download" }}</span></a>{% endfor %}
       </div>
     </section>
 
     {% include "commercial.html" %}
     <section class="card internal-section">
-      <div class="section-title"><div><span>04</span><h2>Internal operator information</h2></div><p>For operator review; not included in customer exports.</p></div>
-      <h3>Fiverr delivery message</h3>
-      {% if delivery_message %}<p>Delivery approved. Review the message before copying or sending.</p><pre class="offer" id="delivery-message">{{ delivery_message }}</pre><button type="button" class="copy-button" id="copy-message">Copy delivery message</button><span id="copy-status" role="status"></span>{% else %}<p class="muted">The delivery message is available after current delivery approval.</p>{% endif %}
-      {% if offer %}<h3>Optimization offer draft</h3><p>Internal estimate — legacy heuristic, unverified; use Commercial Intelligence for explicit pricing.</p><pre class="offer">{{ offer }}</pre>{% endif %}
+      <div class="section-title"><div><span>04</span><h2>{{ "Interne Bearbeiterinformationen" if de else "Internal operator information" }}</h2></div><p>For operator review; not included in customer exports.</p></div>
+      <h3>{{ "Fiverr-Liefernachricht" if de else "Fiverr delivery message" }}</h3>
+      {% if delivery_message %}<p>Delivery approved. Review the message before copying or sending.</p><pre class="offer" id="delivery-message">{{ delivery_message }}</pre><button type="button" class="copy-button" id="copy-message">{{ "Liefernachricht kopieren" if de else "Copy delivery message" }}</button><span id="copy-status" role="status"></span>{% else %}<p class="muted">The delivery message is available after current delivery approval.</p>{% endif %}
+      {% if offer %}<h3>{{ "Entwurf des Optimierungsangebots" if de else "Optimization offer draft" }}</h3><p>Internal estimate — legacy heuristic, unverified; use Commercial Intelligence for explicit pricing.</p><pre class="offer">{{ offer }}</pre>{% endif %}
     </section>
 
     <section class="danger-zone">
-      <form action="/order/{{ order.order_id }}/delete" method="post" onsubmit="return confirm('Delete this local order and all generated files?');"><button class="danger" type="submit">Delete local order data</button></form>
+      <form action="/order/{{ order.order_id }}/delete" method="post" onsubmit="return confirm('Delete this local order and all generated files?');"><button class="danger" type="submit">{{ "Lokale Auftragsdaten löschen" if de else "Delete local order data" }}</button></form>
     </section>
   </main>
   {% if delivery_message %}<script>
