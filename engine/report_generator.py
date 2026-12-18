@@ -279,6 +279,36 @@ def generate_pdf(result, output_path: Path):
                 Paragraph(f"<b>{tr('Recommendation')}:</b> {_safe(customer_finding(f, language)[1])}", styles["BodySmall"]), Spacer(1, 4*mm)]
         story.append(KeepTogether(body))
 
+    # Only observed metadata is displayed; absent values remain unavailable.
+    story.extend([PageBreak(), Paragraph("Dashboard- und Modellprüfung" if language == "de" else "Dashboard & Model Assessment", styles["H1Navy"])])
+    analysis = result.get("analysis") or {}
+    metadata = analysis.get("metadata") or {}
+    summary = analysis.get("summary") or {}
+    def observed_count(key):
+        value = summary.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return str(value)
+        value = metadata.get(key)
+        return str(len(value)) if isinstance(value, list) else tr("Unavailable")
+    metrics = [("Tabellen" if language == "de" else "Tables", observed_count("tables")),
+               ("Measures", observed_count("measures")),
+               ("Beziehungen" if language == "de" else "Relationships", observed_count("relationships")),
+               ("Visuals", observed_count("visuals"))]
+    metric_table = Table([[Paragraph(_safe(label), styles["Muted"]) for label, value in metrics],
+                          [Paragraph(_safe(value), styles["H2Blue"]) for label, value in metrics]], colWidths=[42*mm]*4)
+    metric_table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),light),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("TOPPADDING",(0,0),(-1,-1),10),("BOTTOMPADDING",(0,0),(-1,-1),10)]))
+    story.extend([metric_table, Spacer(1,8*mm)])
+    sections = [
+        ("Dashboard UX", "Visuelle Hierarchie, Navigation und Barrierefreiheit müssen mit Anwendern geprüft werden.", "Visual hierarchy, navigation and accessibility require user validation."),
+        ("Datenmodell" if language == "de" else "Data model", "Beziehungen, Filterpfade und fachliche Granularität vor Änderungen validieren.", "Validate relationships, filter paths and business grain before changes."),
+        ("Leistung" if language == "de" else "Performance", "Laufzeit und Abfrageaktivität sind durch statische Metadaten nicht nachgewiesen.", "Runtime and query activity are not established by static metadata."),
+        ("Dashboard-Vorschau" if language == "de" else "Dashboard preview", "Keine verifizierte Bildschirmaufnahme in diesem Bericht eingebettet.", "No verified dashboard screenshot is embedded in this report."),
+    ]
+    for title, german, english in sections:
+        panel = Table([[Paragraph(_safe(title), styles["H2Blue"])], [Paragraph(german if language == "de" else english, styles["BodySmall"])]], colWidths=[168*mm])
+        panel.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),light),("LINEBEFORE",(0,0),(0,-1),3,blue),("LEFTPADDING",(0,0),(-1,-1),12),("TOPPADDING",(0,0),(-1,-1),8),("BOTTOMPADDING",(0,0),(-1,-1),8)]))
+        story.extend([KeepTogether([panel, Spacer(1,5*mm)])])
+
     story.extend([PageBreak(), Paragraph(tr("Recommended Next Steps"), styles["H1Navy"])])
     roadmap = [
         ("1", "Review priority findings", "Validate evidence and business context before deciding on changes."),
