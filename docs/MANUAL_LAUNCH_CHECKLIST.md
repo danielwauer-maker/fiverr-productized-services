@@ -24,7 +24,7 @@ Use `docs/FIVERR_HERO_GIG_COPY.md`.
 - [ ] Title: **I will professionally audit your Power BI report, DAX and data model**
 - [ ] Verify the live category before publishing; current recommendation: **Data → Data Visualization → Reports**
 - [ ] Add five search tags
-- [ ] Add Basic / Standard / Premium pricing and delivery times
+- [ ] Add Basic / Standard / Premium pricing and delivery times; verify included consultation (0 / 30 / 60 minutes)
 - [ ] Add one revision to each package
 - [ ] Add Gig description
 - [ ] Add 10 FAQs
@@ -32,12 +32,12 @@ Use `docs/FIVERR_HERO_GIG_COPY.md`.
 - [ ] Verify consultation scope and availability before enabling any extras
 
 ## D. Gallery / proof
-Upload in this order:
+Upload in this order only after inspecting each actual image and removing unsupported improvement claims. Legacy images are not approved for publication:
 1. `gig_assets/01_power_bi_expert_review.png`
 2. `gig_assets/02_what_i_review.png`
 3. `gig_assets/03_professional_assessment.png`
 
-Where Fiverr allows PDF portfolio/gallery documents, use `report/Power_BI_Health_Assessment_Demo.pdf`.
+Where Fiverr allows PDF portfolio/gallery documents, use the inspected frozen synthetic report sample, not the legacy demo.
 
 Do not publish the 78 → 98 claim or graphics containing it. The 98 score is a conditional scenario, not a verified implemented improvement. Use the frozen synthetic report samples instead of the legacy demo PDF.
 
