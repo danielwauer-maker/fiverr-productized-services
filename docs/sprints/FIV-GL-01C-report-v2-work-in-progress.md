@@ -8,6 +8,9 @@ projection. Unknown rules use a generic review message. The Basic image generato
 replaces unsupported sub-scores and fixed schedules with assessment limitations.
 The existing PDF layout is not yet a full implementation of the Basic design reference.
 The Basic images display up to four findings and do not claim they cover all findings.
+Long project names and card text are limited to available image space, with an
+ellipsis when truncated. The image pages therefore do not preserve full input text;
+the operator must verify the PDF and its own business-context inputs separately.
 
 Managed Audit Center generations record a fingerprint of selected report-generation
 source files and package profiles. A missing or changed fingerprint prevents download

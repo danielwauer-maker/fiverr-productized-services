@@ -6,9 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
 from customer_findings_v2 import customer_finding
-from report_generator import _recommendation, build_delivery_summary
+from report_generator import _recommendation, build_delivery_summary, generate_pdf
 import basic_image_report as drawing
-from basic_customer_report_v3 import render
+from basic_customer_report_v3 import render, _break_long_words
 
 
 class CustomerFindingTests(unittest.TestCase):
@@ -30,6 +30,32 @@ class CustomerFindingTests(unittest.TestCase):
     def test_visual_count_is_not_reported_as_measured_performance(self):
         _, action = customer_finding({'rule_id': 'PERF-001'})
         self.assertIn('not measured', action)
+
+    def test_long_unbroken_words_are_split_for_image_layout(self):
+        value = 'W' * 170
+        self.assertEqual(''.join(_break_long_words(value).split()), value)
+        self.assertTrue(all(len(word) <= 25 for word in _break_long_words(value).split()))
+
+    def test_generated_standard_pdf_uses_curated_customer_text(self):
+        import reportlab.platypus as platypus
+        original = platypus.Paragraph
+        texts = []
+        def capture(text, *args, **kwargs):
+            texts.append(str(text))
+            return original(text, *args, **kwargs)
+        finding = {'rule_id': 'PERF-001', 'title': 'excessive number of query-generating visuals',
+                   'priority': 'P1', 'category': 'performance', 'severity': 'high', 'effort': 'medium'}
+        result = {'package': 'standard', 'project_name': 'Test',
+                  'assessment': {'score': 78, 'band': 'Good', 'findings': [finding], 'category_scores': {}}}
+        with TemporaryDirectory() as tmp, patch.object(platypus, 'Paragraph', capture):
+            path = Path(tmp) / 'report.pdf'
+            generate_pdf(result, path)
+            self.assertTrue(path.read_bytes().startswith(b'%PDF-'))
+        content = '\n'.join(texts)
+        self.assertIn('Static visual count indicator', content)
+        self.assertIn('runtime were not measured', content)
+        self.assertNotIn('excessive number of query-generating visuals', content)
+        self.assertIn('does not establish that all rules', content)
 
     def test_basic_report_does_not_render_old_titles_or_fake_deadlines(self):
         result = {'project_name': 'Test', 'assessment': {'score': 78, 'band': 'Good',
