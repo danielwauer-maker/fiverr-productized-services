@@ -380,6 +380,7 @@ def report_method_fingerprint() -> str:
     names = ('report_generator.py', 'customer_findings_v2.py', 'basic_image_report.py',
              'basic_image_report_v2.py', 'basic_customer_report_v3.py', 'package_profiles.json', 'assessment-engine-v1.json')
     hashes = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+    hashes['requirements.txt'] = hashlib.sha256((root.parent / 'requirements.txt').read_bytes()).hexdigest()
     return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode('utf-8')).hexdigest()
 
 
