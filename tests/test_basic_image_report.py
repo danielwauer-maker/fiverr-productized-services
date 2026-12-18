@@ -103,6 +103,34 @@ class BasicImageReportTests(unittest.TestCase):
         result["assessment"]["findings"] = []
         self.assertEqual(_findings(result), [])
 
+    def test_bilingual_rendering_and_offer_invariance(self):
+        from report_generator import generate_pdf, build_delivery_summary, build_optimization_offer
+        result = sample_result()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            baseline = build_optimization_offer(result)
+            for language in ("en", "de"):
+                result["language"] = language
+                for package in ("basic", "standard", "premium"):
+                    result["package"] = package
+                    pdf = root / f"{language}-{package}.pdf"
+                    generate_pdf(result, pdf)
+                    self.assertTrue(pdf.read_bytes().startswith(b"%PDF-"))
+                result["package"] = "basic"
+                pages = generate_basic_report_images(result, root / language)
+                self.assertEqual(len(pages), 5)
+                offer = build_optimization_offer(result)
+                self.assertEqual({k:v for k,v in baseline.items() if k != "text"},
+                                 {k:v for k,v in offer.items() if k != "text"})
+                if language == "de":
+                    self.assertIn("Gesamtbewertung: 77/100", build_delivery_summary(result))
+                    self.assertIn("Geschätzter Aufwand", offer["text"])
+            result["language"] = "fr"
+            with self.assertRaises(ValueError):
+                generate_pdf(result, root / "invalid.pdf")
+            with self.assertRaises(ValueError):
+                generate_basic_report_images(result, root / "invalid")
+
     def test_uses_current_assessment_score(self):
         result = sample_result(77)
         self.assertEqual(_overall_score(result), 77)
