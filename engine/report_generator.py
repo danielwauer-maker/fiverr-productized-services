@@ -321,8 +321,35 @@ def generate_pdf(result, output_path: Path):
     rt.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "TOP"), ("ROWBACKGROUNDS", (0,0), (-1,-1), [colors.white, light]), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("TOPPADDING", (0,0), (-1,-1), 7), ("BOTTOMPADDING", (0,0), (-1,-1), 7)]))
     story.append(rt)
 
+    if result["package"] in ("standard", "premium"):
+        story.extend([PageBreak(), Paragraph("Technische Validierungsmatrix" if language == "de" else "Technical Validation Matrix", styles["H1Navy"])])
+        story.append(Paragraph("Die folgenden Prüfaufgaben sind Vorschläge, keine bereits durchgeführten Tests." if language == "de" else "The following validation tasks are proposed, not completed tests.", styles["Muted"]))
+        rows = [[Paragraph(x, styles["BodySmall"]) for x in (("Priorität", "Prüfaufgabe", "Status") if language == "de" else ("Priority", "Validation task", "Status"))]]
+        for f in findings:
+            title, recommendation = customer_finding(f, language)
+            rows.append([Paragraph(_safe(f.get("priority")), styles["BodySmall"]),
+                         Paragraph(f"<b>{_safe(title)}</b><br/>{_safe(recommendation)}", styles["BodySmall"]),
+                         Paragraph("Offen" if language == "de" else "Pending", styles["Muted"])])
+        if not findings:
+            rows.append(["—", Paragraph("Keine bestätigten Feststellungen im geprüften Umfang." if language == "de" else "No confirmed findings in assessed scope.", styles["BodySmall"]), "—"])
+        matrix = Table(rows, colWidths=[22*mm,124*mm,24*mm], repeatRows=1)
+        matrix.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#D9E0E7")),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,light]),("VALIGN",(0,0),(-1,-1),"TOP"),("TOPPADDING",(0,0),(-1,-1),8),("BOTTOMPADDING",(0,0),(-1,-1),8)]))
+        story.append(matrix)
+
     if profile.get("include_blueprint"):
         story.extend([Spacer(1, 7*mm), Paragraph(tr("Optimization Blueprint"), styles["H1Navy"]), Paragraph(tr("The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms."), styles["BodySmall"])])
+
+    if profile.get("include_blueprint"):
+        story.extend([PageBreak(), Paragraph("Umsetzungs- und Abnahmeplan" if language == "de" else "Implementation & Acceptance Plan", styles["H1Navy"])])
+        phases = [
+            ("Baseline sichern", "Save baseline", "Ausgangswerte, Modellversion und repräsentative KPI-Ergebnisse dokumentieren.", "Record baseline, model version and representative KPI results."),
+            ("Änderungen isolieren", "Isolate changes", "Nur fachlich bestätigte Änderungen in einer Testkopie umsetzen.", "Implement only validated changes in a test copy."),
+            ("Regression prüfen", "Check regressions", "KPI-Ergebnisse, Filterverhalten, Sicherheit und Refresh mit der Baseline vergleichen.", "Compare KPI results, filtering, security and refresh against baseline."),
+            ("Freigabe und Rückfallplan", "Approval and rollback", "Fachliche Freigabe einholen und Rückkehr zur Ausgangsversion vorbereiten.", "Obtain business approval and prepare rollback to baseline."),
+        ]
+        for n,(de_title,en_title,de_body,en_body) in enumerate(phases,1):
+            story.extend([Paragraph(f"{n:02d} · {_safe(de_title if language == 'de' else en_title)}", styles["H2Blue"]), Paragraph(de_body if language == "de" else en_body, styles["BodySmall"]), Spacer(1,5*mm)])
+        story.append(Paragraph("Aufwand, Termine und erwartete Verbesserungen erst nach Validierung vereinbaren." if language == "de" else "Agree effort, dates and expected improvements only after validation.", styles["Muted"]))
 
     story.extend([Spacer(1, 8*mm), Paragraph(tr("Assessment Boundary"), styles["H2Blue"]), Paragraph(tr("This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation."), styles["Muted"])])
     def page_chrome(canvas, doc):
