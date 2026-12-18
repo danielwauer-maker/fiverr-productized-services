@@ -720,6 +720,7 @@ async def analyze_order(request: Request):
         order = {
             "order_id": order_id,
             "package": package,
+            "language": str(form.get("language", "en")),
             "customer_name": str(form.get("customer_name", "Client")).strip() or "Client",
             "project_name": str(form.get("project_name", "Power BI Project")).strip() or "Power BI Project",
             "project_path": str(project_path),
