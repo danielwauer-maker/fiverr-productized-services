@@ -132,6 +132,13 @@ def generate_pdf(result, output_path: Path):
     except ImportError as exc:
         raise RuntimeError("PDF generation requires reportlab. Install with: pip install -r requirements.txt") from exc
 
+    language = result.get("language", "en")
+    if language not in ("en", "de"):
+        raise ValueError("Unsupported report language")
+    labels_de = {"Executive Summary":"Zusammenfassung","Health Overview":"Bewertungsübersicht","Business goal":"Geschäftsziel","Primary concern":"Hauptanliegen","Priority Findings":"Priorisierte Feststellungen","Recommended Next Steps":"Empfohlene nächste Schritte","Optimization Blueprint":"Optimierungsplan","Assessment Boundary":"Prüfungsumfang und Grenzen","Area":"Bereich","Score points":"Bewertungspunkte","POWER BI HEALTH ASSESSMENT":"POWER BI QUALITÄTSPRÜFUNG","Clear findings. Clear priorities. Actionable next steps.":"Klare Feststellungen. Klare Prioritäten. Konkrete nächste Schritte."}
+    def tr(label):
+        return labels_de.get(label, label) if language == "de" else label
+
     profile = PROFILES[result["package"]]
     findings = _sorted_findings(result)[: profile["max_priority_findings"]]
     score = result["assessment"]["score"]
@@ -160,32 +167,32 @@ def generate_pdf(result, output_path: Path):
                             title=f"Power BI Health Assessment – {result.get('project_name', '')}", author="Daniel Wauer")
     story = []
 
-    cover = Table([[Paragraph("POWER BI HEALTH ASSESSMENT", styles["TitleWhite"])],
+    cover = Table([[Paragraph(tr("POWER BI HEALTH ASSESSMENT"), styles["TitleWhite"])],
                    [Paragraph(_safe(profile["name"]), styles["SubWhite"])],
                    [Spacer(1, 14*mm)],
                    [Paragraph(_safe(result.get("project_name", "Power BI Project")), styles["TitleWhite"])],
                    [Paragraph(f"Prepared for {_safe(result.get('customer_name', 'Client'))}", styles["SubWhite"])],
                    [Spacer(1, 9*mm)],
-                   [Paragraph("Clear findings. Clear priorities. Actionable next steps.", styles["SubWhite"])]],
+                   [Paragraph(tr("Clear findings. Clear priorities. Actionable next steps."), styles["SubWhite"])]],
                   colWidths=[178*mm], rowHeights=[None,None,20*mm,None,None,12*mm,None])
     cover.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), navy), ("BOX", (0,0), (-1,-1), 0, navy), ("LEFTPADDING", (0,0), (-1,-1), 12*mm), ("RIGHTPADDING", (0,0), (-1,-1), 12*mm), ("TOPPADDING", (0,0), (-1,-1), 8*mm), ("BOTTOMPADDING", (0,0), (-1,-1), 8*mm)]))
     story.extend([cover, PageBreak()])
 
-    story.append(Paragraph("Executive Summary", styles["H1Navy"]))
+    story.append(Paragraph(tr("Executive Summary"), styles["H1Navy"]))
     story.append(Paragraph(f"The assessed Power BI solution achieved a Health Score of <b>{score}/100</b> ({_safe(band)}). The assessment focused on technical quality, maintainability and reporting readiness within the available static project evidence.", styles["BodySmall"]))
     story.append(Spacer(1, 5*mm))
     score_table = Table([[Paragraph(f"{score}/100", styles["Score"]), Paragraph(f"<b>{len(result['assessment'].get('findings', []))}</b><br/>confirmed findings", styles["BodySmall"]), Paragraph(f"<b>{review_count}</b><br/>items requiring expert review", styles["BodySmall"])]], colWidths=[55*mm,55*mm,55*mm])
     score_table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), light), ("BOX", (0,0), (-1,-1), 0.5, colors.HexColor("#D9E0E7")), ("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("ALIGN", (0,0), (-1,-1), "CENTER"), ("TOPPADDING", (0,0), (-1,-1), 8), ("BOTTOMPADDING", (0,0), (-1,-1), 8)]))
     story.extend([score_table, Spacer(1, 6*mm)])
     story.append(Paragraph("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked.", styles["Muted"]))
-    story.append(Paragraph("Business goal", styles["H2Blue"]))
+    story.append(Paragraph(tr("Business goal"), styles["H2Blue"]))
     story.append(Paragraph(_safe(result.get("business_goal")), styles["BodySmall"]))
-    story.append(Paragraph("Primary concern", styles["H2Blue"]))
+    story.append(Paragraph(tr("Primary concern"), styles["H2Blue"]))
     story.append(Paragraph(_safe(result.get("primary_concern")), styles["BodySmall"]))
 
     if result["package"] == "basic" or profile.get("include_category_scores"):
-        story.extend([Spacer(1, 6*mm), Paragraph("Health Overview", styles["H1Navy"])])
-        rows = [["Area", "Score points"]]
+        story.extend([Spacer(1, 6*mm), Paragraph(tr("Health Overview"), styles["H1Navy"])])
+        rows = [[tr("Area"), tr("Score points")]]
         categories = result["assessment"].get("category_scores", {})
         if result["package"] == "basic":
             for label, points in basic_category_points(result):
@@ -198,7 +205,7 @@ def generate_pdf(result, output_path: Path):
         story.append(t)
         story.append(Paragraph("Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings.", styles["Muted"]))
 
-    story.extend([PageBreak(), Paragraph("Priority Findings", styles["H1Navy"])])
+    story.extend([PageBreak(), Paragraph(tr("Priority Findings"), styles["H1Navy"])])
     if not findings:
         story.append(Paragraph("No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation.", styles["BodySmall"]))
     for f in findings:
@@ -210,7 +217,7 @@ def generate_pdf(result, output_path: Path):
                 Paragraph(f"<b>Recommendation:</b> {_safe(_recommendation(f))}", styles["BodySmall"]), Spacer(1, 4*mm)]
         story.append(KeepTogether(body))
 
-    story.extend([PageBreak(), Paragraph("Recommended Next Steps", styles["H1Navy"])])
+    story.extend([PageBreak(), Paragraph(tr("Recommended Next Steps"), styles["H1Navy"])])
     roadmap = [
         ("1", "Review priority findings", "Validate evidence and business context before deciding on changes."),
         ("2", "Assess potential quick wins", "Estimate effort and dependencies before selecting work."),
@@ -223,9 +230,9 @@ def generate_pdf(result, output_path: Path):
     story.append(rt)
 
     if profile.get("include_blueprint"):
-        story.extend([Spacer(1, 7*mm), Paragraph("Optimization Blueprint", styles["H1Navy"]), Paragraph("The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.", styles["BodySmall"])])
+        story.extend([Spacer(1, 7*mm), Paragraph(tr("Optimization Blueprint"), styles["H1Navy"]), Paragraph("The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.", styles["BodySmall"])])
 
-    story.extend([Spacer(1, 8*mm), Paragraph("Assessment Boundary", styles["H2Blue"]), Paragraph("This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.", styles["Muted"])])
+    story.extend([Spacer(1, 8*mm), Paragraph(tr("Assessment Boundary"), styles["H2Blue"]), Paragraph("This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.", styles["Muted"])])
     def page_chrome(canvas, doc):
         canvas.saveState()
         width, height = A4
