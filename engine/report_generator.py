@@ -24,6 +24,26 @@ PRIORITY_ORDER = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
 SEVERITY_ORDER = {"critical": 1, "high": 2, "medium": 3, "low": 4}
 
 
+def basic_category_points(result):
+    """Project weighted points without inferring coverage from missing values."""
+    groups = [
+        ("Data model + relationships", ("data_model_architecture", "relationships")),
+        ("DAX quality", ("dax_quality",)),
+        ("Power Query", ("power_query_transformation",)),
+        ("Performance", ("performance",)),
+        ("Dashboard UX", ("dashboard_ux_visual_design",)),
+        ("Business / KPI + governance", ("business_kpi_alignment", "maintainability_governance")),
+    ]
+    categories = result["assessment"].get("category_scores", {})
+    rows = []
+    for label, keys in groups:
+        values = [categories.get(key) for key in keys]
+        valid = all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                    and math.isfinite(v) and v >= 0 for v in values)
+        rows.append((label, str(sum(values)) if valid else "Unavailable"))
+    return rows
+
+
 def _sorted_findings(result):
     return sorted(
         result["assessment"].get("findings", []),
@@ -168,17 +188,7 @@ def generate_pdf(result, output_path: Path):
         rows = [["Area", "Score points"]]
         categories = result["assessment"].get("category_scores", {})
         if result["package"] == "basic":
-            groups = [
-                ("Data model + relationships", ("data_model_architecture", "relationships")),
-                ("DAX quality", ("dax_quality",)),
-                ("Power Query", ("power_query_transformation",)),
-                ("Performance", ("performance",)),
-                ("Dashboard UX", ("dashboard_ux_visual_design",)),
-                ("Business / KPI + governance", ("business_kpi_alignment", "maintainability_governance")),
-            ]
-            for label, keys in groups:
-                values = [categories.get(key) for key in keys]
-                points = str(sum(values)) if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values) else "Unavailable"
+            for label, points in basic_category_points(result):
                 rows.append([label, points])
         else:
             for key, value in categories.items():
