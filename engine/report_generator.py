@@ -136,6 +136,7 @@ def generate_pdf(result, output_path: Path):
     if language not in ("en", "de"):
         raise ValueError("Unsupported report language")
     labels_de = {"Executive Summary":"Zusammenfassung","Health Overview":"Bewertungsübersicht","Business goal":"Geschäftsziel","Primary concern":"Hauptanliegen","Priority Findings":"Priorisierte Feststellungen","Recommended Next Steps":"Empfohlene nächste Schritte","Optimization Blueprint":"Optimierungsplan","Assessment Boundary":"Prüfungsumfang und Grenzen","Area":"Bereich","Score points":"Bewertungspunkte","POWER BI HEALTH ASSESSMENT":"POWER BI QUALITÄTSPRÜFUNG","Clear findings. Clear priorities. Actionable next steps.":"Klare Feststellungen. Klare Prioritäten. Konkrete nächste Schritte."}
+    labels_de.update({"The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked.":"Die Bewertung berücksichtigt bestätigte Feststellungen im geprüften Umfang. Sie belegt nicht, dass alle Regeln oder Geschäftsanforderungen geprüft wurden.","Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings.":"Die Kategoriepunkte bilden das Bewertungsmodell ab. Sie messen weder die Vollständigkeit noch die eigenständige Qualität einer Kategorie.","No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation.":"Im aktuell automatisiert geprüften Umfang wurden keine Feststellungen bestätigt. Dies garantiert keine Fehlerfreiheit; hybride und manuelle Prüfungen können weiterhin eine fachliche Validierung erfordern.","This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.":"Diese Prüfung ist eine statische technische Analyse der bereitgestellten Power-BI-Projektinformationen. Sie ersetzt weder Produktionsmonitoring noch fachliche Validierung, Datenquellenprüfung oder Anwenderabnahme. Feststellungen mit Laufzeit- oder Geschäftskontext müssen vor der Umsetzung validiert werden.","Review priority findings":"Priorisierte Feststellungen prüfen","Validate evidence and business context before deciding on changes.":"Nachweise und Geschäftskontext vor Änderungen validieren.","Assess potential quick wins":"Kurzfristige Verbesserungen bewerten","Estimate effort and dependencies before selecting work.":"Aufwand und Abhängigkeiten vor der Auswahl bewerten.","Validate performance and behavior":"Leistung und Verhalten validieren","Re-test model behavior, refresh/query performance and key report interactions.":"Modellverhalten, Aktualisierungs- und Abfrageleistung sowie zentrale Berichtsinteraktionen erneut testen.","Re-Validate":"Erneut prüfen","Run the assessment again after implementation and document the improvement.":"Nach der Umsetzung die Prüfung wiederholen und die Verbesserungen dokumentieren.","The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.":"Empfohlene Reihenfolge: Modellkorrektheit → Beziehungs- und Filterverhalten → DAX- und Transformationsqualität → Leistung → Benutzerfreundlichkeit und Berichtsdesign → Governance. Strukturelle Ursachen werden vor nachgelagerten Symptomen behandelt."})
     def tr(label):
         return labels_de.get(label, label) if language == "de" else label
 
@@ -184,7 +185,7 @@ def generate_pdf(result, output_path: Path):
     score_table = Table([[Paragraph(f"{score}/100", styles["Score"]), Paragraph(f"<b>{len(result['assessment'].get('findings', []))}</b><br/>confirmed findings", styles["BodySmall"]), Paragraph(f"<b>{review_count}</b><br/>items requiring expert review", styles["BodySmall"])]], colWidths=[55*mm,55*mm,55*mm])
     score_table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), light), ("BOX", (0,0), (-1,-1), 0.5, colors.HexColor("#D9E0E7")), ("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("ALIGN", (0,0), (-1,-1), "CENTER"), ("TOPPADDING", (0,0), (-1,-1), 8), ("BOTTOMPADDING", (0,0), (-1,-1), 8)]))
     story.extend([score_table, Spacer(1, 6*mm)])
-    story.append(Paragraph("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked.", styles["Muted"]))
+    story.append(Paragraph(tr("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked."), styles["Muted"]))
     story.append(Paragraph(tr("Business goal"), styles["H2Blue"]))
     story.append(Paragraph(_safe(result.get("business_goal")), styles["BodySmall"]))
     story.append(Paragraph(tr("Primary concern"), styles["H2Blue"]))
@@ -203,11 +204,11 @@ def generate_pdf(result, output_path: Path):
         t = Table(rows, colWidths=[135*mm,30*mm], repeatRows=1)
         t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), navy), ("TEXTCOLOR", (0,0), (-1,0), colors.white), ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, light]), ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6)]))
         story.append(t)
-        story.append(Paragraph("Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings.", styles["Muted"]))
+        story.append(Paragraph(tr("Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings."), styles["Muted"]))
 
     story.extend([PageBreak(), Paragraph(tr("Priority Findings"), styles["H1Navy"])])
     if not findings:
-        story.append(Paragraph("No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation.", styles["BodySmall"]))
+        story.append(Paragraph(tr("No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation."), styles["BodySmall"]))
     for f in findings:
         color = red if f.get("priority") == "P1" else orange if f.get("priority") == "P2" else blue
         header = Table([[Paragraph(f"<b>{_safe(f.get('priority'))} · {_safe(customer_finding(f)[0])}</b>", styles["BodySmall"])]], colWidths=[165*mm])
@@ -224,15 +225,15 @@ def generate_pdf(result, output_path: Path):
         ("3", "Validate performance and behavior", "Re-test model behavior, refresh/query performance and key report interactions."),
         ("4", "Re-Validate", "Run the assessment again after implementation and document the improvement."),
     ]
-    rows = [[Paragraph(f"<b>{n}</b>", styles["BodySmall"]), Paragraph(f"<b>{_safe(title)}</b><br/>{_safe(desc)}", styles["BodySmall"])] for n,title,desc in roadmap]
+    rows = [[Paragraph(f"<b>{n}</b>", styles["BodySmall"]), Paragraph(f"<b>{_safe(tr(title))}</b><br/>{_safe(tr(desc))}", styles["BodySmall"])] for n,title,desc in roadmap]
     rt = Table(rows, colWidths=[12*mm,153*mm])
     rt.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "TOP"), ("ROWBACKGROUNDS", (0,0), (-1,-1), [colors.white, light]), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("TOPPADDING", (0,0), (-1,-1), 7), ("BOTTOMPADDING", (0,0), (-1,-1), 7)]))
     story.append(rt)
 
     if profile.get("include_blueprint"):
-        story.extend([Spacer(1, 7*mm), Paragraph(tr("Optimization Blueprint"), styles["H1Navy"]), Paragraph("The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.", styles["BodySmall"])])
+        story.extend([Spacer(1, 7*mm), Paragraph(tr("Optimization Blueprint"), styles["H1Navy"]), Paragraph(tr("The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms."), styles["BodySmall"])])
 
-    story.extend([Spacer(1, 8*mm), Paragraph(tr("Assessment Boundary"), styles["H2Blue"]), Paragraph("This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.", styles["Muted"])])
+    story.extend([Spacer(1, 8*mm), Paragraph(tr("Assessment Boundary"), styles["H2Blue"]), Paragraph(tr("This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation."), styles["Muted"])])
     def page_chrome(canvas, doc):
         canvas.saveState()
         width, height = A4
