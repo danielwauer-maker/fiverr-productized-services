@@ -163,11 +163,26 @@ def generate_pdf(result, output_path: Path):
     story.append(Paragraph("Primary concern", styles["H2Blue"]))
     story.append(Paragraph(_safe(result.get("primary_concern")), styles["BodySmall"]))
 
-    if profile.get("include_category_scores"):
+    if result["package"] == "basic" or profile.get("include_category_scores"):
         story.extend([Spacer(1, 6*mm), Paragraph("Health Overview", styles["H1Navy"])])
         rows = [["Area", "Score points"]]
-        for key, value in result["assessment"].get("category_scores", {}).items():
-            rows.append([CATEGORY_LABELS.get(key, key.replace("_", " ").title()), str(value)])
+        categories = result["assessment"].get("category_scores", {})
+        if result["package"] == "basic":
+            groups = [
+                ("Data model + relationships", ("data_model_architecture", "relationships")),
+                ("DAX quality", ("dax_quality",)),
+                ("Power Query", ("power_query_transformation",)),
+                ("Performance", ("performance",)),
+                ("Dashboard UX", ("dashboard_ux_visual_design",)),
+                ("Business / KPI + governance", ("business_kpi_alignment", "maintainability_governance")),
+            ]
+            for label, keys in groups:
+                values = [categories.get(key) for key in keys]
+                points = str(sum(values)) if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values) else "Unavailable"
+                rows.append([label, points])
+        else:
+            for key, value in categories.items():
+                rows.append([CATEGORY_LABELS.get(key, key.replace("_", " ").title()), str(value)])
         t = Table(rows, colWidths=[135*mm,30*mm], repeatRows=1)
         t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), navy), ("TEXTCOLOR", (0,0), (-1,0), colors.white), ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, light]), ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6)]))
         story.append(t)
