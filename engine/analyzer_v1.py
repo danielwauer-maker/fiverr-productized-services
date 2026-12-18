@@ -5,6 +5,8 @@ It intentionally does not auto-confirm hybrid/manual rules.
 """
 from pathlib import Path
 import argparse, json, re
+from evidence_v2 import build_records, minimize
+from coverage_v2 import execution_records
 
 HERE=Path(__file__).resolve().parent
 ENGINE=json.loads((HERE/'assessment-engine-v1.json').read_text(encoding='utf-8'))
@@ -38,28 +40,36 @@ def find_project(path:Path):
 
 def analyze(path:Path):
     project=find_project(path)
-    tmdls=list(project.rglob('*.tmdl'))
-    jsons=list(project.rglob('*.json'))
+    tmdls=sorted(project.rglob('*.tmdl'))
+    jsons=sorted(project.rglob('*.json'))
     tables=[]; measures=[]; columns=[]; relationships=[]
     for f in tmdls:
         text=f.read_text(encoding='utf-8',errors='ignore')
         if f.name.lower().startswith('relationship'):
-            for name,block in REL_BLOCK_RE.findall(text):
-                relationships.append({'name':name.strip(),'fromColumn':prop(block,'fromColumn'),'toColumn':prop(block,'toColumn'),
+            for match in REL_BLOCK_RE.finditer(text):
+                name,block=match.groups()
+                relationships.append({'name':name.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1,'fromColumn':prop(block,'fromColumn'),'toColumn':prop(block,'toColumn'),
                     'fromCardinality':prop(block,'fromCardinality'),'toCardinality':prop(block,'toCardinality'),
                     'crossFilteringBehavior':prop(block,'crossFilteringBehavior'),'isActive':prop(block,'isActive')})
             continue
         tm=TABLE_RE.search(text)
         table=tm.group(1).strip() if tm else f.stem
         tables.append(table)
-        for name,expr in MEASURE_RE.findall(text): measures.append({'table':table,'name':name.strip(),'expression':expr.strip()})
-        for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None})
-    pages=[]; visuals=[]
+        for match in MEASURE_RE.finditer(text):
+            name,expr=match.groups()
+            remainder=text[match.end():].splitlines()
+            next_line=next((line.strip() for line in remainder if line.strip()), '')
+            single_line_complete=not next_line or bool(re.match(r'^(measure|column|table|relationship)\s',next_line,re.I))
+            measures.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'expression':expr.strip(),'expression_complete':single_line_complete and minimize(expr.strip())==expr.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1})
+        for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None,'source_path':f.relative_to(project).as_posix()})
+    pages=[]; visuals=[]; json_parse_errors=0
     for f in jsons:
         try: obj=json.loads(f.read_text(encoding='utf-8'))
-        except Exception: continue
-        if f.name=='page.json': pages.append({'path':str(f.relative_to(project)),'name':obj.get('displayName') or obj.get('name')})
-        if 'visualType' in obj: visuals.append({'path':str(f.relative_to(project)),'page':f.parent.parent.name,'visualType':obj.get('visualType'),'fields':obj.get('queryFields',[])})
+        except Exception:
+            json_parse_errors+=1
+            continue
+        if f.name=='page.json': pages.append({'path':str(f.relative_to(project)),'folder':f.parent.name,'id':obj.get('name') or obj.get('id'),'name':obj.get('displayName')})
+        if 'visualType' in obj: visuals.append({'path':str(f.relative_to(project)),'id':obj.get('name') or obj.get('id'),'page':f.parent.parent.name,'visualType':obj.get('visualType'),'fields':obj.get('queryFields',[])})
     findings=[]
     for r in relationships:
         if (r.get('crossFilteringBehavior') or '').lower() in ('bothdirections','both','bidirectional'):
@@ -91,8 +101,11 @@ def analyze(path:Path):
         if re.search(r'copy|test|tmp|debug',m['name'],re.I): bad_names.append(m['name'])
     if bad_names: findings.append(candidate('GOV-001',{'suspicious_measure_names':bad_names},'medium'))
     if measures: findings.append(candidate('GOV-003',{'measure_count':len(measures),'description_metadata_detected':False},'low'))
+    for finding in findings:
+        finding['structured_evidence_v2'] = build_records(finding, measures, relationships, columns, visuals, pages)
     summary={'project':project.name,'tables':len(tables),'columns':len(columns),'measures':len(measures),'relationships':len(relationships),'pages':len(pages),'visuals':len(visuals)}
-    return {'analyzer_version':'1.0.0','source_format':'PBIP/PBIR/TMDL','summary':summary,'metadata':{'tables':tables,'measures':measures,'relationships':relationships,'page_visual_counts':counts},'candidate_findings':findings,
+    executions=execution_records(summary, counts, findings, json_parse_errors)
+    return {'analyzer_version':'1.0.0','evidence_schema_version':'2.0','detector_executions':executions,'source_format':'PBIP/PBIR/TMDL','summary':summary,'metadata':{'tables':tables,'measures':measures,'relationships':relationships,'page_visual_counts':counts},'candidate_findings':findings,
             'delivery_guardrail':'Candidate findings are NOT customer-facing confirmed findings. Hybrid/manual findings require expert validation before scoring/delivery.'}
 
 def main():

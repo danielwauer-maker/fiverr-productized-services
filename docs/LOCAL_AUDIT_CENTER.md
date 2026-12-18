@@ -70,3 +70,15 @@ Implementation is not included in the audit. The generated optimization offer is
 ## Acceptance and commercial boundary
 
 The supplied synthetic Standard Windows acceptance verified the 78/100 reference, approval gating, a one-PDF ZIP, invalidation and recovery; see `docs/sprints/FIV-GL-01B.md`. Basic and Premium manual Windows acceptance and real customer acceptance remain open. The Gig is paused and current customer report quality is insufficient for commercial launch. Static analysis cannot establish runtime performance or complete business review. The delivery message omits the P3 count; review it manually. Optimization estimates require manual validation.
+
+## Internal structured evidence
+
+The operator can inspect V2 evidence and its limitations for review and confirmed findings. Direct metadata and static heuristics do not prove runtime performance or business requirements. Confirmation applies at rule level and does not establish that every listed object was inspected. V2 minimization cannot guarantee removal of all secrets; legacy internal evidence may contain raw expressions. Never treat these internal records as automatically customer-safe. See `docs/EVIDENCE_SCHEMA_V2.md`. C.1 manual Windows acceptance is outstanding.
+
+## Internal assessment coverage
+
+The operator view separates strict and partial coverage from Health Score, expert review completion and detector capability. The rule table explains missing evidence and limitations. A missing finding does not prove complete assessment. Coverage stays internal; existing customer reports do not yet communicate complete coverage. In this conservative version no rule is marked fully assessed because full source, expert, business and runtime attestation is not available. Stale or invalid generations do not show current coverage. See `docs/ASSESSMENT_COVERAGE_V2.md`. C.3 manual Windows acceptance remains outstanding.
+
+## Internal optimization scenarios
+
+After current expert review is complete, the operator can inspect conditional score scenarios and use a transient custom selection. The server re-runs the V1 evaluator; the preview does not modify the assessment or approve delivery. These are arithmetic assumptions, not implemented changes or validated results. Coverage remains separate; even a hypothetical 100/100 does not establish full coverage. See `docs/OPTIMIZATION_POTENTIAL_V2.md`. C.4 manual Windows acceptance has not occurred.

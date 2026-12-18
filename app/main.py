@@ -27,6 +27,10 @@ import sys
 sys.path.insert(0, str(ROOT / "engine"))
 from run_delivery import run as run_pipeline  # noqa: E402
 from process_order import process, _build_review  # noqa: E402
+from optimization_v2 import simulate  # noqa: E402
+from commercial_v2 import build_work_plan  # noqa: E402
+from commercial_offer_v2 import build_offer, review_offer, review_state  # noqa: E402
+from evaluate import RULES as ASSESSMENT_RULES  # noqa: E402
 from order_lock import order_lock  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -38,6 +42,19 @@ PACKAGE_LABELS = {
     "basic": "Power BI Quick Audit — $80",
     "standard": "Power BI Health Audit — $150",
     "premium": "Complete Power BI Assessment — $250",
+}
+
+# These V1 catalog titles are stronger than the observations available from
+# static analysis. The rule ID and underlying assessment remain unchanged.
+DISPLAY_TITLES = {
+    'REL-001': 'Bidirectional relationship — review intended filtering',
+    'REL-002': 'Many-to-many relationship — review model semantics',
+    'DAX-005': 'COUNT pattern — review counting semantics',
+    'DAX-007': 'Iterator pattern — cardinality and runtime are unverified',
+    'DMA-003': 'Date column indicator — business need requires review',
+    'DMA-004': 'Dimension relationship — review model structure',
+    'PERF-001': 'Visual count indicator — runtime is unmeasured',
+    'GOV-003': 'Measure documentation — verify actual gaps',
 }
 
 
@@ -261,7 +278,10 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
         customer.mkdir()
         try:
             before = input_fingerprint(order)
+            method_before = report_method_fingerprint()
             manifest = run_pipeline(order_path, internal, require_final=require_final)
+            if method_before != report_method_fingerprint():
+                raise ValueError('Report methodology changed during generation; retry')
             if before != input_fingerprint(load_json(order_path)):
                 raise ValueError("Assessment inputs changed during generation; retry the operation")
             result = load_json(internal / "processed_assessment.json")
@@ -301,6 +321,7 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
             if before != input_fingerprint(load_json(order_path)):
                 raise ValueError("Assessment inputs changed during generation; retry the operation")
             (internal / "assessment_input.json").write_text(json.dumps({"fingerprint": before}), encoding="utf-8")
+            (internal / 'report_method.json').write_text(json.dumps({'fingerprint': method_before}), encoding='utf-8')
             pointer = delivery / "current_generation.json"
             fd, temporary = tempfile.mkstemp(prefix=".current-", dir=delivery)
             try:
@@ -353,6 +374,16 @@ def read_customer_artifacts(order: dict, delivery: Path) -> dict[str, bytes]:
     return artifacts
 
 
+def report_method_fingerprint() -> str:
+    """Bind a generation to its customer-facing rendering and wording code."""
+    root = Path(__file__).resolve().parents[1] / 'engine'
+    names = ('report_generator.py', 'customer_findings_v2.py', 'basic_image_report.py',
+             'basic_image_report_v2.py', 'basic_customer_report_v3.py', 'package_profiles.json', 'assessment-engine-v1.json')
+    hashes = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+    hashes['requirements.txt'] = hashlib.sha256((root.parent / 'requirements.txt').read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode('utf-8')).hexdigest()
+
+
 def approval_fingerprint(order_path: Path, delivery: Path, artifacts: dict[str, bytes] | None = None) -> str:
     """Re-evaluate current evidence and bind approval to outputs and their bytes.
 
@@ -369,6 +400,9 @@ def approval_fingerprint(order_path: Path, delivery: Path, artifacts: dict[str, 
     internal = delivery / "internal"
     if internal.is_symlink() or not internal.is_dir():
         raise ValueError("Internal delivery directory is missing or unsafe")
+    method_file = internal / 'report_method.json'
+    if method_file.is_symlink() or load_json(method_file, {}) != {'fingerprint': report_method_fingerprint()}:
+        raise ValueError('Report methodology changed or is unavailable; regenerate delivery')
     result = load_json(internal / "processed_assessment.json")
     manifest = load_json(internal / "delivery_manifest.json")
     if not isinstance(order, dict) or not isinstance(result, dict) or not isinstance(manifest, dict):
@@ -552,6 +586,48 @@ def finding_sort_key(finding):
     return (0 if number in (1, 2, 3) else 1, number, str(finding.get("title", "")).casefold(), str(finding.get("rule_id", "")))
 
 
+def commercial_context(base, order, result):
+    path = base / "commercial_plan_v2.json"
+    try:
+        try:
+            unsafe = is_link_or_reparse(path)
+        except FileNotFoundError:
+            return {}
+        if unsafe:
+            return {"commercial_status": "stale"}
+        if not path.is_file() or path.stat().st_size > 2000000:
+            raise ValueError("Invalid commercial state")
+        saved = load_json(path)
+        if saved["input_fingerprint"] != input_fingerprint(order):
+            raise ValueError("Stale source")
+        draft = build_offer(result["assessment"], **saved["inputs"])
+        if draft["order_id"] != order["order_id"]:
+            raise ValueError("Wrong order")
+        return {"commercial_draft": draft, "commercial_status": review_state(draft, saved.get("review")),
+                "commercial_inputs": saved["inputs"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"commercial_status": "stale"}
+
+
+def save_commercial_state(base, payload):
+    target = base / "commercial_plan_v2.json"
+    try:
+        unsafe = is_link_or_reparse(target)
+    except FileNotFoundError:
+        unsafe = False
+    if unsafe:
+        raise ValueError("Unsafe commercial state")
+    fd, name = tempfile.mkstemp(prefix=".commercial-", dir=base)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(name, target)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
 @guarded
 def order_view_context(order_id: str, message: str | None = None) -> dict:
     base, order_path, delivery = order_paths(order_id)
@@ -564,6 +640,11 @@ def order_view_context(order_id: str, message: str | None = None) -> dict:
     internal = internal_directory(delivery) if result else None
     offer_path = internal / "optimization_offer.md" if internal else None
     offer = offer_path.read_text(encoding="utf-8") if offer_path and offer_path.is_file() and not offer_path.is_symlink() else ""
+    # Existing draft offers use catalog titles that can overstate what the
+    # static detector established. Keep the saved artifact intact but show
+    # appropriately qualified labels in the operator preview.
+    for rule_id, label in DISPLAY_TITLES.items():
+        offer = offer.replace(ASSESSMENT_RULES[rule_id]['title'], label)
     files = customer_artifact_names(order) if approved else []
     message_path = internal / "fiverr_delivery_message.txt" if internal else None
     delivery_message = message_path.read_text(encoding="utf-8") if approved and message_path and message_path.is_file() and not message_path.is_symlink() else ""
@@ -582,7 +663,9 @@ def order_view_context(order_id: str, message: str | None = None) -> dict:
         "generation_pending": (delivery / "generation_pending.json").exists(),
         "message": message if approved else None,
         "package_labels": PACKAGE_LABELS,
+        "display_titles": DISPLAY_TITLES,
         "delivery_state": state,
+        **(commercial_context(base, order, result) if assessment_state == "review_complete" else {}),
     }
 
 
@@ -638,6 +721,7 @@ async def analyze_order(request: Request):
         order = {
             "order_id": order_id,
             "package": package,
+            "language": str(form.get("language", "en")),
             "customer_name": str(form.get("customer_name", "Client")).strip() or "Client",
             "project_name": str(form.get("project_name", "Power BI Project")).strip() or "Power BI Project",
             "project_path": str(project_path),
@@ -686,6 +770,73 @@ def regenerate(order_id: str):
     except (Exception, SystemExit):
         invalidate_approval(base)
         return RedirectResponse(f"/order/{order_id}?error=1", status_code=303)
+
+
+@app.post("/order/{order_id}/scenario-preview", response_class=HTMLResponse)
+@guarded_async
+async def scenario_preview(request: Request, order_id: str):
+    form = await request.form()
+    context = order_view_context(order_id)
+    if context['assessment_state'] != 'review_complete':
+        return Response('A current assessment with completed expert review is required.', status_code=409)
+    try:
+        context['custom_scenario'] = simulate(context['result']['assessment'], form.getlist('rule_id'))
+    except (ValueError, KeyError, TypeError):
+        return Response('Select only current confirmed findings and retry.', status_code=400)
+    return templates.TemplateResponse(request=request, name='order.html', context=context)
+
+
+@app.post("/order/{order_id}/commercial", response_class=HTMLResponse)
+@guarded_async
+async def commercial_preview(request: Request, order_id: str):
+    form = await request.form()
+    context = order_view_context(order_id)
+    if context["assessment_state"] != "review_complete":
+        return Response("Current completed assessment required.", status_code=409)
+    base, order_path, _ = order_paths(order_id)
+    order = context["order"]
+    try:
+        fingerprint = input_fingerprint(order)
+        action = form.get("action")
+        assessment = context["result"]["assessment"]
+        if action == "select":
+            context["commercial_selection"] = build_work_plan(assessment, form.getlist("rule_id"))
+        elif action == "save":
+            ids = form.getlist("rule_id")
+            plan = build_work_plan(assessment, ids)
+            estimates = {}
+            for work in plan["work_packages"]:
+                key = work["work_package_id"]
+                lo, hi = str(form.get("lo_" + key, "")), str(form.get("hi_" + key, ""))
+                rationale = str(form.get("why_" + key, ""))
+                if lo or hi or rationale:
+                    estimates[key] = {"minimum_hours": lo, "maximum_hours": hi, "rationale": rationale,
+                                      "status": "operator_verified_estimate" if form.get("verified_" + key) == "yes" else "provisional_operator_estimate"}
+            config = {k: str(form.get(k, "")) or None for k in ("currency", "hourly_target", "fee_percent", "contingency_percent", "fixed_charges", "rounding_increment", "minimum_offer")}
+            days = str(form.get("delivery_days", ""))
+            inputs = dict(selected_rule_ids=ids, estimates=estimates, config=config, order_id=order["order_id"],
+                          scope_note=str(form.get("scope_note", "")), delivery_days=int(days) if days else None,
+                          exclusions=[x.strip() for x in str(form.get("exclusions", "")).splitlines() if x.strip()])
+            build_offer(assessment, **inputs)
+            if input_fingerprint(load_json(order_path)) != fingerprint:
+                return Response("Source changed; regenerate assessment.", status_code=409)
+            save_commercial_state(base, {"inputs": inputs, "input_fingerprint": fingerprint, "review": None})
+            return RedirectResponse(f"/order/{order_id}", status_code=303)
+        elif action == "review":
+            if context.get("commercial_status") != "ready_for_operator_review":
+                return Response("Current complete draft required.", status_code=409)
+            inputs = context["commercial_inputs"]
+            review = review_offer(assessment, **inputs, expected_draft_id=str(form.get("draft_id", "")),
+                                  reviewer=str(form.get("reviewer", "")), review_rationale=str(form.get("review_rationale", "")))
+            if input_fingerprint(load_json(order_path)) != fingerprint:
+                return Response("Source changed; regenerate assessment.", status_code=409)
+            save_commercial_state(base, {"inputs": inputs, "input_fingerprint": fingerprint, "review": review})
+            return RedirectResponse(f"/order/{order_id}", status_code=303)
+        else:
+            raise ValueError("Invalid action")
+    except (ValueError, KeyError, TypeError, OSError):
+        return Response("Invalid or stale commercial inputs. Review the scope and estimates.", status_code=400)
+    return templates.TemplateResponse(request=request, name="order.html", context=context)
 
 
 @app.post("/order/{order_id}/review")

@@ -21,7 +21,7 @@ Create a premium Fiverr gallery that communicates expertise in under three secon
 **Headline:** POWER BI EXPERT REVIEW  
 **Support:** Data Model · DAX · Performance · UX  
 **Primary promise:** Know what to fix before you spend time fixing it.  
-**Proof:** Verified demo 78 → 98
+**Proof:** Synthetic assessment sample; no verified improvement claim
 
 ## Graphic 2 — Assessment scope
 **Headline:** WHAT I REVIEW  
@@ -39,7 +39,7 @@ Shows report pages and key deliverables: Health Score, findings, priority matrix
 
 ## Rules
 - Never claim customer outcomes from the demo case.
-- Always call 78 → 98 a verified demo case.
+- Do not publish legacy graphics containing 78 → 98. Use only inspected assets without unsupported improvement claims.
 - No certification logos unless permitted and relevant.
 - No fake star ratings, buyer counts, “#1”, or unsupported claims.
 - Keep Fiverr gallery images brand-neutral until the umbrella name is finalized.
