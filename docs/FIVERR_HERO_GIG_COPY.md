@@ -44,6 +44,7 @@ Full Power BI health assessment covering model, DAX, performance, UX and busines
 **Revisions:** 1  
 **Scope target:** 1 PBIX/PBIP, up to ~10 pages, ~25 tables, ~50 measures  
 **Deliverable:** PDF assessment + 0–100 Health Score + technical validation matrix  
+**Consultation:** 30 minutes included  
 **Implementation:** Not included
 
 ### PREMIUM — Optimization Blueprint — $250
@@ -53,6 +54,7 @@ Deep Power BI audit plus prioritized technical optimization roadmap and examples
 **Revisions:** 1  
 **Scope target:** 1 PBIX/PBIP, up to ~20 pages, ~40 tables, ~100 measures  
 **Deliverable:** PDF assessment + Health Score + Optimization Blueprint and validation plan  
+**Consultation:** 60 minutes included  
 **Implementation:** Not included
 
 ## 3. Gig Description
@@ -157,4 +159,4 @@ The buyer should leave with answers to four questions:
 - No unsupported claims or fake customer outcomes.
 - Demo material must be labeled as a demo/case study where applicable.
 - No external contact details or off-platform payment/contact prompts.
-- Do not promise a live call in Standard/Premium unless explicitly purchased as an Extra.
+- Standard includes 30 minutes and Premium includes 60 minutes of consultation, consistent with the existing package configuration. Confirm scheduling and Fiverr settings before publishing.
