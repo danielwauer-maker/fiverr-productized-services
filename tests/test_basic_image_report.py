@@ -59,6 +59,24 @@ def sample_result(score=77):
 
 
 class BasicImageReportTests(unittest.TestCase):
+    def test_shared_category_projection(self):
+        from report_generator import basic_category_points
+        result = sample_result()
+        rows = basic_category_points(result)
+        self.assertEqual([points for _, points in rows], ["21", "6", "10", "12", "10", "18"])
+        self.assertEqual(sum(int(points) for _, points in rows), 77)
+
+    def test_shared_category_projection_missing_invalid(self):
+        from report_generator import basic_category_points
+        result = sample_result()
+        categories = result["assessment"]["category_scores"]
+        del categories["relationships"]
+        categories["dax_quality"] = float("nan")
+        categories["performance"] = True
+        categories["power_query_transformation"] = -1
+        rows = basic_category_points(result)
+        self.assertEqual([points for _, points in rows[:4]], ["Unavailable"] * 4)
+
     def test_uses_current_assessment_score(self):
         result = sample_result(77)
         self.assertEqual(_overall_score(result), 77)
