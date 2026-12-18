@@ -45,6 +45,7 @@ def render(result, out_dir):
         raise ValueError("Unsupported report language")
     labels_de = {"POWER BI\nQUICK AUDIT":"POWER BI\nKURZPRÜFUNG","EXECUTIVE\nSUMMARY":"ZUSAMMEN-\nFASSUNG","DETAILED\nFINDINGS":"DETAILLIERTE\nFESTSTELLUNGEN","ASSESSMENT\nBOUNDARY":"PRÜFUNGS-\nGRENZEN","PRIORITIZED\nACTION PLAN":"PRIORISIERTER\nMASSNAHMENPLAN","OVERALL HEALTH SCORE":"GESAMTBEWERTUNG","CONFIRMED FINDINGS":"BESTÄTIGTE FESTSTELLUNGEN","OVERALL QUALITY SCORE (WEIGHTED)":"GEWICHTETE GESAMTBEWERTUNG","CATEGORY SCORE POINTS":"KATEGORIEPUNKTE","ASSESSMENT & NEXT STEP":"PRÜFUNG UND NÄCHSTER SCHRITT","STATIC ANALYSIS":"STATISCHE ANALYSE","PERFORMANCE":"LEISTUNG","BUSINESS AND UX":"GESCHÄFT UND UX","SCORES":"BEWERTUNG","Unavailable":"Nicht verfügbar","No confirmed findings":"Keine bestätigten Feststellungen","1  Validate findings":"1  Feststellungen validieren","2  Agree scope":"2  Umfang abstimmen","3  Test changes":"3  Änderungen testen","4  Reassess":"4  Erneut prüfen"}
     labels_de.update({"ASSESSMENT BOUNDARY":"PRÜFUNGSGRENZEN","Static indicators require semantic, business and, where relevant, runtime validation. Unchecked areas are not evidence of quality.":"Statische Hinweise erfordern fachliche, semantische und gegebenenfalls laufzeitbezogene Validierung. Ungeprüfte Bereiche sind kein Qualitätsnachweis.","Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.":"Punkte spiegeln bestätigte Feststellungen wider, keine vollständige Prüfabdeckung. Semantik, Geschäftskontext und Laufzeit vor Änderungen validieren.","This does not establish that the project is free of issues.":"Dies belegt keine Fehlerfreiheit des Projekts.","The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.":"Die Prüfung nutzt verfügbare Projektmetadaten und ausgewählte statische Hinweise. Eine vollständige Regelabdeckung ist nicht nachgewiesen.","Query activity, runtime, cardinality and production behavior are not established by static visual counts.":"Statische Visualanzahlen belegen weder Abfrageaktivität noch Laufzeit, Kardinalität oder Produktionsverhalten.","KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.":"KPI-Bedeutung, Verantwortung, Geschäftsauswirkung, Barrierefreiheit und Anwenderakzeptanz erfordern zusätzlichen Kontext.","The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.":"Die Gesamtbewertung ist regelbasiert und kein Nachweis einer vollständigen Prüfung aller Kategorien.","Review observations and intended semantics with the model owner.":"Beobachtungen und beabsichtigte Semantik mit dem Modellverantwortlichen prüfen.","Confirm priorities, dependencies, exclusions, effort and schedule before implementation.":"Prioritäten, Abhängigkeiten, Ausschlüsse, Aufwand und Zeitplan vor Umsetzung abstimmen.","Compare representative totals, security behavior and relevant runtime measurements.":"Repräsentative Summen, Sicherheitsverhalten und relevante Laufzeitmessungen vergleichen.","Repeat the assessment after changes and document the evidence and remaining limitations.":"Prüfung nach Änderungen wiederholen und Nachweise sowie verbleibende Grenzen dokumentieren.","Data model + relationships":"Datenmodell und Beziehungen","DAX quality":"DAX-Qualität","Power Query":"Power Query","Performance":"Leistung","Dashboard UX":"Dashboard-UX","Business / KPI + governance":"Geschäft / KPI und Governance","Not rated":"Nicht bewertet","Good":"Gut"})
+    labels_de.update({"Strong":"Stark","Excellent":"Ausgezeichnet","Needs Improvement":"Verbesserungsbedarf","High Optimization Potential":"Hohes Optimierungspotenzial","Critical":"Kritisch"})
     def tr(label):
         return labels_de.get(label, label) if language == "de" else label
     out_dir = Path(out_dir)
@@ -75,11 +76,17 @@ def render(result, out_dir):
           f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else tr('Unavailable'), 160)
     b._txt(d, (b.M, 590), tr('CATEGORY SCORE POINTS'), b.F['label'], b.MUTED)
     from report_generator import basic_category_points
-    for i, (label, points) in enumerate(basic_category_points(result)):
+    for i, (label, points, maximum) in enumerate(basic_category_points(result, include_maximum=True)):
         y = 635 + i * 85
         b._rr(d, (b.M, y, b.W-b.M, y+70), 14)
         b._txt(d, (b.M+30, y+20), tr(label), b.F['body_b'], b.NAVY)
-        b._txt(d, (b.W-b.M-30, y+35), tr(points), b.F['body_b'], b.NAVY, anchor='rm')
+        b._txt(d, (b.W-b.M-30, y+25), f'{points} / {maximum}' if points != 'Unavailable' else tr(points), b.F['small'], b.NAVY, anchor='rm')
+        if points != 'Unavailable' and 0 <= float(points) <= maximum:
+            left, right = b.M+30, b.W-b.M-30
+            d.rounded_rectangle((left, y+54, right, y+62), 4, fill='#D9E0E7')
+            end = left + int((right-left)*float(points)/maximum)
+            if end > left:
+                d.rounded_rectangle((left, y+54, end, y+62), 4, fill=b.BLUE)
     _card(d, 1170, tr('ASSESSMENT & NEXT STEP'),
           tr('Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.'), 230)
     b._footer(d); im.save(paths[1], 'PNG', optimize=True)
