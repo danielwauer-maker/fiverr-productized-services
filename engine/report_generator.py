@@ -119,7 +119,8 @@ def generate_pdf(result, output_path: Path):
     review_count = result.get("review", {}).get("review_required_count", 0)
 
     navy = colors.HexColor("#0B1F33")
-    blue = colors.HexColor("#2F6BFF")
+    blue = colors.HexColor("#245A91")
+    yellow = colors.HexColor("#F2C811")
     green = colors.HexColor("#1E9E63")
     orange = colors.HexColor("#E39A22")
     red = colors.HexColor("#D64545")
@@ -200,7 +201,20 @@ def generate_pdf(result, output_path: Path):
         story.extend([Spacer(1, 7*mm), Paragraph("Optimization Blueprint", styles["H1Navy"]), Paragraph("The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.", styles["BodySmall"])])
 
     story.extend([Spacer(1, 8*mm), Paragraph("Assessment Boundary", styles["H2Blue"]), Paragraph("This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.", styles["Muted"])])
-    doc.build(story)
+    def page_chrome(canvas, doc):
+        canvas.saveState()
+        width, height = A4
+        canvas.setFillColor(yellow)
+        canvas.rect(16*mm, height-9*mm, 18*mm, 1.5*mm, fill=1, stroke=0)
+        canvas.setStrokeColor(colors.HexColor("#D9E0E7"))
+        canvas.line(16*mm, 11*mm, width-16*mm, 11*mm)
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(muted)
+        canvas.drawString(16*mm, 7*mm, "Daniel Wauer | Power BI Audit & Optimization")
+        canvas.drawRightString(width-16*mm, 7*mm, str(doc.page))
+        canvas.restoreState()
+
+    doc.build(story, onFirstPage=page_chrome, onLaterPages=page_chrome)
 
 
 def generate_deliverables(result, out_dir: Path):
