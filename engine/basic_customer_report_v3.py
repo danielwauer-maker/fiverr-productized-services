@@ -63,10 +63,27 @@ def render(result, out_dir):
     b._footer(d); im.save(paths[0], 'PNG', optimize=True)
 
     im,d = _base(result, 'EXECUTIVE\nSUMMARY', 2)
-    _card(d, 405, 'ASSESSMENT', 'The score summarizes known findings. Unchecked areas are not evidence of quality or completeness.', 200)
-    _card(d, 645, 'BUSINESS GOAL', str(result.get('business_goal') or 'Not provided'), 190)
-    _card(d, 875, 'PRIMARY CONCERN', str(result.get('primary_concern') or 'Not provided'), 190)
-    _card(d, 1105, 'NEXT STEP', 'Review the prioritized indicators and validate their business and technical context before making changes.', 220)
+    _card(d, 405, 'OVERALL QUALITY SCORE (WEIGHTED)',
+          f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else 'Unavailable', 160)
+    b._txt(d, (b.M, 590), 'CATEGORY SCORE POINTS', b.F['label'], b.MUTED)
+    groups = [
+        ('Data model + relationships', ('data_model_architecture', 'relationships')),
+        ('DAX quality', ('dax_quality',)),
+        ('Power Query', ('power_query_transformation',)),
+        ('Performance', ('performance',)),
+        ('Dashboard UX', ('dashboard_ux_visual_design',)),
+        ('Business / KPI + governance', ('business_kpi_alignment', 'maintainability_governance')),
+    ]
+    categories = assessment.get('category_scores', {})
+    for i, (label, keys) in enumerate(groups):
+        y = 635 + i * 85
+        values = [categories.get(key) for key in keys]
+        points = str(sum(values)) if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values) else 'Unavailable'
+        b._rr(d, (b.M, y, b.W-b.M, y+70), 14)
+        b._txt(d, (b.M+30, y+20), label, b.F['body_b'], b.NAVY)
+        b._txt(d, (b.W-b.M-30, y+35), points, b.F['body_b'], b.NAVY, anchor='rm')
+    _card(d, 1170, 'ASSESSMENT & NEXT STEP',
+          'Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.', 230)
     b._footer(d); im.save(paths[1], 'PNG', optimize=True)
 
     im,d = _base(result, 'DETAILED\nFINDINGS', 3)
