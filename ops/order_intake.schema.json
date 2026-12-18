@@ -6,6 +6,7 @@
   "properties": {
     "order_id": {"type": "string", "minLength": 3},
     "package": {"enum": ["basic", "standard", "premium"]},
+    "language": {"enum": ["en", "de"], "default": "en"},
     "customer_name": {"type": "string"},
     "project_name": {"type": "string"},
     "project_path": {"type": "string", "minLength": 1},

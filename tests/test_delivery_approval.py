@@ -59,6 +59,16 @@ class DeliveryApprovalTests(unittest.TestCase):
         self.assertEqual(app.download('TEST-STD-001', 'Power_BI_Health_Assessment_TEST-STD-001.pdf').status_code, 200)
         self.assertEqual(app.download('TEST-STD-001', 'fiverr_delivery_message.txt').status_code, 303)
 
+    def test_changed_report_method_requires_regeneration(self):
+        self.approve()
+        old_generation = app.current_generation(self.delivery)
+        with patch.object(app, 'report_method_fingerprint', return_value='changed-method'):
+            self.assertNotEqual(self.state(), 'delivery_approved')
+            self.assertEqual(app.download_all('TEST-STD-001').status_code, 303)
+            self.assertIn('finalized=1', app.finalize('TEST-STD-001').headers['location'])
+            self.assertNotEqual(app.current_generation(self.delivery), old_generation)
+            self.assertEqual(self.state(), 'delivery_approved')
+
     def test_initial_unresolved_review_blocks_finalization(self):
         order = json.loads(self.original_order)
         order['confirmed_findings'] = []

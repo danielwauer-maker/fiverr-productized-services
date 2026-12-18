@@ -1,6 +1,6 @@
 # Fiverr Hero Gig Copy V1
 
-**Status:** FROZEN for Sprint 05  
+**Status:** Release candidate — frozen Unified Report Design  
 **Product:** Power BI Health Assessment  
 **Primary objective:** Premium expert audit, not low-cost implementation
 
@@ -28,31 +28,33 @@ Fallback if `power bi audit` is rejected or too narrow: `power bi dashboard`.
 
 ## 2. Package Copy
 
-### BASIC — Quick Diagnostic — $79
+### BASIC — Quick Diagnostic — $80
 Focused expert diagnosis of one Power BI problem with clear findings and next steps.
 
 **Delivery:** 2 days  
 **Revisions:** 1  
 **Scope:** One defined issue/focus area  
-**Deliverable:** 3–4 page PDF diagnostic  
+**Deliverable:** PDF diagnostic plus five PNG page images  
 **Implementation:** Not included
 
-### STANDARD — Professional Audit — $149
+### STANDARD — Professional Audit — $150
 Full Power BI health assessment covering model, DAX, performance, UX and business fit.
 
 **Delivery:** 3 days  
 **Revisions:** 1  
 **Scope target:** 1 PBIX/PBIP, up to ~10 pages, ~25 tables, ~50 measures  
-**Deliverable:** 8–12 page PDF + 0–100 Health Score  
+**Deliverable:** PDF assessment + 0–100 Health Score + technical validation matrix  
+**Consultation:** 30 minutes included  
 **Implementation:** Not included
 
-### PREMIUM — Optimization Blueprint — $249
+### PREMIUM — Optimization Blueprint — $250
 Deep Power BI audit plus prioritized technical optimization roadmap and examples.
 
 **Delivery:** 4 days  
 **Revisions:** 1  
 **Scope target:** 1 PBIX/PBIP, up to ~20 pages, ~40 tables, ~100 measures  
-**Deliverable:** 12–18 page PDF + Health Score + Optimization Blueprint  
+**Deliverable:** PDF assessment + Health Score + Optimization Blueprint and validation plan  
+**Consultation:** 60 minutes included  
 **Implementation:** Not included
 
 ## 3. Gig Description
@@ -79,7 +81,7 @@ For large or enterprise models, please contact me before ordering so I can confi
 ## 4. FAQs
 
 **What exactly will you review?**  
-Depending on your package, I review the semantic model, relationships, DAX, Power Query, performance risks, report structure, dashboard UX, KPI alignment and maintainability. The Standard and Premium packages provide the complete Health Score framework.
+Depending on your package, I review the semantic model, relationships, DAX, Power Query, performance risks, report structure, dashboard UX, KPI alignment and maintainability. All packages use a rule-based Health Score within the assessed scope. Static analysis does not establish complete coverage, runtime performance or business correctness.
 
 **Will you fix all issues in my Power BI file?**  
 No. This Gig is designed as an independent expert audit and optimization plan. I identify and prioritize issues and explain the recommended solution. Implementation can be scoped separately when needed.
@@ -131,7 +133,7 @@ Prepared:
 - 30-Minute Expert Consultation — +$79
 - Re-Validation After Changes — +$99
 
-Launch recommendation: enable only **24h Priority Delivery** and **30-Minute Expert Consultation** initially. Use Custom Offers for oversized models and re-validation until real buyer behavior is known.
+Launch recommendation: enable extras only after confirming capacity and package consultation terms. Use Custom Offers for oversized models and re-validation until real buyer behavior is known.
 
 ## 8. Conversion Positioning
 **Primary promise:** Know what to fix before you spend time fixing it.
@@ -157,4 +159,4 @@ The buyer should leave with answers to four questions:
 - No unsupported claims or fake customer outcomes.
 - Demo material must be labeled as a demo/case study where applicable.
 - No external contact details or off-platform payment/contact prompts.
-- Do not promise a live call in Standard/Premium unless explicitly purchased as an Extra.
+- Standard includes 30 minutes and Premium includes 60 minutes of consultation, consistent with the existing package configuration. Confirm scheduling and Fiverr settings before publishing.

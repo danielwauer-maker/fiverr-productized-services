@@ -1,0 +1,77 @@
+"""Conservative, manually curated customer wording for static indicators.
+
+This projection intentionally does not expose internal evidence or generated code.
+Unknown rules fall back to an identifier and a request for manual review.
+"""
+
+CUSTOMER_FINDINGS = {
+    'REL-001': ('Bidirectional filtering indicator', 'Review intended filter paths and compare slicers, totals and security behavior before any change.'),
+    'REL-002': ('Many-to-many relationship indicator', 'Review grain, uniqueness and model semantics; consider alternatives only when justified.'),
+    'DAX-003': ('Division behavior requires review', 'Check positive, negative, zero and blank denominators and relevant filter contexts before changing the expression.'),
+    'DAX-004': ('Single-selection logic requires review', 'Review selection contexts and alternative results before considering a replacement.'),
+    'DAX-005': ('Counting semantics require review', 'Determine whether rows or nonblank values should be counted; COUNT and COUNTROWS are not equivalent in general.'),
+    'DAX-007': ('Iterator pattern requires review', 'Review the calculation semantics and measure representative runtimes; table cardinality and slowness are not established.'),
+    'DMA-003': ('Date indicator requires review', 'Check actual calendar and time-intelligence requirements before considering a date dimension.'),
+    'DMA-004': ('Dimension relationship requires review', 'Review hierarchy, grain and totals; the relationship alone does not establish a modeling error.'),
+    'PERF-001': ('Static visual count indicator', 'Measure representative report performance; visual query activity and runtime were not measured.'),
+    'GOV-003': ('Documentation and ownership require review', 'Check descriptions, ownership and KPI definitions; missing documentation and business criticality were not established.'),
+}
+
+
+CUSTOMER_FINDINGS_DE = {
+    "REL-001": [
+        "Hinweis auf bidirektionale Filterung",
+        "Vorgesehene Filterpfade prüfen und Slicer, Summen sowie Sicherheitsverhalten vor Änderungen vergleichen."
+    ],
+    "REL-002": [
+        "Hinweis auf n:m-Beziehung",
+        "Granularität, Eindeutigkeit und Modellsemantik prüfen; Alternativen nur bei fachlicher Begründung erwägen."
+    ],
+    "DAX-003": [
+        "Divisionsverhalten prüfen",
+        "Positive, negative, nullwertige und leere Nenner sowie relevante Filterkontexte vor Änderungen prüfen."
+    ],
+    "DAX-004": [
+        "Einzelauswahllogik prüfen",
+        "Auswahlkontexte und alternative Ergebnisse vor einem möglichen Ersatz prüfen."
+    ],
+    "DAX-005": [
+        "Zählsemantik prüfen",
+        "Klären, ob Zeilen oder nichtleere Werte gezählt werden sollen; COUNT und COUNTROWS sind nicht generell gleichwertig."
+    ],
+    "DAX-007": [
+        "Iteratormuster prüfen",
+        "Berechnungssemantik prüfen und repräsentative Laufzeiten messen; Tabellenkardinalität und langsame Ausführung sind nicht nachgewiesen."
+    ],
+    "DMA-003": [
+        "Datumshinweis prüfen",
+        "Tatsächliche Kalender- und Zeitintelligenzanforderungen vor Einführung einer Datumsdimension prüfen."
+    ],
+    "DMA-004": [
+        "Dimensionsbeziehung prüfen",
+        "Hierarchie, Granularität und Summen prüfen; die Beziehung allein belegt keinen Modellierungsfehler."
+    ],
+    "PERF-001": [
+        "Hinweis aus statischer Visualanzahl",
+        "Repräsentative Berichtsleistung messen; Abfrageaktivität und Laufzeit der Visuals wurden nicht gemessen."
+    ],
+    "GOV-003": [
+        "Dokumentation und Verantwortlichkeit prüfen",
+        "Beschreibungen, Verantwortlichkeiten und KPI-Definitionen prüfen; fehlende Dokumentation und Geschäftskritikalität sind nicht nachgewiesen."
+    ]
+}
+
+def customer_finding(finding, language="en"):
+    """Return vetted text only; never trust an unknown catalog title as evidence."""
+    rule_id = str(finding.get('rule_id') or 'Unknown rule')
+    if language == "de":
+        return tuple(CUSTOMER_FINDINGS_DE.get(rule_id, (
+            "Feststellung erfordert Prüfung",
+            "Verfügbare Nachweise und relevanten Geschäftskontext prüfen, bevor über Maßnahmen entschieden wird.",
+        )))
+    if language != "en":
+        raise ValueError("Unsupported report language")
+    return CUSTOMER_FINDINGS.get(rule_id, (
+        'Finding requires review',
+        'Review the available evidence and relevant business context before deciding whether action is needed.',
+    ))

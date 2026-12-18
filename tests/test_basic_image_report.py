@@ -59,6 +59,90 @@ def sample_result(score=77):
 
 
 class BasicImageReportTests(unittest.TestCase):
+    def test_category_maxima_and_out_of_range(self):
+        from report_generator import basic_category_points
+        result = {"assessment": {"category_scores": {
+            "data_model_architecture": 21, "relationships": 0,
+            "dax_quality": 15, "power_query_transformation": 10,
+            "performance": 15, "dashboard_ux_visual_design": 10,
+            "business_kpi_alignment": 10, "maintainability_governance": 10}}}
+        rows = basic_category_points(result, include_maximum=True)
+        self.assertEqual([row[2] for row in rows], [30, 15, 10, 15, 10, 20])
+        self.assertEqual(rows[0][1], "Unavailable")
+        self.assertEqual(rows[1][1], "15")
+
+    def test_customer_finding_locale_catalog_parity(self):
+        from customer_findings_v2 import CUSTOMER_FINDINGS, CUSTOMER_FINDINGS_DE, customer_finding
+        self.assertEqual(set(CUSTOMER_FINDINGS), set(CUSTOMER_FINDINGS_DE))
+        for rule in CUSTOMER_FINDINGS:
+            finding = {"rule_id": rule}
+            self.assertEqual(customer_finding(finding), CUSTOMER_FINDINGS[rule])
+            self.assertEqual(customer_finding(finding, "de"), tuple(CUSTOMER_FINDINGS_DE[rule]))
+            self.assertNotEqual(customer_finding(finding), customer_finding(finding, "de"))
+
+    def test_unknown_german_finding_does_not_expose_raw_title(self):
+        from customer_findings_v2 import customer_finding
+        finding = {"rule_id": "UNKNOWN", "title": "PRIVATE RAW TITLE"}
+        self.assertNotIn("PRIVATE RAW TITLE", " ".join(customer_finding(finding, "de")))
+        with self.assertRaises(ValueError):
+            customer_finding(finding, "fr")
+
+    def test_shared_category_projection(self):
+        from report_generator import basic_category_points
+        result = sample_result()
+        rows = basic_category_points(result)
+        self.assertEqual([points for _, points in rows], ["21", "6", "10", "12", "10", "18"])
+        self.assertEqual(sum(int(points) for _, points in rows), 77)
+
+    def test_shared_category_projection_missing_invalid(self):
+        from report_generator import basic_category_points
+        result = sample_result()
+        categories = result["assessment"]["category_scores"]
+        del categories["relationships"]
+        categories["dax_quality"] = float("nan")
+        categories["performance"] = True
+        categories["power_query_transformation"] = -1
+        rows = basic_category_points(result)
+        self.assertEqual([points for _, points in rows[:4]], ["Unavailable"] * 4)
+
+    def test_basic_finding_selection_matches_pdf(self):
+        from basic_customer_report_v3 import _findings
+        from report_generator import _sorted_findings, PROFILES
+        result = sample_result()
+        limit = PROFILES["basic"]["max_priority_findings"]
+        self.assertEqual(len(_findings(result)), limit)
+        self.assertEqual(_findings(result), _sorted_findings(result)[:limit])
+        result["assessment"]["findings"] = []
+        self.assertEqual(_findings(result), [])
+
+    def test_bilingual_rendering_and_offer_invariance(self):
+        from report_generator import generate_pdf, build_delivery_summary, build_optimization_offer
+        result = sample_result()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            baseline = build_optimization_offer(result)
+            for language in ("en", "de"):
+                result["language"] = language
+                for package in ("basic", "standard", "premium"):
+                    result["package"] = package
+                    pdf = root / f"{language}-{package}.pdf"
+                    generate_pdf(result, pdf)
+                    self.assertTrue(pdf.read_bytes().startswith(b"%PDF-"))
+                result["package"] = "basic"
+                pages = generate_basic_report_images(result, root / language)
+                self.assertEqual(len(pages), 5)
+                offer = build_optimization_offer(result)
+                self.assertEqual({k:v for k,v in baseline.items() if k != "text"},
+                                 {k:v for k,v in offer.items() if k != "text"})
+                if language == "de":
+                    self.assertIn("Gesamtbewertung: 77/100", build_delivery_summary(result))
+                    self.assertIn("Geschätzter Aufwand", offer["text"])
+            result["language"] = "fr"
+            with self.assertRaises(ValueError):
+                generate_pdf(result, root / "invalid.pdf")
+            with self.assertRaises(ValueError):
+                generate_basic_report_images(result, root / "invalid")
+
     def test_uses_current_assessment_score(self):
         result = sample_result(77)
         self.assertEqual(_overall_score(result), 77)
