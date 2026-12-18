@@ -59,6 +59,18 @@ def sample_result(score=77):
 
 
 class BasicImageReportTests(unittest.TestCase):
+    def test_category_maxima_and_out_of_range(self):
+        from report_generator import basic_category_points
+        result = {"assessment": {"category_scores": {
+            "data_model_architecture": 21, "relationships": 0,
+            "dax_quality": 15, "power_query_transformation": 10,
+            "performance": 15, "dashboard_ux_visual_design": 10,
+            "business_kpi_alignment": 10, "maintainability_governance": 10}}}
+        rows = basic_category_points(result, include_maximum=True)
+        self.assertEqual([row[2] for row in rows], [30, 15, 10, 15, 10, 20])
+        self.assertEqual(rows[0][1], "Unavailable")
+        self.assertEqual(rows[1][1], "15")
+
     def test_customer_finding_locale_catalog_parity(self):
         from customer_findings_v2 import CUSTOMER_FINDINGS, CUSTOMER_FINDINGS_DE, customer_finding
         self.assertEqual(set(CUSTOMER_FINDINGS), set(CUSTOMER_FINDINGS_DE))
