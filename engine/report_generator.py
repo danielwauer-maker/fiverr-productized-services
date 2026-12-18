@@ -40,7 +40,8 @@ def basic_category_points(result, include_maximum=False):
     for label, keys in groups:
         values = [categories.get(key) for key in keys]
         valid = all(isinstance(v, (int, float)) and not isinstance(v, bool)
-                    and math.isfinite(v) and v >= 0 for v in values)
+                    and math.isfinite(v) and 0 <= v <= weights[key]
+                    for key, v in zip(keys, values))
         maximum = sum(weights[key] for key in keys)
         points = str(sum(values)) if valid else "Unavailable"
         rows.append((label, points, maximum) if include_maximum else (label, points))
