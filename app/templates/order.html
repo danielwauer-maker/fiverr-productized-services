@@ -8,7 +8,7 @@
 </head>
 <body>
   <main class="shell">
-    <div class="topline"><a href="/">← New assessment</a><span>{{ order.order_id }}</span></div>
+    <div class="topline"><a href="/">← New assessment</a><span>{{ order.order_id }} · {{ "Deutsch" if order.language == "de" else "English" }}</span></div>
     {% if message %}<div class="alert success">{{ message }}</div>{% endif %}
     {% if error %}<div class="alert error">The operation could not be completed. Check the project and order inputs, then regenerate the assessment.</div>{% endif %}
     {% if generation_pending %}<div class="alert">The last generation failed or was interrupted. Customer delivery is blocked. Check the order inputs and rerun the assessment before finalizing.</div>{% endif %}
