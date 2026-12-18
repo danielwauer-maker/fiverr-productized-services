@@ -35,7 +35,8 @@ def _card(d, y, title, text, height=190):
 
 
 def _findings(result):
-    return b._top_findings(result, 10)
+    from report_generator import _sorted_findings, PROFILES
+    return _sorted_findings(result)[:PROFILES['basic']['max_priority_findings']]
 
 
 def render(result, out_dir):
@@ -77,12 +78,13 @@ def render(result, out_dir):
     b._footer(d); im.save(paths[1], 'PNG', optimize=True)
 
     im,d = _base(result, 'DETAILED\nFINDINGS', 3)
-    b._txt(d, (b.M, 365), 'Up to four priority findings are shown; additional findings may not be shown.', b.F['tiny'], b.MUTED)
+    total = len(assessment.get('findings', []))
+    b._txt(d, (b.M, 365), f'Showing {len(findings)} of {total} confirmed findings. See PDF for full recommendations.', b.F['tiny'], b.MUTED)
     if not findings:
         _card(d, 405, 'No confirmed findings', 'This does not establish that the project is free of issues.', 200)
-    for i, f in enumerate(findings[:4]):
+    for i, f in enumerate(findings):
         title, action = customer_finding(f)
-        _card(d, 405+i*300, str(f.get('priority', '')) + '  |  ' + title, action, 270)
+        _card(d, 405+i*240, str(f.get('priority', '')) + '  |  ' + title, action, 220)
     b._footer(d); im.save(paths[2], 'PNG', optimize=True)
 
     im,d = _base(result, 'ASSESSMENT\nBOUNDARY', 4)
