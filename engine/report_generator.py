@@ -24,7 +24,7 @@ PRIORITY_ORDER = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
 SEVERITY_ORDER = {"critical": 1, "high": 2, "medium": 3, "low": 4}
 
 
-def basic_category_points(result):
+def basic_category_points(result, include_maximum=False):
     """Project weighted points without inferring coverage from missing values."""
     groups = [
         ("Data model + relationships", ("data_model_architecture", "relationships")),
@@ -35,12 +35,15 @@ def basic_category_points(result):
         ("Business / KPI + governance", ("business_kpi_alignment", "maintainability_governance")),
     ]
     categories = result["assessment"].get("category_scores", {})
+    weights = json.loads((HERE / "assessment-engine-v1.json").read_text(encoding="utf-8"))["score"]["category_weights"]
     rows = []
     for label, keys in groups:
         values = [categories.get(key) for key in keys]
         valid = all(isinstance(v, (int, float)) and not isinstance(v, bool)
                     and math.isfinite(v) and v >= 0 for v in values)
-        rows.append((label, str(sum(values)) if valid else "Unavailable"))
+        maximum = sum(weights[key] for key in keys)
+        points = str(sum(values)) if valid else "Unavailable"
+        rows.append((label, points, maximum) if include_maximum else (label, points))
     return rows
 
 
@@ -174,6 +177,7 @@ def generate_pdf(result, output_path: Path):
     labels_de.update({"The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked.":"Die Bewertung berücksichtigt bestätigte Feststellungen im geprüften Umfang. Sie belegt nicht, dass alle Regeln oder Geschäftsanforderungen geprüft wurden.","Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings.":"Die Kategoriepunkte bilden das Bewertungsmodell ab. Sie messen weder die Vollständigkeit noch die eigenständige Qualität einer Kategorie.","No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation.":"Im aktuell automatisiert geprüften Umfang wurden keine Feststellungen bestätigt. Dies garantiert keine Fehlerfreiheit; hybride und manuelle Prüfungen können weiterhin eine fachliche Validierung erfordern.","This assessment is a static technical review of the provided Power BI project evidence. It does not replace production monitoring, business-owner validation, data-source verification or user acceptance testing. Findings requiring runtime or business context must be validated before implementation.":"Diese Prüfung ist eine statische technische Analyse der bereitgestellten Power-BI-Projektinformationen. Sie ersetzt weder Produktionsmonitoring noch fachliche Validierung, Datenquellenprüfung oder Anwenderabnahme. Feststellungen mit Laufzeit- oder Geschäftskontext müssen vor der Umsetzung validiert werden.","Review priority findings":"Priorisierte Feststellungen prüfen","Validate evidence and business context before deciding on changes.":"Nachweise und Geschäftskontext vor Änderungen validieren.","Assess potential quick wins":"Kurzfristige Verbesserungen bewerten","Estimate effort and dependencies before selecting work.":"Aufwand und Abhängigkeiten vor der Auswahl bewerten.","Validate performance and behavior":"Leistung und Verhalten validieren","Re-test model behavior, refresh/query performance and key report interactions.":"Modellverhalten, Aktualisierungs- und Abfrageleistung sowie zentrale Berichtsinteraktionen erneut testen.","Re-Validate":"Erneut prüfen","Run the assessment again after implementation and document the improvement.":"Nach der Umsetzung die Prüfung wiederholen und die Verbesserungen dokumentieren.","The recommended implementation sequence is: model correctness → relationship/filter behavior → DAX and transformation quality → performance → UX/reporting polish → governance. This sequence minimizes rework by fixing structural causes before downstream symptoms.":"Empfohlene Reihenfolge: Modellkorrektheit → Beziehungs- und Filterverhalten → DAX- und Transformationsqualität → Leistung → Benutzerfreundlichkeit und Berichtsdesign → Governance. Strukturelle Ursachen werden vor nachgelagerten Symptomen behandelt."})
     labels_de.update({"Recommendation": "Empfehlung", "Severity": "Schweregrad", "Indicative effort": "Geschätzter Aufwand", "high": "hoch", "medium": "mittel", "low": "niedrig", "critical": "kritisch"})
     labels_de.update({"Data model + relationships":"Datenmodell und Beziehungen","DAX quality":"DAX-Qualität","Performance":"Leistung","Dashboard UX":"Dashboard-UX","Business / KPI + governance":"Geschäft / KPI und Governance","Data Model Architecture":"Datenmodellarchitektur","Relationships":"Beziehungen","DAX Quality":"DAX-Qualität","Power Query / Transformation":"Power Query / Transformation","Dashboard UX & Visual Design":"Dashboard-UX und Design","Business & KPI Alignment":"Geschäfts- und KPI-Ausrichtung","Maintainability & Governance":"Wartbarkeit und Governance","Unavailable":"Nicht verfügbar","Good":"Gut","Excellent":"Ausgezeichnet","Critical":"Kritisch","Fair":"Befriedigend","Poor":"Schwach","Power BI Quick Audit":"Power BI Kurzprüfung","Power BI Health Audit":"Power BI Qualitätsprüfung","Complete Power BI Assessment":"Umfassende Power BI Prüfung"})
+    labels_de.update({"Strong":"Stark","Needs Improvement":"Verbesserungsbedarf","High Optimization Potential":"Hohes Optimierungspotenzial"})
     def tr(label):
         return labels_de.get(label, label) if language == "de" else label
 
@@ -233,8 +237,8 @@ def generate_pdf(result, output_path: Path):
         rows = [[tr("Area"), tr("Score points")]]
         categories = result["assessment"].get("category_scores", {})
         if result["package"] == "basic":
-            for label, points in basic_category_points(result):
-                rows.append([tr(label), tr(points)])
+            for label, points, maximum in basic_category_points(result, include_maximum=True):
+                rows.append([tr(label), f"{points} / {maximum}" if points != "Unavailable" else tr(points)])
         else:
             for key, value in categories.items():
                 rows.append([tr(CATEGORY_LABELS.get(key, key.replace("_", " ").title())), str(value)])
