@@ -241,14 +241,20 @@ def generate_pdf(result, output_path: Path):
             for label, points, maximum in basic_category_points(result, include_maximum=True):
                 rows.append([tr(label), f"{points} / {maximum}" if points != "Unavailable" else tr(points)])
         else:
-            for key, value in categories.items():
-                rows.append([tr(CATEGORY_LABELS.get(key, key.replace("_", " ").title())), str(value)])
+            weights = json.loads((HERE / "assessment-engine-v1.json").read_text(encoding="utf-8"))["score"]["category_weights"]
+            for key, maximum in weights.items():
+                value = categories.get(key)
+                valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and 0 <= value <= maximum
+                rows.append([tr(CATEGORY_LABELS[key]), f"{value} / {maximum}" if valid else tr("Unavailable")])
         t = Table(rows, colWidths=[135*mm,30*mm], repeatRows=1)
         t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), navy), ("TEXTCOLOR", (0,0), (-1,0), colors.white), ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, light]), ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6)]))
         story.append(t)
         story.append(Paragraph(tr("Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings."), styles["Muted"]))
 
     story.extend([PageBreak(), Paragraph(tr("Priority Findings"), styles["H1Navy"])])
+    total_findings = len(result["assessment"].get("findings", []))
+    if total_findings > len(findings):
+        story.append(Paragraph(f"Die folgenden {len(findings)} von {total_findings} bestätigten Feststellungen sind nach Priorität ausgewählt." if language == "de" else f"The following {len(findings)} of {total_findings} confirmed findings are selected by priority.", styles["Muted"]))
     if not findings:
         story.append(Paragraph(tr("No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation."), styles["BodySmall"]))
     for f in findings:
@@ -285,7 +291,7 @@ def generate_pdf(result, output_path: Path):
         canvas.line(16*mm, 11*mm, width-16*mm, 11*mm)
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(muted)
-        canvas.drawString(16*mm, 7*mm, "Daniel Wauer | Power BI Audit & Optimization")
+        canvas.drawString(16*mm, 7*mm, "Daniel Wauer | Power BI Prüfung und Optimierung" if language == "de" else "Daniel Wauer | Power BI Audit & Optimization")
         canvas.drawRightString(width-16*mm, 7*mm, str(doc.page))
         canvas.restoreState()
 
