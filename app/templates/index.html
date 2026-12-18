@@ -27,6 +27,7 @@
       <form action="/analyze" method="post" enctype="multipart/form-data" class="form-grid">
         <label>Fiverr Order ID<input name="order_id" required placeholder="ORDER-001"></label>
         <label>Package<select name="package">{% for key,label in package_labels.items() %}<option value="{{ key }}" {% if key == 'standard' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Report language / Berichtssprache<select name="language"><option value="en">English</option><option value="de">Deutsch</option></select></label>
         <label>Customer name<input name="customer_name" required placeholder="Contoso Retail GmbH"></label>
         <label>Project name<input name="project_name" required placeholder="Executive Sales Reporting"></label>
         <label class="wide">Business goal<textarea name="business_goal" required placeholder="Provide reliable executive sales KPIs and improve maintainability of the reporting model."></textarea></label>
