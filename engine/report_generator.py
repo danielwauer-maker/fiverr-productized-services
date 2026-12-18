@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from html import escape
 import json, math
+from customer_findings_v2 import customer_finding
 
 HERE = Path(__file__).resolve().parent
 PROFILES = json.loads((HERE / "package_profiles.json").read_text(encoding="utf-8"))
@@ -31,19 +32,7 @@ def _sorted_findings(result):
 
 
 def _recommendation(finding):
-    title = finding.get("title", "the identified issue")
-    category = finding.get("category", "")
-    actions = {
-        "data_model_architecture": "Refactor toward a clear star-schema structure and remove unnecessary model complexity where practical.",
-        "relationships": "Simplify relationship paths, prefer single-direction filtering and validate cardinality and active paths.",
-        "dax_quality": "Refactor the affected DAX for correctness, readability and efficient filter/context behavior.",
-        "power_query_transformation": "Move suitable transformations upstream, simplify query steps and preserve query folding where possible.",
-        "performance": "Reduce avoidable query/render cost and validate the improvement with Power BI performance tooling.",
-        "dashboard_ux_visual_design": "Reduce visual friction, strengthen KPI hierarchy and simplify navigation around key decisions.",
-        "business_kpi_alignment": "Clarify KPI definitions, ownership and business meaning before further technical optimization.",
-        "maintainability_governance": "Standardize naming, documentation and reusable patterns to reduce future maintenance effort.",
-    }
-    return actions.get(category, f"Review and remediate {title.lower()} using Microsoft Power BI modeling best practices.")
+    return customer_finding(finding)[1]
 
 
 def _effort_hours(findings):
@@ -87,7 +76,7 @@ def build_delivery_summary(result):
     p1 = sum(1 for f in findings if f.get("priority") == "P1")
     p2 = sum(1 for f in findings if f.get("priority") == "P2")
     top = findings[:3]
-    top_text = "\n".join(f"- {f['priority']}: {f['title']}" for f in top) or "- No confirmed technical findings in the assessed scope."
+    top_text = "\n".join(f"- {f['priority']}: {customer_finding(f)[0]}" for f in top) or "- No confirmed technical findings in the assessed scope."
     return f"""Hi {result.get('customer_name', 'there')},
 
 thank you for your order. I completed the Power BI assessment for {result.get('project_name', 'your project')}.
@@ -164,6 +153,7 @@ def generate_pdf(result, output_path: Path):
     score_table = Table([[Paragraph(f"{score}/100", styles["Score"]), Paragraph(f"<b>{len(result['assessment'].get('findings', []))}</b><br/>confirmed findings", styles["BodySmall"]), Paragraph(f"<b>{review_count}</b><br/>items requiring expert review", styles["BodySmall"])]], colWidths=[55*mm,55*mm,55*mm])
     score_table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), light), ("BOX", (0,0), (-1,-1), 0.5, colors.HexColor("#D9E0E7")), ("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("ALIGN", (0,0), (-1,-1), "CENTER"), ("TOPPADDING", (0,0), (-1,-1), 8), ("BOTTOMPADDING", (0,0), (-1,-1), 8)]))
     story.extend([score_table, Spacer(1, 6*mm)])
+    story.append(Paragraph("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked.", styles["Muted"]))
     story.append(Paragraph("Business goal", styles["H2Blue"]))
     story.append(Paragraph(_safe(result.get("business_goal")), styles["BodySmall"]))
     story.append(Paragraph("Primary concern", styles["H2Blue"]))
@@ -171,29 +161,30 @@ def generate_pdf(result, output_path: Path):
 
     if profile.get("include_category_scores"):
         story.extend([Spacer(1, 6*mm), Paragraph("Health Overview", styles["H1Navy"])])
-        rows = [["Area", "Score"]]
+        rows = [["Area", "Score points"]]
         for key, value in result["assessment"].get("category_scores", {}).items():
             rows.append([CATEGORY_LABELS.get(key, key.replace("_", " ").title()), str(value)])
         t = Table(rows, colWidths=[135*mm,30*mm], repeatRows=1)
         t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), navy), ("TEXTCOLOR", (0,0), (-1,0), colors.white), ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, light]), ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6)]))
         story.append(t)
+        story.append(Paragraph("Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings.", styles["Muted"]))
 
     story.extend([PageBreak(), Paragraph("Priority Findings", styles["H1Navy"])])
     if not findings:
         story.append(Paragraph("No confirmed findings were identified in the currently assessed automated scope. This does not guarantee that the report is free of issues; hybrid and manual checks may still require expert validation.", styles["BodySmall"]))
     for f in findings:
         color = red if f.get("priority") == "P1" else orange if f.get("priority") == "P2" else blue
-        header = Table([[Paragraph(f"<b>{_safe(f.get('priority'))} · {_safe(f.get('title'))}</b>", styles["BodySmall"])]], colWidths=[165*mm])
+        header = Table([[Paragraph(f"<b>{_safe(f.get('priority'))} · {_safe(customer_finding(f)[0])}</b>", styles["BodySmall"])]], colWidths=[165*mm])
         header.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), colors.HexColor("#EEF3F8")), ("LINEBEFORE", (0,0), (0,-1), 4, color), ("LEFTPADDING", (0,0), (-1,-1), 8), ("TOPPADDING", (0,0), (-1,-1), 7), ("BOTTOMPADDING", (0,0), (-1,-1), 7)]))
         body = [header,
-                Paragraph(f"<b>Area:</b> {_safe(CATEGORY_LABELS.get(f.get('category'), f.get('category')))} &nbsp;&nbsp; <b>Severity:</b> {_safe(f.get('severity'))} &nbsp;&nbsp; <b>Effort:</b> {_safe(f.get('effort'))}", styles["Muted"]),
+                Paragraph(f"<b>Area:</b> {_safe(CATEGORY_LABELS.get(f.get('category'), f.get('category')))} &nbsp;&nbsp; <b>Severity:</b> {_safe(f.get('severity'))} &nbsp;&nbsp; <b>Indicative effort:</b> {_safe(f.get('effort'))}", styles["Muted"]),
                 Paragraph(f"<b>Recommendation:</b> {_safe(_recommendation(f))}", styles["BodySmall"]), Spacer(1, 4*mm)]
         story.append(KeepTogether(body))
 
     story.extend([PageBreak(), Paragraph("Recommended Next Steps", styles["H1Navy"])])
     roadmap = [
-        ("1", "Address P1/P2 findings first", "Fix the highest-risk structural and correctness issues before cosmetic changes."),
-        ("2", "Implement low-effort quick wins", "Remove avoidable complexity and improve maintainability where the effort is small."),
+        ("1", "Review priority findings", "Validate evidence and business context before deciding on changes."),
+        ("2", "Assess potential quick wins", "Estimate effort and dependencies before selecting work."),
         ("3", "Validate performance and behavior", "Re-test model behavior, refresh/query performance and key report interactions."),
         ("4", "Re-Validate", "Run the assessment again after implementation and document the improvement."),
     ]

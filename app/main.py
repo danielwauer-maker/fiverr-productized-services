@@ -278,7 +278,10 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
         customer.mkdir()
         try:
             before = input_fingerprint(order)
+            method_before = report_method_fingerprint()
             manifest = run_pipeline(order_path, internal, require_final=require_final)
+            if method_before != report_method_fingerprint():
+                raise ValueError('Report methodology changed during generation; retry')
             if before != input_fingerprint(load_json(order_path)):
                 raise ValueError("Assessment inputs changed during generation; retry the operation")
             result = load_json(internal / "processed_assessment.json")
@@ -318,6 +321,7 @@ def run(order_path: Path, delivery: Path, require_final: bool = False):
             if before != input_fingerprint(load_json(order_path)):
                 raise ValueError("Assessment inputs changed during generation; retry the operation")
             (internal / "assessment_input.json").write_text(json.dumps({"fingerprint": before}), encoding="utf-8")
+            (internal / 'report_method.json').write_text(json.dumps({'fingerprint': method_before}), encoding='utf-8')
             pointer = delivery / "current_generation.json"
             fd, temporary = tempfile.mkstemp(prefix=".current-", dir=delivery)
             try:
@@ -370,6 +374,15 @@ def read_customer_artifacts(order: dict, delivery: Path) -> dict[str, bytes]:
     return artifacts
 
 
+def report_method_fingerprint() -> str:
+    """Bind a generation to its customer-facing rendering and wording code."""
+    root = Path(__file__).resolve().parents[1] / 'engine'
+    names = ('report_generator.py', 'customer_findings_v2.py', 'basic_image_report.py',
+             'basic_image_report_v2.py', 'basic_customer_report_v3.py', 'package_profiles.json')
+    hashes = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode('utf-8')).hexdigest()
+
+
 def approval_fingerprint(order_path: Path, delivery: Path, artifacts: dict[str, bytes] | None = None) -> str:
     """Re-evaluate current evidence and bind approval to outputs and their bytes.
 
@@ -386,6 +399,9 @@ def approval_fingerprint(order_path: Path, delivery: Path, artifacts: dict[str, 
     internal = delivery / "internal"
     if internal.is_symlink() or not internal.is_dir():
         raise ValueError("Internal delivery directory is missing or unsafe")
+    method_file = internal / 'report_method.json'
+    if method_file.is_symlink() or load_json(method_file, {}) != {'fingerprint': report_method_fingerprint()}:
+        raise ValueError('Report methodology changed or is unavailable; regenerate delivery')
     result = load_json(internal / "processed_assessment.json")
     manifest = load_json(internal / "delivery_manifest.json")
     if not isinstance(order, dict) or not isinstance(result, dict) or not isinstance(manifest, dict):

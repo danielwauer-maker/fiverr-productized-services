@@ -181,18 +181,5 @@ def generate_basic_report_images(result: dict, out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     if result.get("package") != "basic":
         return []
-    pages = [
-        out_dir/"01_basic_cover.png",
-        out_dir/"02_basic_executive_summary.png",
-        out_dir/"03_basic_detailed_findings.png",
-        out_dir/"04_basic_dashboard_model_assessment.png",
-        out_dir/"05_basic_prioritized_action_plan.png",
-    ]
-    for p in pages:
-        p.unlink(missing_ok=True)
-    b.render_page1(result,pages[0])
-    render_page2(result,pages[1])
-    b.render_page3(result,pages[2])
-    render_page4(result,pages[3])
-    render_page5(result,pages[4])
-    return pages
+    from basic_customer_report_v3 import render
+    return render(result, out_dir)
