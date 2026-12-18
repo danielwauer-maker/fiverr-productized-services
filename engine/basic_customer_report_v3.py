@@ -40,6 +40,12 @@ def _findings(result):
 
 
 def render(result, out_dir):
+    language = result.get("language", "en")
+    if language not in ("en", "de"):
+        raise ValueError("Unsupported report language")
+    labels_de = {"POWER BI\nQUICK AUDIT":"POWER BI\nKURZPRÜFUNG","EXECUTIVE\nSUMMARY":"ZUSAMMEN-\nFASSUNG","DETAILED\nFINDINGS":"DETAILLIERTE\nFESTSTELLUNGEN","ASSESSMENT\nBOUNDARY":"PRÜFUNGS-\nGRENZEN","PRIORITIZED\nACTION PLAN":"PRIORISIERTER\nMASSNAHMENPLAN","OVERALL HEALTH SCORE":"GESAMTBEWERTUNG","CONFIRMED FINDINGS":"BESTÄTIGTE FESTSTELLUNGEN","OVERALL QUALITY SCORE (WEIGHTED)":"GEWICHTETE GESAMTBEWERTUNG","CATEGORY SCORE POINTS":"KATEGORIEPUNKTE","ASSESSMENT & NEXT STEP":"PRÜFUNG UND NÄCHSTER SCHRITT","STATIC ANALYSIS":"STATISCHE ANALYSE","PERFORMANCE":"LEISTUNG","BUSINESS AND UX":"GESCHÄFT UND UX","SCORES":"BEWERTUNG","Unavailable":"Nicht verfügbar","No confirmed findings":"Keine bestätigten Feststellungen","1  Validate findings":"1  Feststellungen validieren","2  Agree scope":"2  Umfang abstimmen","3  Test changes":"3  Änderungen testen","4  Reassess":"4  Erneut prüfen"}
+    def tr(label):
+        return labels_de.get(label, label) if language == "de" else label
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     names = ['01_basic_cover.png', '02_basic_executive_summary.png',
@@ -49,58 +55,58 @@ def render(result, out_dir):
     assessment = result.get('assessment', {})
     findings = _findings(result)
 
-    im,d = _base(result, 'POWER BI\nQUICK AUDIT', 1)
+    im,d = _base(result, tr('POWER BI\nQUICK AUDIT'), 1)
     b._rr(d, (b.M, 440, b.W-b.M, 730), 24)
-    b._txt(d, (b.M+42, 475), 'OVERALL HEALTH SCORE', b.F['label'], b.MUTED)
+    b._txt(d, (b.M+42, 475), tr('OVERALL HEALTH SCORE'), b.F['label'], b.MUTED)
     score = assessment.get('score')
     if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100:
         b._txt(d, (b.M+42, 530), str(score), b.F['score'], b.NAVY)
         b._txt(d, (b.M+240, 570), '/ 100', b.F['score2'], b.MUTED)
         b._txt(d, (b.M+42, 670), str(assessment.get('band') or 'Not rated'), b.F['body_b'], b.BLUE)
     else:
-        b._txt(d, (b.M+42, 555), 'Unavailable', b.F['h2'], b.NAVY)
-    _card(d, 770, 'CONFIRMED FINDINGS', f'{len(assessment.get("findings", []))} findings in the assessed scope.', 190)
+        b._txt(d, (b.M+42, 555), tr('Unavailable'), b.F['h2'], b.NAVY)
+    _card(d, 770, tr('CONFIRMED FINDINGS'), f'{len(assessment.get("findings", []))} findings in the assessed scope.', 190)
     _card(d, 1000, 'ASSESSMENT BOUNDARY', 'Static indicators require semantic, business and, where relevant, runtime validation. Unchecked areas are not evidence of quality.', 240)
     b._footer(d); im.save(paths[0], 'PNG', optimize=True)
 
-    im,d = _base(result, 'EXECUTIVE\nSUMMARY', 2)
-    _card(d, 405, 'OVERALL QUALITY SCORE (WEIGHTED)',
-          f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else 'Unavailable', 160)
-    b._txt(d, (b.M, 590), 'CATEGORY SCORE POINTS', b.F['label'], b.MUTED)
+    im,d = _base(result, tr('EXECUTIVE\nSUMMARY'), 2)
+    _card(d, 405, tr('OVERALL QUALITY SCORE (WEIGHTED)'),
+          f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else tr('Unavailable'), 160)
+    b._txt(d, (b.M, 590), tr('CATEGORY SCORE POINTS'), b.F['label'], b.MUTED)
     from report_generator import basic_category_points
     for i, (label, points) in enumerate(basic_category_points(result)):
         y = 635 + i * 85
         b._rr(d, (b.M, y, b.W-b.M, y+70), 14)
         b._txt(d, (b.M+30, y+20), label, b.F['body_b'], b.NAVY)
         b._txt(d, (b.W-b.M-30, y+35), points, b.F['body_b'], b.NAVY, anchor='rm')
-    _card(d, 1170, 'ASSESSMENT & NEXT STEP',
+    _card(d, 1170, tr('ASSESSMENT & NEXT STEP'),
           'Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.', 230)
     b._footer(d); im.save(paths[1], 'PNG', optimize=True)
 
-    im,d = _base(result, 'DETAILED\nFINDINGS', 3)
+    im,d = _base(result, tr('DETAILED\nFINDINGS'), 3)
     total = len(assessment.get('findings', []))
     b._txt(d, (b.M, 365), f'Showing {len(findings)} of {total} confirmed findings. See PDF for full recommendations.', b.F['tiny'], b.MUTED)
     if not findings:
-        _card(d, 405, 'No confirmed findings', 'This does not establish that the project is free of issues.', 200)
+        _card(d, 405, tr('No confirmed findings'), 'This does not establish that the project is free of issues.', 200)
     for i, f in enumerate(findings):
-        title, action = customer_finding(f)
+        title, action = customer_finding(f, language)
         _card(d, 405+i*240, str(f.get('priority', '')) + '  |  ' + title, action, 220)
     b._footer(d); im.save(paths[2], 'PNG', optimize=True)
 
-    im,d = _base(result, 'ASSESSMENT\nBOUNDARY', 4)
-    _card(d, 405, 'STATIC ANALYSIS', 'The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.', 220)
-    _card(d, 665, 'PERFORMANCE', 'Query activity, runtime, cardinality and production behavior are not established by static visual counts.', 220)
-    _card(d, 925, 'BUSINESS AND UX', 'KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.', 220)
-    _card(d, 1185, 'SCORES', 'The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.', 220)
+    im,d = _base(result, tr('ASSESSMENT\nBOUNDARY'), 4)
+    _card(d, 405, tr('STATIC ANALYSIS'), 'The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.', 220)
+    _card(d, 665, tr('PERFORMANCE'), 'Query activity, runtime, cardinality and production behavior are not established by static visual counts.', 220)
+    _card(d, 925, tr('BUSINESS AND UX'), 'KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.', 220)
+    _card(d, 1185, tr('SCORES'), 'The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.', 220)
     b._footer(d); im.save(paths[3], 'PNG', optimize=True)
 
-    im,d = _base(result, 'PRIORITIZED\nACTION PLAN', 5)
+    im,d = _base(result, tr('PRIORITIZED\nACTION PLAN'), 5)
     for i, (title, text) in enumerate([
-        ('1  Validate findings', 'Review observations and intended semantics with the model owner.'),
-        ('2  Agree scope', 'Confirm priorities, dependencies, exclusions, effort and schedule before implementation.'),
-        ('3  Test changes', 'Compare representative totals, security behavior and relevant runtime measurements.'),
-        ('4  Reassess', 'Repeat the assessment after changes and document the evidence and remaining limitations.'),
+        (tr('1  Validate findings'), 'Review observations and intended semantics with the model owner.'),
+        (tr('2  Agree scope'), 'Confirm priorities, dependencies, exclusions, effort and schedule before implementation.'),
+        (tr('3  Test changes'), 'Compare representative totals, security behavior and relevant runtime measurements.'),
+        (tr('4  Reassess'), 'Repeat the assessment after changes and document the evidence and remaining limitations.'),
     ]):
-        _card(d, 405+i*280, title, text, 240)
+        _card(d, 405+i*280, tr(title), text, 240)
     b._footer(d); im.save(paths[4], 'PNG', optimize=True)
     return paths
