@@ -66,19 +66,9 @@ def render(result, out_dir):
     _card(d, 405, 'OVERALL QUALITY SCORE (WEIGHTED)',
           f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else 'Unavailable', 160)
     b._txt(d, (b.M, 590), 'CATEGORY SCORE POINTS', b.F['label'], b.MUTED)
-    groups = [
-        ('Data model + relationships', ('data_model_architecture', 'relationships')),
-        ('DAX quality', ('dax_quality',)),
-        ('Power Query', ('power_query_transformation',)),
-        ('Performance', ('performance',)),
-        ('Dashboard UX', ('dashboard_ux_visual_design',)),
-        ('Business / KPI + governance', ('business_kpi_alignment', 'maintainability_governance')),
-    ]
-    categories = assessment.get('category_scores', {})
-    for i, (label, keys) in enumerate(groups):
+    from report_generator import basic_category_points
+    for i, (label, points) in enumerate(basic_category_points(result)):
         y = 635 + i * 85
-        values = [categories.get(key) for key in keys]
-        points = str(sum(values)) if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values) else 'Unavailable'
         b._rr(d, (b.M, y, b.W-b.M, y+70), 14)
         b._txt(d, (b.M+30, y+20), label, b.F['body_b'], b.NAVY)
         b._txt(d, (b.W-b.M-30, y+35), points, b.F['body_b'], b.NAVY, anchor='rm')
