@@ -59,6 +59,22 @@ def sample_result(score=77):
 
 
 class BasicImageReportTests(unittest.TestCase):
+    def test_customer_finding_locale_catalog_parity(self):
+        from customer_findings_v2 import CUSTOMER_FINDINGS, CUSTOMER_FINDINGS_DE, customer_finding
+        self.assertEqual(set(CUSTOMER_FINDINGS), set(CUSTOMER_FINDINGS_DE))
+        for rule in CUSTOMER_FINDINGS:
+            finding = {"rule_id": rule}
+            self.assertEqual(customer_finding(finding), CUSTOMER_FINDINGS[rule])
+            self.assertEqual(customer_finding(finding, "de"), tuple(CUSTOMER_FINDINGS_DE[rule]))
+            self.assertNotEqual(customer_finding(finding), customer_finding(finding, "de"))
+
+    def test_unknown_german_finding_does_not_expose_raw_title(self):
+        from customer_findings_v2 import customer_finding
+        finding = {"rule_id": "UNKNOWN", "title": "PRIVATE RAW TITLE"}
+        self.assertNotIn("PRIVATE RAW TITLE", " ".join(customer_finding(finding, "de")))
+        with self.assertRaises(ValueError):
+            customer_finding(finding, "fr")
+
     def test_shared_category_projection(self):
         from report_generator import basic_category_points
         result = sample_result()
