@@ -10,10 +10,10 @@ def _base(result, title, page):
     # Keep arbitrary project names inside the available header space.
     for i, height in enumerate((30, 45, 65)):
         d.rounded_rectangle((b.M+i*24, 135-height, b.M+17+i*24, 135), 4, fill=b.YELLOW)
-    b._txt(d, (b.M+105, 86), 'Power BI Quick Audit', b.F['h3'], b.NAVY)
+    b._txt(d, (b.M+105, 86), ('Power BI Kurzprüfung' if result.get('language') == 'de' else 'Power BI Quick Audit'), b.F['h3'], b.NAVY)
     d.multiline_text((b.M, 155), title, font=b._font(56, True), fill=b.NAVY, spacing=0)
-    project = str(result.get('project_name') or 'Power BI project')
-    date = str(result.get('report_date') or 'Assessment')
+    project = str(result.get('project_name') or ('Power-BI-Projekt' if result.get('language') == 'de' else 'Power BI project'))
+    date = str(result.get('report_date') or ('Prüfung' if result.get('language') == 'de' else 'Assessment'))
     b._wrap(d, _break_long_words(project + ' · ' + date), (b.M, 292, b.W-b.M-35, 355),
             b.F['body_b'], b.NAVY, spacing=2, max_lines=2)
     d.rectangle((b.M, 355, b.M+72, 361), fill=b.YELLOW)
@@ -101,11 +101,26 @@ def render(result, out_dir):
         _card(d, 405+i*240, str(f.get('priority', '')) + '  |  ' + title, action, 220)
     b._footer(d); im.save(paths[2], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('ASSESSMENT\nBOUNDARY'), 4)
-    _card(d, 405, tr('STATIC ANALYSIS'), tr('The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.'), 220)
-    _card(d, 665, tr('PERFORMANCE'), tr('Query activity, runtime, cardinality and production behavior are not established by static visual counts.'), 220)
-    _card(d, 925, tr('BUSINESS AND UX'), tr('KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.'), 220)
-    _card(d, 1185, tr('SCORES'), tr('The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.'), 220)
+    im,d = _base(result, 'DASHBOARD- UND\nMODELLPRÜFUNG' if language == 'de' else 'DASHBOARD &\nMODEL ASSESSMENT', 4)
+    analysis = result.get('analysis') or {}
+    metadata = analysis.get('metadata') or {}
+    summary = analysis.get('summary') or {}
+    def count(key):
+        value = summary.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return str(value)
+        value = metadata.get(key)
+        return str(len(value)) if isinstance(value, list) else tr('Unavailable')
+    for i, (label, key) in enumerate([('Tabellen' if language == 'de' else 'Tables','tables'),('Measures','measures'),('Beziehungen' if language == 'de' else 'Relationships','relationships'),('Visuals','visuals')]):
+        x = b.M + (i % 2)*550
+        y = 405 + (i // 2)*105
+        b._rr(d,(x,y,x+520,y+90),14)
+        b._txt(d,(x+18,y+12),label,b.F['small'],b.MUTED)
+        b._txt(d,(x+18,y+45),count(key),b.F['body_b'],b.NAVY)
+    _card(d, 640, tr('STATIC ANALYSIS'), tr('The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.'), 220)
+    _card(d, 870, tr('PERFORMANCE'), tr('Query activity, runtime, cardinality and production behavior are not established by static visual counts.'), 220)
+    _card(d, 1100, tr('BUSINESS AND UX'), tr('KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.'), 220)
+    _card(d, 1330, tr('SCORES'), tr('The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.'), 220)
     b._footer(d); im.save(paths[3], 'PNG', optimize=True)
 
     im,d = _base(result, tr('PRIORITIZED\nACTION PLAN'), 5)
