@@ -21,6 +21,15 @@ def _base(result, title, page):
     return im, d
 
 
+def _footer(d, language):
+    if language == "en":
+        b._footer(d)
+        return
+    d.line((b.M,b.H-90,b.M+510,b.H-90),fill=b.MUTED,width=1)
+    b._txt(d,(b.M,b.H-78),"Erstellt von Daniel Wauer",b.F["label"],b.NAVY)
+    b._txt(d,(b.M,b.H-48),"Power BI Prüfung & Optimierung",b.F["small"],b.MUTED)
+
+
 def _break_long_words(value):
     return ' '.join(piece for word in str(value).split()
                     for piece in textwrap.wrap(word, width=25, break_on_hyphens=False))
@@ -69,7 +78,7 @@ def render(result, out_dir):
         b._txt(d, (b.M+42, 555), tr('Unavailable'), b.F['h2'], b.NAVY)
     _card(d, 770, tr('CONFIRMED FINDINGS'), (f'{len(assessment.get("findings", []))} bestätigte Feststellungen im Prüfumfang.' if language == 'de' else f'{len(assessment.get("findings", []))} findings in the assessed scope.'), 190)
     _card(d, 1000, tr('ASSESSMENT BOUNDARY'), tr('Static indicators require semantic, business and, where relevant, runtime validation. Unchecked areas are not evidence of quality.'), 240)
-    b._footer(d); im.save(paths[0], 'PNG', optimize=True)
+    _footer(d, language); im.save(paths[0], 'PNG', optimize=True)
 
     im,d = _base(result, tr('EXECUTIVE\nSUMMARY'), 2)
     _card(d, 405, tr('OVERALL QUALITY SCORE (WEIGHTED)'),
@@ -89,17 +98,17 @@ def render(result, out_dir):
                 d.rounded_rectangle((left, y+54, end, y+62), 4, fill=b.BLUE)
     _card(d, 1170, tr('ASSESSMENT & NEXT STEP'),
           tr('Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.'), 230)
-    b._footer(d); im.save(paths[1], 'PNG', optimize=True)
+    _footer(d, language); im.save(paths[1], 'PNG', optimize=True)
 
     im,d = _base(result, tr('DETAILED\nFINDINGS'), 3)
     total = len(assessment.get('findings', []))
-    b._txt(d, (b.M, 365), (f'{len(findings)} von {total} Feststellungen. Vollständige Empfehlungen im PDF.' if language == 'de' else f'Showing {len(findings)} of {total} confirmed findings. See PDF for full recommendations.'), b.F['tiny'], b.MUTED)
+    b._txt(d, (b.M, 365), (f'{len(findings)} von {total} Feststellungen. Empfehlungen auch im PDF.' if language == 'de' else f'Showing {len(findings)} of {total} confirmed findings. Recommendations also in PDF.'), b.F['tiny'], b.MUTED)
     if not findings:
         _card(d, 405, tr('No confirmed findings'), tr('This does not establish that the project is free of issues.'), 200)
     for i, f in enumerate(findings):
         title, action = customer_finding(f, language)
         _card(d, 405+i*240, str(f.get('priority', '')) + '  |  ' + title, action, 220)
-    b._footer(d); im.save(paths[2], 'PNG', optimize=True)
+    _footer(d, language); im.save(paths[2], 'PNG', optimize=True)
 
     im,d = _base(result, 'DASHBOARD- UND\nMODELLPRÜFUNG' if language == 'de' else 'DASHBOARD &\nMODEL ASSESSMENT', 4)
     analysis = result.get('analysis') or {}
@@ -121,7 +130,7 @@ def render(result, out_dir):
     _card(d, 870, tr('PERFORMANCE'), tr('Query activity, runtime, cardinality and production behavior are not established by static visual counts.'), 220)
     _card(d, 1100, tr('BUSINESS AND UX'), tr('KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.'), 220)
     _card(d, 1330, tr('SCORES'), tr('The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.'), 220)
-    b._footer(d); im.save(paths[3], 'PNG', optimize=True)
+    _footer(d, language); im.save(paths[3], 'PNG', optimize=True)
 
     im,d = _base(result, tr('PRIORITIZED\nACTION PLAN'), 5)
     for i, (title, text) in enumerate([
@@ -131,5 +140,5 @@ def render(result, out_dir):
         (tr('4  Reassess'), tr('Repeat the assessment after changes and document the evidence and remaining limitations.')),
     ]):
         _card(d, 405+i*280, tr(title), text, 240)
-    b._footer(d); im.save(paths[4], 'PNG', optimize=True)
+    _footer(d, language); im.save(paths[4], 'PNG', optimize=True)
     return paths
