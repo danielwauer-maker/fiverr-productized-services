@@ -169,7 +169,7 @@ def generate_pdf(result, output_path: Path):
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib.units import mm
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether, Flowable
     except ImportError as exc:
         raise RuntimeError("PDF generation requires reportlab. Install with: pip install -r requirements.txt") from exc
 
@@ -210,6 +210,19 @@ def generate_pdf(result, output_path: Path):
                             title=f"Power BI Health Assessment – {result.get('project_name', '')}", author="Daniel Wauer")
     story = []
 
+    class CategoryBar(Flowable):
+        def __init__(self, value, maximum):
+            super().__init__()
+            self.width, self.height = 65*mm, 4*mm
+            self.ratio = value / maximum if value is not None and maximum else None
+        def draw(self):
+            self.canv.setFillColor(colors.HexColor("#D9E0E7"))
+            self.canv.roundRect(0, 0, self.width, self.height, 2, fill=1, stroke=0)
+            if self.ratio is not None and self.ratio > 0:
+                self.canv.setFillColor(blue)
+                self.canv.roundRect(0, 0, self.width*self.ratio, self.height, 2, fill=1, stroke=0)
+
+
     cover = Table([[Paragraph(tr("POWER BI HEALTH ASSESSMENT"), styles["TitleWhite"])],
                    [Paragraph(_safe(tr(profile["name"])), styles["SubWhite"])],
                    [Spacer(1, 14*mm)],
@@ -219,7 +232,7 @@ def generate_pdf(result, output_path: Path):
                    [Paragraph(tr("Clear findings. Clear priorities. Actionable next steps."), styles["SubWhite"])]],
                   colWidths=[178*mm], rowHeights=[None,None,20*mm,None,None,12*mm,None])
     cover.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), navy), ("BOX", (0,0), (-1,-1), 0, navy), ("LEFTPADDING", (0,0), (-1,-1), 12*mm), ("RIGHTPADDING", (0,0), (-1,-1), 12*mm), ("TOPPADDING", (0,0), (-1,-1), 8*mm), ("BOTTOMPADDING", (0,0), (-1,-1), 8*mm)]))
-    story.extend([cover, PageBreak()])
+    story.extend([cover, Spacer(1, 10*mm), Paragraph(f"{score}/100 · {_safe(tr(band))}", styles["Score"]), Paragraph(f"{len(result['assessment'].get('findings', []))} {'bestätigte Feststellungen' if language == 'de' else 'confirmed findings'}", styles["H2Blue"]), Paragraph(tr("The score reflects confirmed findings in the assessed scope; it does not establish that all rules or business requirements were checked."), styles["Muted"]), PageBreak()])
 
     story.append(Paragraph(tr("Executive Summary"), styles["H1Navy"]))
     story.append(Paragraph((f"Die geprüfte Power-BI-Lösung erreicht <b>{score}/100</b> ({_safe(tr(band))}). Die Prüfung betrachtet technische Qualität, Wartbarkeit und Berichtsreife anhand der verfügbaren statischen Projektnachweise." if language == "de" else f"The assessed Power BI solution achieved a Health Score of <b>{score}/100</b> ({_safe(band)}). The assessment focused on technical quality, maintainability and reporting readiness within the available static project evidence."), styles["BodySmall"]))
@@ -235,19 +248,19 @@ def generate_pdf(result, output_path: Path):
 
     if result["package"] == "basic" or profile.get("include_category_scores"):
         story.extend([Spacer(1, 6*mm), Paragraph(tr("Health Overview"), styles["H1Navy"])])
-        rows = [[tr("Area"), tr("Score points")]]
+        rows = [[tr("Area"), "", tr("Score points")]]
         categories = result["assessment"].get("category_scores", {})
         if result["package"] == "basic":
             for label, points, maximum in basic_category_points(result, include_maximum=True):
-                rows.append([tr(label), f"{points} / {maximum}" if points != "Unavailable" else tr(points)])
+                rows.append([Paragraph(_safe(tr(label)), styles["BodySmall"]), CategoryBar(float(points) if points != "Unavailable" else None, maximum), f"{points} / {maximum}" if points != "Unavailable" else tr(points)])
         else:
             weights = json.loads((HERE / "assessment-engine-v1.json").read_text(encoding="utf-8"))["score"]["category_weights"]
             for key, maximum in weights.items():
                 value = categories.get(key)
                 valid = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and 0 <= value <= maximum
-                rows.append([tr(CATEGORY_LABELS[key]), f"{value} / {maximum}" if valid else tr("Unavailable")])
-        t = Table(rows, colWidths=[135*mm,30*mm], repeatRows=1)
-        t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), navy), ("TEXTCOLOR", (0,0), (-1,0), colors.white), ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("GRID", (0,0), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, light]), ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6)]))
+                rows.append([Paragraph(_safe(tr(CATEGORY_LABELS[key])), styles["BodySmall"]), CategoryBar(value if valid else None, maximum), f"{value} / {maximum}" if valid else tr("Unavailable")])
+        t = Table(rows, colWidths=[73*mm,69*mm,36*mm], repeatRows=1)
+        t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), navy), ("TEXTCOLOR", (0,0), (-1,0), colors.white), ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("LINEBELOW", (0,1), (-1,-1), 0.3, colors.HexColor("#D9E0E7")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, light]), ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6)]))
         story.append(t)
         story.append(Paragraph(tr("Category points reflect the scoring model; they are not measures of completeness or standalone quality ratings."), styles["Muted"]))
 
