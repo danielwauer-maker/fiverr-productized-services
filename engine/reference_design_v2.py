@@ -132,6 +132,7 @@ def executive(result, category_points):
     b._txt(d,(105,400),f"{score}/100" if valid else "—",b._font(80,True),NAVY)
     b._wrap(d,tr("Rule-based points; not proof of complete coverage.","Regelbasierte Punkte; kein Nachweis vollständiger Prüfabdeckung."),(580,410,1135,545),b.F["body"],SLATE,max_lines=3)
     b._txt(d,(72,610),tr("CATEGORY SCORE POINTS","KATEGORIEPUNKTE"),b.F["label"],NAVY)
+    ranked=[]
     for i,(label,points,maximum) in enumerate(category_points):
         y=650+i*100
         card(im,(72,y,1168,y+88),16)
@@ -165,6 +166,8 @@ def executive(result, category_points):
                 points=None
         valid=isinstance(points,(int,float)) and not isinstance(points,bool) and isinstance(maximum,(int,float)) and maximum>0 and 0<=points<=maximum
         d.rounded_rectangle((600,y+38,980,y+53),7,fill="#E3EAF2")
+        if valid:
+            ranked.append((points/maximum,label))
         if valid and points>0:
             d.rounded_rectangle((600,y+38,600+max(1,int(380*points/maximum)),y+53),7,fill="#245A91")
         b._txt(d,(1135,y+44),f"{points:g}/{maximum}" if valid else "—",b.F["body_b"],NAVY,anchor="rm")
@@ -182,7 +185,12 @@ def executive(result, category_points):
         d.rounded_rectangle((x,y+62,x+325,y+172),12,fill="#EEF5FC" if i!=1 else "#FFF4D5")
         b._fit_title(d,label,(x+12,y+72,x+313,y+112),23,18,2,SLATE)
         b._fit_title(d,value,(x+12,y+115,x+313,y+164),32,19,2,NAVY)
-    b._wrap(d,tr("Validate semantics, business context and runtime before changes. Category points do not measure coverage.","Semantik, Geschäftskontext und Laufzeit vor Änderungen validieren. Kategoriepunkte messen keine Prüfabdeckung."),(105,y+190,1135,y+285),b.F["small"],SLATE,max_lines=3)
+    if ranked:
+        best=max(v for v,_ in ranked)
+        labels=[label for v,label in ranked if v==best]
+        label=labels[0] if len(labels)==1 else tr(f"{len(labels)} categories tied",f"{len(labels)} Kategorien gleichauf")
+        b._fit_title(d,tr("Highest relative points: ","Höchster relativer Punktwert: ")+label,(105,y+182,1135,y+225),23,17,1,NAVY)
+    b._wrap(d,tr("Category points do not measure coverage. Validate semantics and runtime before changes.","Kategoriepunkte messen keine Prüfabdeckung. Semantik und Laufzeit vor Änderungen validieren."),(105,y+232,1135,y+295),b.F["small"],SLATE,max_lines=2)
     from basic_customer_report_v3 import _footer
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"02",b.F["small"],NAVY,anchor="rs")
@@ -218,7 +226,7 @@ def findings_page(result, findings):
         d.rounded_rectangle((96,y+18,190,y+68),14,fill=tint)
         b._txt(d,(143,y+43),priority if priority in colors else "—",b.F["body_b"],ink,anchor="mm")
         title,action=customer_finding(f,"de" if de else "en")
-        b._fit_title(d,_break_long_words(title),(210,y+15,1138,y+90),30,22,2,NAVY)
+        b._fit_title(d,tr("Observation: ","Beobachtung: ")+_break_long_words(title),(210,y+15,1138,y+85),29,20,2,NAVY)
         levels={"critical":tr("Critical","Kritisch"),"high":tr("High","Hoch"),"medium":tr("Medium","Mittel"),"low":tr("Low","Niedrig")}
         severity=levels.get(f.get("severity"),"—")
         effort=levels.get(f.get("effort"),"—")
