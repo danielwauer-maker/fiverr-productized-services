@@ -1,6 +1,7 @@
 """Reference-inspired artwork; no assessment data is embedded in the design."""
 from PIL import Image, ImageDraw, ImageFilter
 import textwrap
+import math
 import basic_image_report as b
 
 NAVY = "#07152F"
@@ -113,11 +114,16 @@ def executive(result, category_points):
         card(im,(72,y,1168,y+88),16)
         d=ImageDraw.Draw(im)
         b._fit_title(d,label,(100,y+12,570,y+78),25,19,2,NAVY)
+        if isinstance(points,str):
+            try:
+                points=float(points)
+            except ValueError:
+                points=None
         valid=isinstance(points,(int,float)) and not isinstance(points,bool) and isinstance(maximum,(int,float)) and maximum>0 and 0<=points<=maximum
         d.rounded_rectangle((600,y+38,980,y+53),7,fill="#E3EAF2")
         if valid and points>0:
             d.rounded_rectangle((600,y+38,600+max(1,int(380*points/maximum)),y+53),7,fill="#245A91")
-        b._txt(d,(1135,y+44),f"{points}/{maximum}" if valid else "—",b.F["body_b"],NAVY,anchor="rm")
+        b._txt(d,(1135,y+44),f"{points:g}/{maximum}" if valid else "—",b.F["body_b"],NAVY,anchor="rm")
     y=650+len(category_points)*100+20
     card(im,(72,y,1168,y+190))
     d=ImageDraw.Draw(im)
