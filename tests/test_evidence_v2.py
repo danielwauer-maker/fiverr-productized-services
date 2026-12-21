@@ -43,7 +43,7 @@ class EvidenceTests(unittest.TestCase):
         findings = result['assessment']['findings']
         self.assertEqual((result['assessment']['score'], result['assessment']['band']), (78, 'Good'))
         self.assertEqual(len(findings), 10)
-        self.assertEqual([sum(f['priority'] == p for f in findings) for p in ('P1', 'P2', 'P3')], [6, 2, 2])
+        self.assertEqual([sum(f['priority'] == p for f in findings) for p in ('P1', 'P2', 'P3', 'P4')], [5, 0, 3, 2])
         self.assertEqual(sum(f['score_deduction'] for f in findings), 22)
         self.assertEqual(sum(f.get('confirmation_source') == 'automatic_rule' for f in findings), 3)
         self.assertEqual(sum(f.get('confirmation_source') != 'automatic_rule' for f in findings), 7)
