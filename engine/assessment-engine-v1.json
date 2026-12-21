@@ -18,12 +18,36 @@
     "category_formula": "category_score = max(0, category_weight - sum(applicable finding deductions))",
     "overall_formula": "sum(category_scores)",
     "bands": [
-      {"min": 90, "max": 100, "label": "Excellent"},
-      {"min": 80, "max": 89, "label": "Strong"},
-      {"min": 70, "max": 79, "label": "Good"},
-      {"min": 60, "max": 69, "label": "Needs Improvement"},
-      {"min": 40, "max": 59, "label": "High Optimization Potential"},
-      {"min": 0, "max": 39, "label": "Critical"}
+      {
+        "min": 90,
+        "max": 100,
+        "label": "Excellent"
+      },
+      {
+        "min": 80,
+        "max": 89,
+        "label": "Strong"
+      },
+      {
+        "min": 70,
+        "max": 79,
+        "label": "Good"
+      },
+      {
+        "min": 60,
+        "max": 69,
+        "label": "Needs Improvement"
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "label": "High Optimization Potential"
+      },
+      {
+        "min": 0,
+        "max": 39,
+        "label": "Critical"
+      }
     ],
     "guardrails": [
       "Only applicable, evidence-backed findings affect the score.",
@@ -35,17 +59,29 @@
   },
   "classification": {
     "numeric_maps": {
-      "severity": {"low": 1, "medium": 2, "high": 3, "critical": 4},
-      "business_impact": {"low": 1, "medium": 2, "high": 3},
-      "effort": {"low": 1, "medium": 2, "high": 3}
+      "severity": {
+        "low": 1,
+        "medium": 2,
+        "high": 3,
+        "critical": 4
+      },
+      "business_impact": {
+        "low": 1,
+        "medium": 2,
+        "high": 3
+      },
+      "effort": {
+        "low": 1,
+        "medium": 2,
+        "high": 3
+      }
     },
-    "priority_formula": "priority_score = severity*2 + business_impact*2 + effort_bonus; effort_bonus = 2 low, 1 medium, 0 high",
+    "priority_formula": "Priority is determined by severity and business impact only; effort is used separately for quick wins.",
     "priority_rules": [
-      "Critical severity => P1 regardless of numeric score.",
-      "priority_score >= 10 => P1",
-      "priority_score 7-9 => P2",
-      "priority_score 5-6 => P3",
-      "priority_score <= 4 => P4"
+      "Critical severity: P1.",
+      "High severity: P2 for low or medium impact; P1 for high impact.",
+      "Medium severity: P3 for low or medium impact; P2 for high impact.",
+      "Low severity: P4 for low impact; P3 for medium or high impact."
     ],
     "quick_win_definition": "Business impact medium/high AND effort low AND severity not low."
   },

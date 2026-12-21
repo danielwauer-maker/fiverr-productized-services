@@ -6,7 +6,7 @@ import json
 from evaluate import ENGINE, RULES, evaluate
 
 SCHEMA_VERSION = '2.0'
-METHODOLOGY_VERSION = '2.0-v1-reevaluation-1'
+METHODOLOGY_VERSION = '2.0-v1-reevaluation-2'
 QUICK_WIN_DEFINITION = 'Business impact medium/high AND effort low AND severity not low.'
 
 
@@ -197,7 +197,7 @@ def build_potential(assessment, unresolved_rule_ids):
     p1 = [rule for rule in ids if by_id[rule]['priority'] == 'P1']
     p12 = [rule for rule in ids if by_id[rule]['priority'] in ('P1', 'P2')]
     specs = [('no_changes', 'No changes', []), ('quick_wins', 'Quick wins', quick),
-             ('p1', 'Critical priorities (P1)', p1), ('p1_p2', 'High and medium priorities (P1/P2)', p12),
+             ('p1', 'Critical priorities (P1)', p1), ('p1_p2', 'Highest and high priorities (P1/P2)', p12),
              ('all_confirmed', 'Theoretical known-finding resolution ceiling', ids)]
     scenarios = [simulate(assessment, selected, kind, title) for kind, title, selected in specs]
     details = []

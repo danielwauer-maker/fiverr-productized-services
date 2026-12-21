@@ -43,7 +43,7 @@ class EvidenceTests(unittest.TestCase):
         findings = result['assessment']['findings']
         self.assertEqual((result['assessment']['score'], result['assessment']['band']), (78, 'Good'))
         self.assertEqual(len(findings), 10)
-        self.assertEqual([sum(f['priority'] == p for f in findings) for p in ('P1', 'P2', 'P3')], [6, 2, 2])
+        self.assertEqual([sum(f['priority'] == p for f in findings) for p in ('P1', 'P2', 'P3', 'P4')], [5, 0, 3, 2])
         self.assertEqual(sum(f['score_deduction'] for f in findings), 22)
         self.assertEqual(sum(f.get('confirmation_source') == 'automatic_rule' for f in findings), 3)
         self.assertEqual(sum(f.get('confirmation_source') != 'automatic_rule' for f in findings), 7)
@@ -121,7 +121,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn('high cardinality', by_rule['DAX-007'][0]['evidence_limitations'])
         self.assertIn('not measured', by_rule['PERF-001'][0]['evidence_limitations'])
         self.assertIn('business requirement', by_rule['DMA-003'][0]['evidence_limitations'])
-        self.assertIn('not inspect descriptions', by_rule['GOV-003'][0]['evidence_limitations'])
+        self.assertIn('observes preceding TMDL description comments', by_rule['GOV-003'][0]['evidence_limitations'])
+        self.assertIn('business criticality require expert verification', by_rule['GOV-003'][0]['evidence_limitations'])
         self.assertNotIn('duration', by_rule['PERF-001'][0])
 
     def test_manual_without_static_candidate_does_not_invent_objects(self):

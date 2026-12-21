@@ -177,22 +177,37 @@ def render_page5(result, out):
 
 
 def generate_basic_report_images(result: dict, out_dir: Path):
+    """Render the canonical searchable PDF, not a second independent layout."""
+    from tempfile import TemporaryDirectory
+    import pypdfium2 as pdfium
+    from report_generator import generate_pdf
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if result.get("package") != "basic":
         return []
-    pages = [
-        out_dir/"01_basic_cover.png",
-        out_dir/"02_basic_executive_summary.png",
-        out_dir/"03_basic_detailed_findings.png",
-        out_dir/"04_basic_dashboard_model_assessment.png",
-        out_dir/"05_basic_prioritized_action_plan.png",
-    ]
-    for p in pages:
-        p.unlink(missing_ok=True)
-    b.render_page1(result,pages[0])
-    render_page2(result,pages[1])
-    b.render_page3(result,pages[2])
-    render_page4(result,pages[3])
-    render_page5(result,pages[4])
-    return pages
+    names = ["01_basic_cover.png", "02_basic_executive_summary.png",
+             "03_basic_detailed_findings.png", "04_basic_dashboard_model_assessment.png",
+             "05_basic_prioritized_action_plan.png"]
+    with TemporaryDirectory() as td:
+        pdf = Path(td) / "report.pdf"
+        generate_pdf(result, pdf)
+        doc = pdfium.PdfDocument(str(pdf))
+        try:
+            if len(doc) != len(names):
+                raise ValueError("Basic report must contain exactly five pages; review layout before delivery")
+            for i, name in enumerate(names):
+                page = doc[i]
+                try:
+                    bitmap = page.render(scale=1240 / page.get_width())
+                    try:
+                        img = bitmap.to_pil().convert("RGB")
+                        if img.size != (1240, 1754):
+                            img = img.resize((1240, 1754))
+                        img.save(out_dir / name, "PNG", optimize=True)
+                    finally:
+                        bitmap.close()
+                finally:
+                    page.close()
+        finally:
+            doc.close()
+    return [out_dir / name for name in names]

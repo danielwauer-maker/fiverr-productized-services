@@ -45,7 +45,7 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual((assessment['score'], assessment['band']), (78, 'Good'))
         findings = assessment['findings']
         self.assertEqual(len(findings), 10)
-        self.assertEqual([sum(x['priority'] == p for x in findings) for p in ('P1','P2','P3')], [6,2,2])
+        self.assertEqual([sum(x['priority'] == p for x in findings) for p in ('P1', 'P2', 'P3', 'P4')], [5, 0, 3, 2])
         self.assertEqual(sum(f['score_deduction'] for f in findings), 22)
         recommendations = assessment['recommendations_v2']
         self.assertEqual(len(recommendations), 10)

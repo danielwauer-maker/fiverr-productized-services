@@ -32,14 +32,15 @@ class OptimizationTests(unittest.TestCase):
     def test_reference_standard_scenarios_and_categories(self):
         a = self.assessment()
         self.assertEqual((a['score'], a['band'], len(a['findings'])), (78, 'Good', 10))
-        self.assertEqual([sum(f['priority']==p for f in a['findings']) for p in ('P1','P2','P3')], [6,2,2])
+        self.assertEqual([sum(f['priority']==p for f in a['findings']) for p in ('P1', 'P2', 'P3', 'P4')], [5, 0, 3, 2])
         self.assertEqual(sum(f['score_deduction'] for f in a['findings']), 22)
         scenarios = a['optimization_potential_v2']['scenarios']
         self.assertEqual([s['scenario_type'] for s in scenarios], ['no_changes','quick_wins','p1','p1_p2','all_confirmed'])
-        self.assertEqual([s['conditional_target_score'] for s in scenarios], [78,86,95,98,100])
-        self.assertEqual([s['conditional_recoverable_points'] for s in scenarios], [0,8,17,20,22])
+        self.assertEqual([s['conditional_target_score'] for s in scenarios], [78,86,93,93,100])
+        self.assertEqual([s['conditional_recoverable_points'] for s in scenarios], [0,8,15,15,22])
         self.assertEqual(scenarios[1]['selected_rule_ids'], ['DMA-003','GOV-003','REL-001'])
-        self.assertEqual(scenarios[2]['selected_rule_ids'], ['DAX-007','DMA-003','GOV-003','PERF-001','REL-001','REL-002'])
+        self.assertEqual(scenarios[2]['selected_rule_ids'], sorted(f['rule_id'] for f in a['findings'] if f['priority'] == 'P1'))
+        self.assertEqual(scenarios[3]['selected_rule_ids'], scenarios[2]['selected_rule_ids'])
         self.assertEqual(scenarios[3]['conditional_target_classification'], 'Excellent')
         self.assertEqual(len(scenarios[4]['selected_rule_ids']), 10)
         changes = {x['category']:x['change'] for x in scenarios[4]['category_score_changes']}

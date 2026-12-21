@@ -28,6 +28,8 @@ def validate_order(order):
     missing = [k for k in REQUIRED if k not in order]
     if missing:
         raise ValueError(f"Missing required intake fields: {', '.join(missing)}")
+    if order.get("language", "en") not in ("en", "de"):
+        raise ValueError("language must be en or de")
     if order["package"] not in PACKAGES:
         raise ValueError("package must be basic, standard or premium")
     if order["scope_confirmed"] is not True:
@@ -116,6 +118,7 @@ def process(order):
     return {
         "order_id": order["order_id"],
         "package": order["package"],
+        "language": order.get("language", "en"),
         "customer_name": order.get("customer_name", "Client"),
         "project_name": order.get("project_name") or analysis["summary"].get("project", "Power BI Project"),
         "report_date": order.get("report_date", "October 2026"),
