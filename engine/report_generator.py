@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from html import escape
 import json, math
-from customer_findings_v2 import customer_finding, customer_objects
+from customer_findings_v2 import customer_finding, customer_objects, customer_validation
 
 HERE = Path(__file__).resolve().parent
 PROFILES = json.loads((HERE / "package_profiles.json").read_text(encoding="utf-8"))
@@ -288,11 +288,8 @@ def generate_pdf(result, output_path: Path):
             if objects:
                 label = ("Betroffene Berichtsseiten" if language == "de" else "Affected report pages") if f.get("rule_id") == "PERF-001" else ("Beispiele betroffener Measures" if language == "de" else "Examples of affected measures")
                 body.insert(2, Paragraph(f"<b>{label}:</b> {_safe('; '.join(objects))}", styles["BodySmall"]))
-            if f.get("rule_id") == "GOV-003":
-                acceptance = ("Fachliche Definition, Einheit, Filterbedingungen und Verantwortlichkeit dokumentieren; KPI-Ergebnisse vor und nach der Änderung vergleichen." if language == "de" else "Document business definition, unit, filter conditions and ownership; compare KPI results before and after the change.")
-                body.insert(-1, Paragraph(f"<b>{'Abnahmekriterium' if language == 'de' else 'Acceptance criterion'}:</b> {_safe(acceptance)}", styles["BodySmall"]))
-            elif f.get("rule_id") == "PERF-001":
-                acceptance = ("Repräsentative Interaktionen mit dem Performance Analyzer messen und dokumentieren; Änderungen nur bei nachgewiesenem Bedarf vornehmen." if language == "de" else "Measure and document representative interactions using Performance Analyzer; make changes only when justified by evidence.")
+            acceptance = customer_validation(f, result["assessment"].get("recommendations_v2", []), language)
+            if acceptance:
                 body.insert(-1, Paragraph(f"<b>{'Abnahmekriterium' if language == 'de' else 'Acceptance criterion'}:</b> {_safe(acceptance)}", styles["BodySmall"]))
         story.append(KeepTogether(body))
 
