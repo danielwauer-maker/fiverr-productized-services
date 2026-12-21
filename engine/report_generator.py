@@ -408,7 +408,8 @@ def generate_deliverables(result, out_dir: Path):
     review_count = result.get("review", {}).get("review_required_count", 0)
     prefix = "DRAFT_" if review_count else ""
     report_path = out_dir / f"{prefix}Power_BI_Health_Assessment_{result['order_id']}.pdf"
-    generate_pdf(result, report_path)
+    from reference_package_preview import export_package_candidate
+    export_package_candidate(result, report_path, release=True)
 
     delivery = build_delivery_summary(result)
     (out_dir / "fiverr_delivery_message.txt").write_text(delivery, encoding="utf-8")
