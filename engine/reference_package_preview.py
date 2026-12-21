@@ -7,7 +7,7 @@ from pypdf import PdfReader, PdfWriter
 from report_generator import generate_pdf, basic_category_points, _sorted_findings, PROFILES
 from reference_design_v2 import cover, executive, findings_page, model_page, action_page
 
-def export_package_candidate(result, output):
+def export_package_candidate(result, output, *, release=False):
     package=result["package"]
     if package not in ("basic","standard","premium"):
         raise ValueError("Unsupported package")
@@ -32,7 +32,7 @@ def export_package_candidate(result, output):
         writer=PdfWriter()
         writer.append(str(overview),outline_item="Grafische Übersicht" if de else "Graphical overview")
         writer.append(str(details),outline_item="Technischer Anhang" if de else "Technical appendix")
-        writer.add_metadata({"/Title":f"Power BI {package.title()} - internal review candidate"})
+        writer.add_metadata({"/Title":f"Power BI {package.title()} - "+(("Prüfbericht" if de else "Audit report") if release else "internal review candidate")})
         with output.open("wb") as stream:
             writer.write(stream)
         reader=PdfReader(str(output))
