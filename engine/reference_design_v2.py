@@ -69,11 +69,18 @@ def cover(result):
     d=ImageDraw.Draw(im)
     b._txt(d,(112,825),tr("HEALTH SCORE WITHIN ASSESSED SCOPE","BEWERTUNG IM UNTERSUCHTEN PRÜFUMFANG"),b.F["label"],SLATE)
     valid = isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
-    b._txt(d,(112,875),str(score) if valid else "—",b._font(125,True),NAVY)
+    b._txt(d,(112,875),f"{score:g}" if valid else "—",b._font(125,True),NAVY)
     if valid:
-        right = d.textbbox((112,875),str(score),font=b._font(125,True))[2]
+        right = d.textbbox((112,875),f"{score:g}",font=b._font(125,True))[2]
         b._txt(d,(right+24,925),"/ 100",b._font(52,True),SLATE)
-    b._wrap(d,tr("Rule-based score, not proof of complete coverage.","Regelbasierte Bewertung, kein Nachweis vollständiger Prüfabdeckung."),(112,1040,1128,1100),b.F["small"],SLATE,max_lines=2)
+    # A proportional score gauge, not a coverage indicator.
+    ring=(825,838,1065,1078)
+    d.arc(ring,135,405,fill="#E3EAF2",width=24)
+    if valid and score>0:
+        d.arc(ring,135,135+270*score/100,fill="#245A91",width=24)
+    b._txt(d,(945,948),f"{score:g}" if valid else "—",b._font(48,True),NAVY,anchor="mm")
+    b._txt(d,(945,993),"/ 100",b.F["small"],SLATE,anchor="mm")
+    b._wrap(d,tr("Rule-based score, not proof of complete coverage.","Regelbasierte Bewertung, kein Nachweis vollständiger Prüfabdeckung."),(112,1030,790,1105),b.F["small"],SLATE,max_lines=2)
     items=[
         (tr("Confirmed findings","Bestätigte Feststellungen"),str(len(findings)),"#EAF3FF"),
         (tr("Priority P1","Priorität P1"),str(sum(f.get("priority")=="P1" for f in findings)),"#FFF4C7"),
@@ -84,7 +91,18 @@ def cover(result):
         card(im,(72,y,970,y+132),18)
         d=ImageDraw.Draw(im)
         d.ellipse((96,y+30,168,y+102),fill=tint)
-        b._txt(d,(132,y+66),str(i+1),b.F["h3"],NAVY,anchor="mm")
+        if i==0:
+            for j in range(3):
+                yy=y+49+j*15
+                d.line((114,yy,120,yy+5,128,yy-5),fill=NAVY,width=3)
+                d.line((135,yy,151,yy),fill=NAVY,width=3)
+        elif i==1:
+            d.polygon([(132,y+40),(153,y+84),(111,y+84)],outline=NAVY,width=3)
+            d.line((132,y+54,132,y+69),fill=NAVY,width=4)
+            d.ellipse((130,y+75,134,y+79),fill=NAVY)
+        else:
+            d.ellipse((113,y+47,151,y+85),outline=NAVY,width=3)
+            d.line((132,y+53,132,y+66,142,y+72),fill=NAVY,width=3)
         b._fit_title(d,label,(190,y+16,940,y+60),26,20,1,NAVY)
         b._fit_title(d,value,(190,y+62,940,y+116),34,22,1,NAVY)
     from basic_customer_report_v3 import _footer
