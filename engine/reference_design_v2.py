@@ -89,3 +89,41 @@ def cover(result):
     from basic_customer_report_v3 import _footer
     _footer(d, "de" if de else "en")
     return im
+
+def executive(result, category_points):
+    """Render weighted points, not inferred category quality ratings."""
+    de = result.get("language") == "de"
+    tr = lambda en, german: german if de else en
+    assessment = result.get("assessment", {})
+    im = background()
+    d = ImageDraw.Draw(im)
+    brand(d,72,48)
+    b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
+    b._fit_title(d,tr("EXECUTIVE SUMMARY","ZUSAMMENFASSUNG"),(72,200,1168,310),60,38,2,NAVY)
+    card(im,(72,335,1168,570))
+    d=ImageDraw.Draw(im)
+    b._txt(d,(105,360),tr("SCORE WITHIN ASSESSED SCOPE","BEWERTUNG IM UNTERSUCHTEN PRÜFUMFANG"),b.F["label"],SLATE)
+    score=assessment.get("score")
+    valid=isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
+    b._txt(d,(105,400),f"{score}/100" if valid else "—",b._font(80,True),NAVY)
+    b._wrap(d,tr("Rule-based points; not proof of complete coverage.","Regelbasierte Punkte; kein Nachweis vollständiger Prüfabdeckung."),(580,410,1135,545),b.F["body"],SLATE,max_lines=3)
+    b._txt(d,(72,610),tr("CATEGORY SCORE POINTS","KATEGORIEPUNKTE"),b.F["label"],NAVY)
+    for i,(label,points,maximum) in enumerate(category_points):
+        y=650+i*100
+        card(im,(72,y,1168,y+88),16)
+        d=ImageDraw.Draw(im)
+        b._fit_title(d,label,(100,y+12,570,y+78),25,19,2,NAVY)
+        valid=isinstance(points,(int,float)) and not isinstance(points,bool) and isinstance(maximum,(int,float)) and maximum>0 and 0<=points<=maximum
+        d.rounded_rectangle((600,y+38,980,y+53),7,fill="#E3EAF2")
+        if valid and points>0:
+            d.rounded_rectangle((600,y+38,600+max(1,int(380*points/maximum)),y+53),7,fill="#245A91")
+        b._txt(d,(1135,y+44),f"{points}/{maximum}" if valid else "—",b.F["body_b"],NAVY,anchor="rm")
+    y=650+len(category_points)*100+20
+    card(im,(72,y,1168,y+190))
+    d=ImageDraw.Draw(im)
+    b._txt(d,(105,y+20),tr("ASSESSMENT & NEXT STEP","PRÜFUNG UND NÄCHSTER SCHRITT"),b.F["label"],NAVY)
+    b._wrap(d,tr("Validate semantics, business context and runtime before implementing changes. Unchecked areas are not evidence of quality.","Semantik, Geschäftskontext und Laufzeit vor Änderungen validieren. Ungeprüfte Bereiche sind kein Qualitätsnachweis."),(105,y+60,1135,y+175),b.F["body"],SLATE,max_lines=3)
+    from basic_customer_report_v3 import _footer
+    _footer(d,"de" if de else "en")
+    b._txt(d,(1168,1706),"02",b.F["small"],NAVY,anchor="rs")
+    return im
