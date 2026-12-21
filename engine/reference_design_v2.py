@@ -71,15 +71,16 @@ def cover(result):
     d.rectangle((76,550,160,557),fill=GOLD)
     project = str(result.get("project_name") or tr("Power BI project","Power-BI-Projekt"))
     b._wrap(d," ".join(p for w in project.split() for p in textwrap.wrap(w,25)),(76,575,1160,655),b._font(30,True),NAVY,max_lines=2)
-    b._wrap(d,str(result.get("report_date") or ""),(76,665,1160,710),b.F["body"],SLATE,max_lines=1)
+    b._wrap(d,tr("Assessment date: ","Prüfdatum: ")+str(result.get("report_date") or "—"),(76,665,1160,710),b.F["body"],SLATE,max_lines=1)
+    b._txt(d,(76,716),tr("Static assessment · available project metadata","Statische Prüfung · verfügbare Projektmetadaten"),b._font(20),SLATE)
     card(im,(72,750,1168,1120))
     d=ImageDraw.Draw(im)
-    b._txt(d,(112,825),tr("HEALTH SCORE WITHIN ASSESSED SCOPE","BEWERTUNG IM UNTERSUCHTEN PRÜFUMFANG"),b.F["label"],SLATE)
+    b._txt(d,(112,790),tr("HEALTH SCORE WITHIN ASSESSED SCOPE","BEWERTUNG IM UNTERSUCHTEN PRÜFUMFANG"),b.F["label"],SLATE)
     valid = isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
-    b._txt(d,(112,875),f"{score:g}" if valid else "—",b._font(125,True),NAVY)
+    b._txt(d,(112,845),f"{score:g}" if valid else "—",b._font(125,True),NAVY)
     if valid:
-        right = d.textbbox((112,875),f"{score:g}",font=b._font(125,True))[2]
-        b._txt(d,(right+24,925),"/ 100",b._font(52,True),SLATE)
+        right = d.textbbox((112,845),f"{score:g}",font=b._font(125,True))[2]
+        b._txt(d,(right+24,895),"/ 100",b._font(52,True),SLATE)
     # A proportional score gauge, not a coverage indicator.
     ring=(825,838,1065,1078)
     d.arc(ring,135,405,fill="#E3EAF2",width=24)
@@ -95,7 +96,7 @@ def cover(result):
     ]
     for i,(label,value,tint) in enumerate(items):
         y=1145+i*150
-        card(im,(72,y,970,y+132),18)
+        card(im,(72,y,1050,y+132),18)
         d=ImageDraw.Draw(im)
         d.ellipse((96,y+30,168,y+102),fill=tint)
         if i==0:
@@ -110,8 +111,8 @@ def cover(result):
         else:
             d.ellipse((113,y+47,151,y+85),outline=NAVY,width=3)
             d.line((132,y+53,132,y+66,142,y+72),fill=NAVY,width=3)
-        b._fit_title(d,label,(190,y+16,940,y+60),26,20,1,NAVY)
-        b._fit_title(d,value,(190,y+62,940,y+116),34,22,1,NAVY)
+        b._fit_title(d,label,(190,y+16,1020,y+60),26,20,1,NAVY)
+        b._fit_title(d,value,(190,y+62,1020,y+116),34,22,1,NAVY)
     from basic_customer_report_v3 import _footer
     _footer(d, "de" if de else "en")
     return im
@@ -132,7 +133,9 @@ def executive(result, category_points):
     score=assessment.get("score")
     valid=isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
     b._txt(d,(105,400),f"{score}/100" if valid else "—",b._font(80,True),NAVY)
-    b._wrap(d,tr("Rule-based points; not proof of complete coverage.","Regelbasierte Punkte; kein Nachweis vollständiger Prüfabdeckung."),(580,410,1135,545),b.F["body"],SLATE,max_lines=3)
+    d.line((540,410,540,540),fill="#E3EAF2",width=2)
+    b._txt(d,(575,405),tr("ASSESSMENT BASIS","BEWERTUNGSGRUNDLAGE"),b._font(21,True),NAVY)
+    b._wrap(d,tr("Rule-based points; not proof of complete coverage.","Regelbasierte Punkte; kein Nachweis vollständiger Prüfabdeckung."),(575,440,1135,545),b.F["body"],SLATE,max_lines=3)
     b._txt(d,(72,610),tr("CATEGORY SCORE POINTS","KATEGORIEPUNKTE"),b.F["label"],NAVY)
     ranked=[]
     for i,(label,points,maximum) in enumerate(category_points):
@@ -191,7 +194,8 @@ def executive(result, category_points):
         best=max(v for v,_ in ranked)
         labels=[label for v,label in ranked if v==best]
         label=labels[0] if len(labels)==1 else tr(f"{len(labels)} categories tied",f"{len(labels)} Kategorien gleichauf")
-        b._fit_title(d,tr("Highest relative points: ","Höchster relativer Punktwert: ")+label,(105,y+182,1135,y+225),23,17,1,NAVY)
+        label+=f" ({best:.0%})"
+        b._fit_title(d,tr("Highest share of possible points: ","Höchster Anteil möglicher Punkte: ")+label,(105,y+182,1135,y+225),23,17,1,NAVY)
     b._wrap(d,tr("Category points do not measure coverage. Validate semantics and runtime before changes.","Kategoriepunkte messen keine Prüfabdeckung. Semantik und Laufzeit vor Änderungen validieren."),(105,y+232,1135,y+295),b.F["small"],SLATE,max_lines=2)
     from basic_customer_report_v3 import _footer
     _footer(d,"de" if de else "en")
