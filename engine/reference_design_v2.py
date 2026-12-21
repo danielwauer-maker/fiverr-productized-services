@@ -31,9 +31,59 @@ def card(im, bounds, radius=22):
     shadow=Image.new("RGBA",im.size)
     x,y,r,z=bounds
     ImageDraw.Draw(shadow).rounded_rectangle((x,y+8,r,z+8),radius,fill=(32,60,95,24))
-    im.paste(shadow.filter(ImageFilter.GaussianBlur(12)),(0,0),shadow.filter(ImageFilter.GaussianBlur(12)))
+    blurred = shadow.filter(ImageFilter.GaussianBlur(12))
+    im.paste(blurred, (0,0), blurred.getchannel('A'))
     ImageDraw.Draw(im).rounded_rectangle(bounds,radius,fill="#FFFFFF",outline="#E3EAF2",width=2)
 
 def brand(draw,x,y):
     for i,height in enumerate((48,80,118)):
         draw.rounded_rectangle((x+i*42,y+118-height,x+i*42+35,y+118),7,fill=GOLD)
+
+def cover(result):
+    """Render a bilingual cover using only confirmed assessment data."""
+    de = result.get("language") == "de"
+    def tr(en, german):
+        return german if de else en
+    assessment = result.get("assessment", {})
+    findings = assessment.get("findings", [])
+    score = assessment.get("score")
+    im = background()
+    d = ImageDraw.Draw(im)
+    brand(d,72,65)
+    b._txt(d,(220,110),"Power BI",b._font(40,True),NAVY)
+    titles = {
+        "basic":tr("QUICK AUDIT","KURZPRÜFUNG"),
+        "standard":tr("HEALTH AUDIT","HEALTH AUDIT"),
+        "premium":tr("COMPLETE ASSESSMENT","UMFASSENDE PRÜFUNG"),
+    }
+    b._txt(d,(72,230),"POWER BI",b._font(100,True),NAVY)
+    b._fit_title(d,titles[result["package"]],(72,345,1168,510),92,48,2,NAVY)
+    b._txt(d,(76,530),tr("Dashboard & Model Quality Assessment","Dashboard- und Modellprüfung"),b._font(32),SLATE)
+    d.rectangle((76,590,160,597),fill=GOLD)
+    project = str(result.get("project_name") or tr("Power BI project","Power-BI-Projekt"))
+    b._wrap(d,project,(76,620,1160,700),b._font(30,True),NAVY,max_lines=2)
+    b._wrap(d,str(result.get("report_date") or ""),(76,710,1160,755),b.F["body"],SLATE,max_lines=1)
+    card(im,(72,795,1168,1120))
+    d=ImageDraw.Draw(im)
+    b._txt(d,(112,825),tr("HEALTH SCORE WITHIN ASSESSED SCOPE","BEWERTUNG IM UNTERSUCHTEN PRÜFUMFANG"),b.F["label"],SLATE)
+    valid = isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
+    b._txt(d,(112,875),str(score) if valid else "—",b._font(125,True),NAVY)
+    if valid:
+        b._txt(d,(360,925),"/ 100",b._font(52,True),SLATE)
+    b._wrap(d,tr("Rule-based score, not proof of complete coverage.","Regelbasierte Bewertung, kein Nachweis vollständiger Prüfabdeckung."),(112,1040,1128,1100),b.F["small"],SLATE,max_lines=2)
+    overall=assessment.get("coverage_v2",{}).get("overall",{})
+    items=[
+        (tr("Confirmed findings","Bestätigte Feststellungen"),str(len(findings)),"#EAF3FF"),
+        (tr("Priority P1","Priorität P1"),str(sum(f.get("priority")=="P1" for f in findings)),"#FFF4C7"),
+        (tr("Runtime validation","Laufzeitvalidierung"),tr("Not established","Nicht nachgewiesen"),"#E6F7EA"),
+    ]
+    for i,(label,value,tint) in enumerate(items):
+        x=72+i*370
+        card(im,(x,1160,x+356,1430))
+        d=ImageDraw.Draw(im)
+        d.ellipse((x+24,1184,x+84,1244),fill=tint)
+        b._txt(d,(x+54,1214),str(i+1),b.F["h3"],NAVY,anchor="mm")
+        b._fit_title(d,label,(x+24,1260,x+332,1335),26,20,2,NAVY)
+        b._fit_title(d,value,(x+24,1340,x+332,1410),36,21,2,NAVY)
+    b._footer(d) if not de else b._txt(d,(72,1660),"Erstellt von Daniel Wauer",b.F["label"],NAVY)
+    return im
