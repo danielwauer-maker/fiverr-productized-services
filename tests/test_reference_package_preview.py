@@ -20,7 +20,7 @@ class ReferencePackageTests(unittest.TestCase):
         def image(*args):
             return Image.new("RGB",(124,175),"white")
         with tempfile.TemporaryDirectory() as tmp:
-            with patch.multiple(preview,cover=image,executive=image,findings_page=image,model_page=image,action_page=image,generate_pdf=details):
+            with patch.multiple(preview,cover=image,executive=image,findings_page=image,model_page=image,action_page=image), patch.object(preview.report_generator, 'generate_pdf', details):
                 for package in ("basic","standard","premium"):
                     for language in ("de","en"):
                         with self.subTest(package=package,language=language):
