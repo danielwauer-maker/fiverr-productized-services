@@ -121,7 +121,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn('high cardinality', by_rule['DAX-007'][0]['evidence_limitations'])
         self.assertIn('not measured', by_rule['PERF-001'][0]['evidence_limitations'])
         self.assertIn('business requirement', by_rule['DMA-003'][0]['evidence_limitations'])
-        self.assertIn('not inspect descriptions', by_rule['GOV-003'][0]['evidence_limitations'])
+        self.assertIn('observes preceding TMDL description comments', by_rule['GOV-003'][0]['evidence_limitations'])
+        self.assertIn('business criticality require expert verification', by_rule['GOV-003'][0]['evidence_limitations'])
         self.assertNotIn('duration', by_rule['PERF-001'][0])
 
     def test_manual_without_static_candidate_does_not_invent_objects(self):
