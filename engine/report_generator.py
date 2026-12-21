@@ -135,7 +135,7 @@ Bestätigte Feststellungen: {len(findings)}
 Höchste Prioritäten:
 {top_de}
 
-Der beigefügte Bericht erläutert die Feststellungen und empfohlenen nächsten Schritte. Fachliche und laufzeitbezogene Aussagen bedürfen gegebenenfalls weiterer Validierung.
+Der beigefügte Bericht erläutert die Feststellungen und empfohlenen nächsten Schritte. Nicht geprüfte Bereiche sind kein Qualitätsnachweis. Fachliche und laufzeitbezogene Aussagen bedürfen gegebenenfalls weiterer Validierung.
 
 Mit freundlichen Grüßen
 Daniel
@@ -286,7 +286,7 @@ def generate_pdf(result, output_path: Path):
         if result["package"] in ("standard", "premium"):
             objects = customer_objects(f, language)
             if objects:
-                label = "Beispiele betroffener Measures" if language == "de" else "Examples of affected measures"
+                label = ("Betroffene Berichtsseiten" if language == "de" else "Affected report pages") if f.get("rule_id") == "PERF-001" else ("Beispiele betroffener Measures" if language == "de" else "Examples of affected measures")
                 body.insert(2, Paragraph(f"<b>{label}:</b> {_safe('; '.join(objects))}", styles["BodySmall"]))
             if f.get("rule_id") == "GOV-003":
                 acceptance = ("Fachliche Definition, Einheit, Filterbedingungen und Verantwortlichkeit dokumentieren; KPI-Ergebnisse vor und nach der Änderung vergleichen." if language == "de" else "Document business definition, unit, filter conditions and ownership; compare KPI results before and after the change.")
