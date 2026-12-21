@@ -68,7 +68,7 @@ def render(result, out_dir):
 
     from reference_design_v2 import cover
     score = assessment.get('score')
-    cover(result).save(paths[0], 'PNG', optimize=True)
+    cover(dict(result, package='basic')).save(paths[0], 'PNG', optimize=True)
 
     from reference_design_v2 import executive
     from report_generator import basic_category_points
