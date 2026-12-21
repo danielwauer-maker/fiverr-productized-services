@@ -115,6 +115,8 @@ def cover(result):
         b._fit_title(d,value,(190,y+62,1020,y+116),34,22,1,NAVY)
     from basic_customer_report_v3 import _footer
     _footer(d, "de" if de else "en")
+    if result.get("review",{}).get("review_required_count",0):
+        b._txt(d,(1168,65),tr("DRAFT","ENTWURF"),b._font(24,True),"#A32929",anchor="ra")
     return im
 
 def executive(result, category_points):
@@ -294,7 +296,10 @@ def model_page(result):
         if not (isinstance(value,int) and not isinstance(value,bool) and value>=0):
             value=len(metadata[key]) if isinstance(metadata.get(key),list) else "—"
         b._txt(d,(x+25,y+18),label,b.F["label"],SLATE)
-        b._txt(d,(x+25,y+52),str(value),b._font(54,True),NAVY)
+        if value == "—":
+            b._fit_title(d,tr("Not available","Nicht verfügbar"),(x+25,y+52,x+516,y+125),32,22,2,NAVY)
+        else:
+            b._txt(d,(x+25,y+52),str(value),b._font(54,True),NAVY)
     card(im,(72,710,1168,1110))
     d=ImageDraw.Draw(im)
     b._txt(d,(100,730),tr("OBSERVED TABLE RELATIONSHIPS","BEOBACHTETE TABELLENBEZIEHUNGEN"),b.F["label"],NAVY)
