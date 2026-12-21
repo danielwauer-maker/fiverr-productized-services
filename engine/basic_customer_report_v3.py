@@ -70,25 +70,11 @@ def render(result, out_dir):
     score = assessment.get('score')
     cover(result).save(paths[0], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('EXECUTIVE\nSUMMARY'), 2)
-    _card(d, 405, tr('OVERALL QUALITY SCORE (WEIGHTED)'),
-          f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else tr('Unavailable'), 160)
-    b._txt(d, (b.M, 590), tr('CATEGORY SCORE POINTS'), b.F['label'], b.MUTED)
+    from reference_design_v2 import executive
     from report_generator import basic_category_points
-    for i, (label, points, maximum) in enumerate(basic_category_points(result, include_maximum=True)):
-        y = 635 + i * 85
-        b._rr(d, (b.M, y, b.W-b.M, y+70), 14)
-        b._txt(d, (b.M+30, y+20), tr(label), b.F['body_b'], b.NAVY)
-        b._txt(d, (b.W-b.M-30, y+25), f'{points} / {maximum}' if points != 'Unavailable' else tr(points), b.F['small'], b.NAVY, anchor='rm')
-        if points != 'Unavailable' and 0 <= float(points) <= maximum:
-            left, right = b.M+30, b.W-b.M-30
-            d.rounded_rectangle((left, y+54, right, y+62), 4, fill='#D9E0E7')
-            end = left + int((right-left)*float(points)/maximum)
-            if end > left:
-                d.rounded_rectangle((left, y+54, end, y+62), 4, fill=b.BLUE)
-    _card(d, 1170, tr('ASSESSMENT & NEXT STEP'),
-          tr('Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.'), 230)
-    _footer(d, language); im.save(paths[1], 'PNG', optimize=True)
+    points = [(tr(label), value, maximum) for label, value, maximum in
+              basic_category_points(result, include_maximum=True)]
+    executive(result, points).save(paths[1], 'PNG', optimize=True)
 
     im,d = _base(result, tr('DETAILED\nFINDINGS'), 3)
     total = len(assessment.get('findings', []))
