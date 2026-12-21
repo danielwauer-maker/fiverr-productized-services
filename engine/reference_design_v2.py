@@ -162,3 +162,42 @@ def findings_page(result, findings):
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"03",b.F["small"],NAVY,anchor="rs")
     return im
+
+def model_page(result):
+    """Display observed model inventory and explicit assessment boundaries."""
+    from basic_customer_report_v3 import _footer
+    de=result.get("language")=="de"
+    tr=lambda en,german:german if de else en
+    im=background()
+    d=ImageDraw.Draw(im)
+    brand(d,72,48)
+    b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
+    b._fit_title(d,tr("DASHBOARD & MODEL ASSESSMENT","DASHBOARD- UND MODELLPRÜFUNG"),(72,200,1168,340),56,34,2,NAVY)
+    analysis=result.get("analysis") or {}
+    summary=analysis.get("summary") or {}
+    metadata=analysis.get("metadata") or {}
+    for i,(label,key) in enumerate([(tr("Tables","Tabellen"),"tables"),("Measures","measures"),(tr("Relationships","Beziehungen"),"relationships"),("Visuals","visuals")]):
+        x=72+(i%2)*555
+        y=365+(i//2)*160
+        card(im,(x,y,x+541,y+145))
+        d=ImageDraw.Draw(im)
+        value=summary.get(key)
+        if not (isinstance(value,int) and not isinstance(value,bool) and value>=0):
+            value=len(metadata[key]) if isinstance(metadata.get(key),list) else "—"
+        b._txt(d,(x+25,y+18),label,b.F["label"],SLATE)
+        b._txt(d,(x+25,y+52),str(value),b._font(54,True),NAVY)
+    sections=[
+        (tr("MODEL & DATA","MODELL UND DATEN"),tr("Observed project metadata and selected static indicators; completeness is not established.","Beobachtete Projektmetadaten und ausgewählte statische Hinweise; Vollständigkeit nicht nachgewiesen.")),
+        (tr("PERFORMANCE","LEISTUNG"),tr("Visual counts do not establish query activity or measured runtime.","Visualanzahlen belegen weder Abfrageaktivität noch gemessene Laufzeit.")),
+        (tr("BUSINESS & UX","GESCHÄFT UND UX"),tr("KPI semantics, accessibility and user acceptance require additional context.","KPI-Semantik, Barrierefreiheit und Anwenderakzeptanz erfordern zusätzlichen Kontext.")),
+        (tr("ASSESSMENT SCOPE","PRÜFUMFANG"),tr("Unchecked areas are not evidence of quality.","Ungeprüfte Bereiche sind kein Qualitätsnachweis."))]
+    for i,(label,body) in enumerate(sections):
+        y=710+i*220
+        card(im,(72,y,1168,y+200))
+        d=ImageDraw.Draw(im)
+        d.rounded_rectangle((96,y+25,110,y+175),6,fill=GOLD if i==1 else "#245A91")
+        b._fit_title(d,label,(135,y+20,1138,y+75),30,22,2,NAVY)
+        b._wrap(d,body,(135,y+85,1138,y+180),b.F["body"],SLATE,max_lines=3)
+    _footer(d,"de" if de else "en")
+    b._txt(d,(1168,1706),"04",b.F["small"],NAVY,anchor="rs")
+    return im
