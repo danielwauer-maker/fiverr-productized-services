@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from html import escape
 import json, math
-from customer_findings_v2 import customer_finding
+from customer_findings_v2 import customer_finding, customer_objects
 
 HERE = Path(__file__).resolve().parent
 PROFILES = json.loads((HERE / "package_profiles.json").read_text(encoding="utf-8"))
@@ -129,7 +129,7 @@ def build_delivery_summary(result):
 
 vielen Dank für Ihren Auftrag. Die Power-BI-Prüfung für {result.get('project_name', 'Ihr Projekt')} ist abgeschlossen.
 
-Gesamtbewertung: {score}/100
+Bewertung im untersuchten Prüfumfang: {score}/100
 Bestätigte Feststellungen: {len(findings)}
 
 Höchste Prioritäten:
@@ -145,13 +145,13 @@ Daniel
 
 thank you for your order. I completed the Power BI assessment for {result.get('project_name', 'your project')}.
 
-Health Score: {score}/100 – {band}
+Score within assessed scope: {score}/100 – {band}
 Confirmed priority findings: {len(findings)} ({priority_summary})
 
 Top priorities:
 {top_text}
 
-The attached report explains the findings, business/technical impact and recommended next steps. I have also prepared an optional optimization scope based on the identified priorities.
+The attached report explains the findings, business/technical impact and recommended next steps. Unchecked areas are not evidence of quality; business and runtime validation may still be required.
 
 Best regards,
 Daniel
@@ -233,7 +233,7 @@ def generate_pdf(result, output_path: Path):
                   colWidths=[178*mm], rowHeights=[None,None,20*mm,None,None,12*mm,None])
     cover.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), navy), ("BOX", (0,0), (-1,-1), 0, navy), ("LEFTPADDING", (0,0), (-1,-1), 12*mm), ("RIGHTPADDING", (0,0), (-1,-1), 12*mm), ("TOPPADDING", (0,0), (-1,-1), 8*mm), ("BOTTOMPADDING", (0,0), (-1,-1), 8*mm)]))
     cover_metrics = Table([
-        [Paragraph("GESAMTBEWERTUNG" if language == "de" else "OVERALL HEALTH SCORE", styles["Muted"]), Paragraph("BESTÄTIGTE FESTSTELLUNGEN" if language == "de" else "CONFIRMED FINDINGS", styles["Muted"])],
+        [Paragraph("BEWERTUNG IM PRÜFUMFANG" if language == "de" else "SCORE WITHIN ASSESSED SCOPE", styles["Muted"]), Paragraph("BESTÄTIGTE FESTSTELLUNGEN" if language == "de" else "CONFIRMED FINDINGS", styles["Muted"])],
         [Paragraph(f"{score}/100", styles["Score"]), Paragraph(str(len(result["assessment"].get("findings", []))), styles["Score"])],
         [Paragraph(_safe(tr(band)), styles["H2Blue"]), Paragraph("Im geprüften Umfang" if language == "de" else "Within assessed scope", styles["BodySmall"])]
     ], colWidths=[89*mm,89*mm])
@@ -283,6 +283,17 @@ def generate_pdf(result, output_path: Path):
         body = [header,
                 Paragraph(f"<b>{tr('Area')}:</b> {_safe(tr(CATEGORY_LABELS.get(f.get('category'), f.get('category'))))} &nbsp;&nbsp; <b>{tr('Severity')}:</b> {_safe(tr(f.get('severity')))} &nbsp;&nbsp; <b>{tr('Indicative effort')}:</b> {_safe(tr(f.get('effort')))}", styles["Muted"]),
                 Paragraph(f"<b>{tr('Recommendation')}:</b> {_safe(customer_finding(f, language)[1])}", styles["BodySmall"]), Spacer(1, 4*mm)]
+        if result["package"] in ("standard", "premium"):
+            objects = customer_objects(f, language)
+            if objects:
+                label = "Beispiele betroffener Measures" if language == "de" else "Examples of affected measures"
+                body.insert(2, Paragraph(f"<b>{label}:</b> {_safe('; '.join(objects))}", styles["BodySmall"]))
+            if f.get("rule_id") == "GOV-003":
+                acceptance = ("Fachliche Definition, Einheit, Filterbedingungen und Verantwortlichkeit dokumentieren; KPI-Ergebnisse vor und nach der Änderung vergleichen." if language == "de" else "Document business definition, unit, filter conditions and ownership; compare KPI results before and after the change.")
+                body.insert(-1, Paragraph(f"<b>{'Abnahmekriterium' if language == 'de' else 'Acceptance criterion'}:</b> {_safe(acceptance)}", styles["BodySmall"]))
+            elif f.get("rule_id") == "PERF-001":
+                acceptance = ("Repräsentative Interaktionen mit dem Performance Analyzer messen und dokumentieren; Änderungen nur bei nachgewiesenem Bedarf vornehmen." if language == "de" else "Measure and document representative interactions using Performance Analyzer; make changes only when justified by evidence.")
+                body.insert(-1, Paragraph(f"<b>{'Abnahmekriterium' if language == 'de' else 'Acceptance criterion'}:</b> {_safe(acceptance)}", styles["BodySmall"]))
         story.append(KeepTogether(body))
 
     # Only observed metadata is displayed; absent values remain unavailable.
