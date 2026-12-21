@@ -1,6 +1,6 @@
 # POLISH-20 — Design freeze gate
 
-Status: pending visual acceptance. No production switch authorized by this document.
+Status: user explicitly accepted Release Design V1.0 after V5 review (8.3/10 subjective rating), overriding the 9.5/10 design target for this release. Production integration on feature branch authorized; merge and customer delivery remain gated on regression and real end-to-end acceptance.
 
 Review the exact latest successful QA artifact in both languages and all three packages. Record commit, artifact SHA-256, page counts, and reviewer decision.
 
