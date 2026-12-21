@@ -220,6 +220,32 @@ def findings_page(result, findings):
     b._txt(d,(1168,1706),"03",b.F["small"],NAVY,anchor="rs")
     return im
 
+def observed_edges(metadata):
+    """Only explicit endpoints matching observed table names; no inferred edges."""
+    import re
+    tables=set()
+    for item in metadata.get("tables") or []:
+        name=item if isinstance(item,str) else item.get("name") if isinstance(item,dict) else None
+        if isinstance(name,str) and name.strip():
+            tables.add(name)
+    def endpoint(rel,side):
+        value=rel.get(side+"Table")
+        if isinstance(value,str) and value in tables:
+            return value
+        value=rel.get(side+"Column")
+        if not isinstance(value,str):
+            return None
+        match=re.fullmatch(r"'((?:[^']|'')+)'\\..+",value)
+        name=match.group(1).replace("''","'") if match else value.split(".",1)[0] if "." in value else None
+        return name if name in tables else None
+    edges=set()
+    for rel in metadata.get("relationships") or []:
+        if isinstance(rel,dict):
+            left,right=endpoint(rel,"from"),endpoint(rel,"to")
+            if left and right:
+                edges.add(tuple(sorted((left,right))))
+    return sorted(edges)
+
 def model_page(result):
     """Display observed model inventory and explicit assessment boundaries."""
     from basic_customer_report_v3 import _footer
@@ -245,23 +271,20 @@ def model_page(result):
         b._txt(d,(x+25,y+52),str(value),b._font(54,True),NAVY)
     card(im,(72,710,1168,1110))
     d=ImageDraw.Draw(im)
-    b._txt(d,(100,730),tr("OBSERVED MODEL INVENTORY","BEOBACHTETER MODELLBESTAND"),b.F["label"],NAVY)
-    counts=[]
-    for label,key in [(tr("Tables","Tabellen"),"tables"),("Measures","measures"),(tr("Relationships","Beziehungen"),"relationships"),("Visuals","visuals")]:
-        value=summary.get(key)
-        if not (isinstance(value,int) and not isinstance(value,bool) and value>=0):
-            value=len(metadata[key]) if isinstance(metadata.get(key),list) else None
-        counts.append((label,value))
-    maximum=max([v for _,v in counts if v is not None]+[1])
-    maximum=max(1,maximum)
-    for i,(label,value) in enumerate(counts):
-        yy=790+i*65
-        b._fit_title(d,label,(100,yy,350,yy+40),25,19,1,NAVY)
-        d.rounded_rectangle((365,yy+10,1040,yy+32),8,fill="#E3EAF2")
-        if value is not None and value>0:
-            d.rounded_rectangle((365,yy+10,365+max(1,round(675*value/maximum)),yy+32),8,fill=GOLD if i==3 else "#245A91")
-        b._txt(d,(1135,yy+21),str(value) if value is not None else "—",b.F["body_b"],NAVY,anchor="rm")
-    b._wrap(d,tr("Object counts only; not a complexity or quality rating.","Nur Objektanzahlen; keine Komplexitäts- oder Qualitätsbewertung."),(100,1055,1138,1098),b.F["small"],SLATE,max_lines=1)
+    b._txt(d,(100,730),tr("OBSERVED TABLE RELATIONSHIPS","BEOBACHTETE TABELLENBEZIEHUNGEN"),b.F["label"],NAVY)
+    edges=observed_edges(metadata)
+    if edges:
+        for i,(left,right) in enumerate(edges[:3]):
+            yy=785+i*85
+            for xx,name in [(100,left),(720,right)]:
+                d.rounded_rectangle((xx,yy,xx+410,yy+64),10,fill="#EEF5FC",outline="#C7D6E6",width=2)
+                b._fit_title(d,name,(xx+12,yy+6,xx+398,yy+58),25,17,2,NAVY)
+            d.line((510,yy+32,720,yy+32),fill="#245A91",width=4)
+            d.ellipse((609,yy+26,621,yy+38),fill=GOLD)
+        note=tr(f"Showing {min(3,len(edges))} of {len(edges)} observed table pairs; no filter direction inferred.",f"{min(3,len(edges))} von {len(edges)} beobachteten Tabellenpaaren; keine Filterrichtung abgeleitet.")
+    else:
+        note=tr("No verified table pairs available for visualization.","Keine verifizierbaren Tabellenpaare zur Visualisierung verfügbar.")
+    b._wrap(d,note,(100,1050 if edges else 800,1138,1098 if edges else 1000),b.F["small"],SLATE,max_lines=2)
     sections=[
         (tr("STATIC MODEL REVIEW","STATISCHE MODELLPRÜFUNG"),tr("Available metadata and selected static indicators; completeness is not established.","Verfügbare Metadaten und ausgewählte statische Hinweise; Vollständigkeit nicht nachgewiesen.")),
         (tr("VALIDATION BOUNDARY","VALIDIERUNGSGRENZEN"),tr("Runtime, KPI semantics, accessibility and user acceptance require further evidence.","Laufzeit, KPI-Semantik, Barrierefreiheit und Anwenderakzeptanz erfordern weitere Nachweise."))]
