@@ -76,16 +76,16 @@ def cover(result):
     items=[
         (tr("Confirmed findings","Bestätigte Feststellungen"),str(len(findings)),"#EAF3FF"),
         (tr("Priority P1","Priorität P1"),str(sum(f.get("priority")=="P1" for f in findings)),"#FFF4C7"),
-        (tr("Runtime validation","Laufzeitvalidierung"),tr("Not established","Nicht nachgewiesen"),"#E6F7EA"),
+        (tr("Runtime validation","Laufzeitvalidierung"),tr("Not established","Nicht nachgewiesen"),"#EDF1F5"),
     ]
     for i,(label,value,tint) in enumerate(items):
-        x=72+i*370
-        card(im,(x,1160,x+356,1430))
+        y=1145+i*150
+        card(im,(72,y,970,y+132),18)
         d=ImageDraw.Draw(im)
-        d.ellipse((x+24,1184,x+84,1244),fill=tint)
-        b._txt(d,(x+54,1214),str(i+1),b.F["h3"],NAVY,anchor="mm")
-        b._fit_title(d,label,(x+24,1260,x+332,1335),26,20,2,NAVY)
-        b._fit_title(d,value,(x+24,1340,x+332,1410),36,21,2,NAVY)
+        d.ellipse((96,y+30,168,y+102),fill=tint)
+        b._txt(d,(132,y+66),str(i+1),b.F["h3"],NAVY,anchor="mm")
+        b._fit_title(d,label,(190,y+16,940,y+60),26,20,1,NAVY)
+        b._fit_title(d,value,(190,y+62,940,y+116),34,22,1,NAVY)
     from basic_customer_report_v3 import _footer
     _footer(d, "de" if de else "en")
     return im
