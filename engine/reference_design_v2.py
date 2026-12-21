@@ -143,10 +143,20 @@ def executive(result, category_points):
             d.rounded_rectangle((600,y+38,600+max(1,int(380*points/maximum)),y+53),7,fill="#245A91")
         b._txt(d,(1135,y+44),f"{points:g}/{maximum}" if valid else "—",b.F["body_b"],NAVY,anchor="rm")
     y=650+len(category_points)*100+20
-    card(im,(72,y,1168,y+190))
+    findings=[f for f in assessment.get("findings",[]) if f.get("status","confirmed")=="confirmed"]
+    p1=sum(f.get("priority")=="P1" for f in findings)
+    card(im,(72,y,1168,y+305))
     d=ImageDraw.Draw(im)
-    b._txt(d,(105,y+20),tr("ASSESSMENT & NEXT STEP","PRÜFUNG UND NÄCHSTER SCHRITT"),b.F["label"],NAVY)
-    b._wrap(d,tr("Validate semantics, business context and runtime before implementing changes. Unchecked areas are not evidence of quality.","Semantik, Geschäftskontext und Laufzeit vor Änderungen validieren. Ungeprüfte Bereiche sind kein Qualitätsnachweis."),(105,y+60,1135,y+175),b.F["body"],SLATE,max_lines=3)
+    b._txt(d,(105,y+18),tr("KEY INSIGHTS","ZENTRALE ERKENNTNISSE"),b.F["label"],NAVY)
+    for i,(label,value) in enumerate([
+        (tr("Confirmed findings","Bestätigte Feststellungen"),str(len(findings))),
+        (tr("Priority P1","Priorität P1"),str(p1)),
+        (tr("Runtime evidence","Laufzeitnachweis"),tr("Not established","Nicht nachgewiesen"))]):
+        x=105+i*345
+        d.rounded_rectangle((x,y+62,x+325,y+172),12,fill="#EEF5FC" if i!=1 else "#FFF4D5")
+        b._fit_title(d,label,(x+12,y+72,x+313,y+112),23,18,2,SLATE)
+        b._fit_title(d,value,(x+12,y+115,x+313,y+164),32,19,2,NAVY)
+    b._wrap(d,tr("Validate semantics, business context and runtime before changes. Category points do not measure coverage.","Semantik, Geschäftskontext und Laufzeit vor Änderungen validieren. Kategoriepunkte messen keine Prüfabdeckung."),(105,y+190,1135,y+285),b.F["small"],SLATE,max_lines=3)
     from basic_customer_report_v3 import _footer
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"02",b.F["small"],NAVY,anchor="rs")
