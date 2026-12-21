@@ -24,12 +24,12 @@ Use `docs/FIVERR_HERO_GIG_COPY.md`.
 - [ ] Title: **I will professionally audit your Power BI report, DAX and data model**
 - [ ] Verify the live category before publishing; current recommendation: **Data → Data Visualization → Reports**
 - [ ] Add five search tags
-- [ ] Add Basic / Standard / Premium pricing and delivery times; verify included consultation (0 / 30 / 60 minutes)
+- [ ] Add Basic / Standard / Premium pricing and delivery times; disable live consultation for every package (0 / 0 / 0 minutes)
 - [ ] Add one revision to each package
 - [ ] Add Gig description
 - [ ] Add 10 FAQs
 - [ ] Add buyer requirements
-- [ ] Verify consultation scope and availability before enabling any extras
+- [ ] Disable call-based extras; written support only via Fiverr messages
 
 ## D. Gallery / proof
 Upload in this order only after inspecting each actual image and removing unsupported improvement claims. Legacy images are not approved for publication:
@@ -51,6 +51,7 @@ Use `docs/FIVERR_VIDEO_SCRIPT.md` and the storyboard.
 
 ## F. Final live QA before Publish
 - [ ] No external contact details
+- [ ] No phone/video calls, live meetings or call-based extras in any package or custom offer
 - [ ] No passwords/credential requests
 - [ ] Package limits are visible/understandable
 - [ ] Implementation is clearly out of scope
