@@ -382,6 +382,14 @@ def generate_pdf(result, output_path: Path):
     def page_chrome(canvas, doc):
         canvas.saveState()
         width, height = A4
+        # Shared reference palette on all detailed report pages.
+        canvas.setFillColor(colors.HexColor("#EEF5FC"))
+        p=canvas.beginPath()
+        p.moveTo(width-52*mm,height)
+        p.curveTo(width-24*mm,height-2*mm,width-22*mm,height-12*mm,width,height-16*mm)
+        p.lineTo(width,height)
+        p.close()
+        canvas.drawPath(p,fill=1,stroke=0)
         canvas.setFillColor(yellow)
         canvas.rect(16*mm, height-9*mm, 18*mm, 1.5*mm, fill=1, stroke=0)
         canvas.setStrokeColor(colors.HexColor("#D9E0E7"))
