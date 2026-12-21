@@ -201,3 +201,37 @@ def model_page(result):
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"04",b.F["small"],NAVY,anchor="rs")
     return im
+
+def action_page(result, findings):
+    """Prioritized actions derived from confirmed findings, followed by validation."""
+    from customer_findings_v2 import customer_finding
+    from basic_customer_report_v3 import _footer, _break_long_words
+    de=result.get("language")=="de"
+    tr=lambda en,german:german if de else en
+    im=background()
+    d=ImageDraw.Draw(im)
+    brand(d,72,48)
+    b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
+    b._fit_title(d,tr("PRIORITIZED ACTION PLAN","PRIORISIERTER MASSNAHMENPLAN"),(72,200,1168,340),56,34,2,NAVY)
+    confirmed=[f for f in findings if f.get("status")=="confirmed"]
+    confirmed.sort(key=lambda f: {"P1":1,"P2":2,"P3":3,"P4":4}.get(f.get("priority"),9))
+    b._txt(d,(72,345),tr("Recommended sequence · validate before implementation","Empfohlene Reihenfolge · vor Umsetzung validieren"),b.F["small"],SLATE)
+    for i,f in enumerate(confirmed[:5]):
+        y=400+i*195
+        card(im,(72,y,1168,y+180))
+        d=ImageDraw.Draw(im)
+        d.ellipse((96,y+20,154,y+78),fill="#FFF0C0")
+        b._txt(d,(125,y+49),str(i+1),b.F["h3"],NAVY,anchor="mm")
+        title,action=customer_finding(f,"de" if de else "en")
+        priority=f.get("priority")
+        prefix=priority+" · " if priority in ("P1","P2","P3","P4") else ""
+        b._fit_title(d,prefix+_break_long_words(title),(175,y+15,1138,y+78),27,20,2,NAVY)
+        b._wrap(d,_break_long_words(action),(175,y+82,1138,y+165),b.F["small"],SLATE,spacing=3,max_lines=3)
+    y=400+min(len(confirmed),5)*195
+    card(im,(72,y,1168,y+200))
+    d=ImageDraw.Draw(im)
+    b._fit_title(d,tr("VALIDATE & REASSESS","VALIDIEREN UND ERNEUT PRÜFEN"),(100,y+15,1138,y+65),28,22,2,NAVY)
+    b._wrap(d,tr("Confirm business semantics and dependencies, test representative totals and relevant runtime, then reassess the evidence. No implementation deadline is implied.","Fachliche Semantik und Abhängigkeiten bestätigen, repräsentative Summen und relevante Laufzeiten testen, anschließend die Nachweise erneut prüfen. Keine verbindliche Umsetzungsfrist."),(100,y+75,1138,y+185),b.F["small"],SLATE,max_lines=4)
+    _footer(d,"de" if de else "en")
+    b._txt(d,(1168,1706),"05",b.F["small"],NAVY,anchor="rs")
+    return im
