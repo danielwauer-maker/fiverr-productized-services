@@ -192,7 +192,15 @@ def findings_page(result, findings):
         b._txt(d,(143,y+43),priority if priority in colors else "—",b.F["body_b"],ink,anchor="mm")
         title,action=customer_finding(f,"de" if de else "en")
         b._fit_title(d,_break_long_words(title),(210,y+15,1138,y+90),30,22,2,NAVY)
-        b._wrap(d,_break_long_words(action),(100,y+100,1138,y+200),b.F["small"],SLATE,spacing=4,max_lines=3)
+        levels={"critical":tr("Critical","Kritisch"),"high":tr("High","Hoch"),"medium":tr("Medium","Mittel"),"low":tr("Low","Niedrig")}
+        severity=levels.get(f.get("severity"),"—")
+        effort=levels.get(f.get("effort"),"—")
+        for j,(label,value) in enumerate([(tr("Severity","Schweregrad"),severity),(tr("Indicative effort","Geschätzter Aufwand"),effort)]):
+            xx=100+j*510
+            d.rounded_rectangle((xx,y+88,xx+490,y+119),8,fill="#EEF3F8")
+            b._fit_title(d,label+": "+value,(xx+10,y+89,xx+480,y+118),20,16,1,SLATE)
+        b._txt(d,(100,y+128),tr("RECOMMENDATION","EMPFEHLUNG"),b._font(17,True),NAVY)
+        b._wrap(d,_break_long_words(action),(100,y+150,1138,y+211),b._font(21),SLATE,spacing=2,max_lines=2)
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"03",b.F["small"],NAVY,anchor="rs")
     return im
