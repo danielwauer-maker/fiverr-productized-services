@@ -86,7 +86,12 @@ def analyze(path:Path):
                         break
                     expression.append(item.strip())
             expr = "\n".join(expression).strip()
-            measures.append({'table':table,'table_declared':True,'name':name.strip().strip("'").replace("''","'"),'expression':expr,'expression_complete':complete and bool(expr) and minimize(expr)==expr,'source_path':f.relative_to(project).as_posix(),'source_line':i+1})
+            preceding = i - 1
+            description = False
+            while preceding >= 0 and lines[preceding].strip().startswith('///'):
+                description = description or bool(lines[preceding].strip()[3:].strip())
+                preceding -= 1
+            measures.append({'description_status':'present' if description else 'not_observed','table':table,'table_declared':True,'name':name.strip().strip("'").replace("''","'"),'expression':expr,'expression_complete':complete and bool(expr) and minimize(expr)==expr,'source_path':f.relative_to(project).as_posix(),'source_line':i+1})
         for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None,'source_path':f.relative_to(project).as_posix()})
     pages=[]; visuals=[]; json_parse_errors=0
     for f in jsons:
@@ -121,6 +126,9 @@ def analyze(path:Path):
         if re.search(r'\b(SUMX|AVERAGEX|FILTER)\s*\(',upper): findings.append(candidate('DAX-007',{'measure':m['name'],'expression':e},'low'))
         if upper.count('IF(')>=3: findings.append(candidate('DAX-008',{'measure':m['name'],'expression':e},'high'))
     date_like=[t for t in tables if re.search(r'(^|[^a-zA-Z0-9])(date|calendar|datum|kalender)([^a-zA-Z0-9]|$)',t,re.I)]
+    date_relationships = [r['name'] for r in relationships if any(
+        (r.get(key) or '').split('.')[0].strip("'").casefold() in {t.casefold() for t in date_like}
+        for key in ('fromColumn','toColumn'))]
     date_cols=[c for c in columns if re.search(r'date|datum',c['name'],re.I)]
     if date_cols and not date_like: findings.append(candidate('DMA-003',{'date_columns':[f"{c['table']}.{c['name']}" for c in date_cols],'date_dimension_detected':False},'medium'))
     dimdim=[]
@@ -136,12 +144,14 @@ def analyze(path:Path):
     for m in measures:
         if re.search(r'copy|test|tmp|debug',m['name'],re.I): bad_names.append(m['name'])
     if bad_names: findings.append(candidate('GOV-001',{'suspicious_measure_names':bad_names},'medium'))
-    if measures: findings.append(candidate('GOV-003',{'measure_count':len(measures),'description_metadata_detected':False},'low'))
+    undocumented = [m for m in measures if m['description_status'] != 'present']
+    if undocumented:
+        findings.append(candidate('GOV-003',{'measure_count':len(measures),'description_not_observed_count':len(undocumented),'description_metadata_detected':any(m['description_status']=='present' for m in measures)},'low'))
     for finding in findings:
         finding['structured_evidence_v2'] = build_records(finding, measures, relationships, columns, visuals, pages)
     summary={'project':project.name,'tables':len(tables),'columns':len(columns),'measures':len(measures),'relationships':len(relationships),'pages':len(pages),'visuals':len(visuals)}
     executions=execution_records(summary, counts, findings, json_parse_errors)
-    return {'analyzer_version':'1.0.0','evidence_schema_version':'2.0','detector_executions':executions,'source_format':'PBIP/PBIR/TMDL','summary':summary,'metadata':{'tables':tables,'measures':measures,'relationships':relationships,'page_visual_counts':counts},'candidate_findings':findings,
+    return {'analyzer_version':'1.0.0','evidence_schema_version':'2.0','detector_executions':executions,'source_format':'PBIP/PBIR/TMDL','summary':summary,'metadata':{'tables':tables,'measures':measures,'relationships':relationships,'page_visual_counts':counts,'date_named_tables':date_like,'date_dimension_relationships':date_relationships},'candidate_findings':findings,
             'delivery_guardrail':'Candidate findings are NOT customer-facing confirmed findings. Hybrid/manual findings require expert validation before scoring/delivery.'}
 
 def main():
