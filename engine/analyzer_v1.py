@@ -53,7 +53,9 @@ def analyze(path:Path):
                     'crossFilteringBehavior':prop(block,'crossFilteringBehavior'),'isActive':prop(block,'isActive')})
             continue
         tm=TABLE_RE.search(text)
-        table=tm.group(1).strip() if tm else f.stem
+        if not tm:
+            continue
+        table=tm.group(1).strip()
         tables.append(table)
         for match in MEASURE_RE.finditer(text):
             name,expr=match.groups()
@@ -68,8 +70,15 @@ def analyze(path:Path):
         except Exception:
             json_parse_errors+=1
             continue
+        if not isinstance(obj, dict):
+            json_parse_errors += 1
+            continue
         if f.name=='page.json': pages.append({'path':str(f.relative_to(project)),'folder':f.parent.name,'id':obj.get('name') or obj.get('id'),'name':obj.get('displayName')})
-        if 'visualType' in obj: visuals.append({'path':str(f.relative_to(project)),'id':obj.get('name') or obj.get('id'),'page':f.parent.parent.name,'visualType':obj.get('visualType'),'fields':obj.get('queryFields',[])})
+        native = obj.get('visual')
+        if f.name == 'visual.json' and isinstance(native, dict) and native.get('visualType'):
+            page = f.parent.parent.parent.name if f.parent.parent.name == 'visuals' else f.parent.parent.name
+            visuals.append({'path':str(f.relative_to(project)),'id':obj.get('name') or obj.get('id'),'page':page,'visualType':native['visualType'],'fields':[]})
+        elif 'visualType' in obj: visuals.append({'path':str(f.relative_to(project)),'id':obj.get('name') or obj.get('id'),'page':f.parent.parent.name,'visualType':obj.get('visualType'),'fields':obj.get('queryFields',[])})
     findings=[]
     for r in relationships:
         if (r.get('crossFilteringBehavior') or '').lower() in ('bothdirections','both','bidirectional'):
@@ -84,7 +93,7 @@ def analyze(path:Path):
         if ('ISBLANK(' in upper and re.search(r'\b0\b',e)) or 'COALESCE(' in upper: findings.append(candidate('DAX-006',{'measure':m['name'],'expression':e},'medium'))
         if re.search(r'\b(SUMX|AVERAGEX|FILTER)\s*\(',upper): findings.append(candidate('DAX-007',{'measure':m['name'],'expression':e},'low'))
         if upper.count('IF(')>=3: findings.append(candidate('DAX-008',{'measure':m['name'],'expression':e},'high'))
-    date_like=[t for t in tables if re.search(r'(^|\b)(date|calendar|datum|kalender)(\b|$)',t,re.I)]
+    date_like=[t for t in tables if re.search(r'(^|[^a-zA-Z0-9])(date|calendar|datum|kalender)([^a-zA-Z0-9]|$)',t,re.I)]
     date_cols=[c for c in columns if re.search(r'date|datum',c['name'],re.I)]
     if date_cols and not date_like: findings.append(candidate('DMA-003',{'date_columns':[f"{c['table']}.{c['name']}" for c in date_cols],'date_dimension_detected':False},'medium'))
     dimdim=[]
