@@ -285,7 +285,11 @@ def action_page(result, findings):
         priority=f.get("priority")
         prefix=priority+" · " if priority in ("P1","P2","P3","P4") else ""
         b._fit_title(d,prefix+_break_long_words(title),(175,y+15,1138,y+78),27,20,2,NAVY)
-        b._wrap(d,_break_long_words(action),(175,y+82,1138,y+165),b.F["small"],SLATE,spacing=3,max_lines=3)
+        levels={"critical":tr("Critical","Kritisch"),"high":tr("High","Hoch"),"medium":tr("Medium","Mittel"),"low":tr("Low","Niedrig")}
+        impact=levels.get(f.get("impact"),"—")
+        effort=levels.get(f.get("effort"),"—")
+        b._fit_title(d,tr("Impact","Auswirkung")+": "+impact+"    ·    "+tr("Indicative effort","Geschätzter Aufwand")+": "+effort,(175,y+78,1138,y+108),20,16,1,SLATE)
+        b._wrap(d,_break_long_words(action),(175,y+112,1138,y+171),b._font(20),SLATE,spacing=2,max_lines=2)
     y=400+min(len(confirmed),5)*195
     card(im,(72,y,1168,y+200))
     d=ImageDraw.Draw(im)
