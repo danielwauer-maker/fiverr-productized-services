@@ -12,11 +12,16 @@ def _curve(points, steps=100):
     a,c,d,e = points
     return [tuple(round((1-t)**3*a[k]+3*(1-t)**2*t*c[k]+3*(1-t)*t*t*d[k]+t**3*e[k]) for k in (0,1)) for t in (i/steps for i in range(steps+1))]
 
-def background():
+def background(interior=False):
     w,h=b.W,b.H
     im=Image.new("RGB",(w,h),"#FCFDFE")
     d=ImageDraw.Draw(im)
     d.polygon(_curve([(int(w*.57),0),(int(w*.88),int(h*.12)),(int(w*.72),int(h*.36)),(w,int(h*.48))])+[(w,0)],fill="#EEF5FC")
+    if interior:
+        d.rectangle((0,0,w,h),fill="#FCFDFE")
+        d.polygon(_curve([(int(w*.72),0),(int(w*.88),30),(int(w*.92),160),(w,220)])+[(w,0)],fill="#EEF5FC")
+        d.rectangle((72,170,155,177),fill=GOLD)
+        return im
     for i,(x,top) in enumerate(((.70,.29),(.80,.21),(.90,.12))):
         x=int(w*x); top=int(h*top); bottom=int(h*.48)
         d.rounded_rectangle((x,top,x+85,bottom),14,fill="#DCE8F7")
@@ -114,7 +119,7 @@ def executive(result, category_points):
     de = result.get("language") == "de"
     tr = lambda en, german: german if de else en
     assessment = result.get("assessment", {})
-    im = background()
+    im = background(interior=True)
     d = ImageDraw.Draw(im)
     brand(d,72,48)
     b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
@@ -131,7 +136,16 @@ def executive(result, category_points):
         y=650+i*100
         card(im,(72,y,1168,y+88),16)
         d=ImageDraw.Draw(im)
-        b._fit_title(d,label,(100,y+12,570,y+78),25,19,2,NAVY)
+        d.ellipse((98,y+19,148,y+69),fill="#EAF3FF")
+        cx,cy=123,y+44
+        if i==0:
+            for dx,dy in [(-12,-10),(12,-10),(0,12)]:
+                d.rectangle((cx+dx-5,cy+dy-5,cx+dx+5,cy+dy+5),outline=NAVY,width=2)
+            d.line((cx-12,cy-5,cx,cy+7,cx+12,cy-5),fill=NAVY,width=2)
+        else:
+            for j in range(3):
+                d.rectangle((cx-13+j*10,cy+12-(j+1)*8,cx-7+j*10,cy+12),fill=NAVY)
+        b._fit_title(d,label,(162,y+12,570,y+78),26,20,2,NAVY)
         if isinstance(points,str):
             try:
                 points=float(points)
@@ -168,7 +182,7 @@ def findings_page(result, findings):
     from basic_customer_report_v3 import _footer, _break_long_words
     de = result.get("language") == "de"
     tr = lambda en, german: german if de else en
-    im = background()
+    im = background(interior=True)
     d = ImageDraw.Draw(im)
     brand(d,72,48)
     b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
@@ -188,6 +202,7 @@ def findings_page(result, findings):
         d=ImageDraw.Draw(im)
         priority=f.get("priority")
         tint,ink=colors.get(priority,("#EDF1F5",SLATE))
+        d.rounded_rectangle((73,y+10,84,y+210),5,fill=ink)
         d.rounded_rectangle((96,y+18,190,y+68),14,fill=tint)
         b._txt(d,(143,y+43),priority if priority in colors else "—",b.F["body_b"],ink,anchor="mm")
         title,action=customer_finding(f,"de" if de else "en")
@@ -200,7 +215,7 @@ def findings_page(result, findings):
             d.rounded_rectangle((xx,y+88,xx+490,y+119),8,fill="#EEF3F8")
             b._fit_title(d,label+": "+value,(xx+10,y+89,xx+480,y+118),20,16,1,SLATE)
         b._txt(d,(100,y+128),tr("RECOMMENDATION","EMPFEHLUNG"),b._font(17,True),NAVY)
-        b._wrap(d,_break_long_words(action),(100,y+150,1138,y+211),b._font(21),SLATE,spacing=2,max_lines=2)
+        b._wrap(d,_break_long_words(action),(100,y+150,1138,y+211),b._font(23),SLATE,spacing=2,max_lines=2)
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"03",b.F["small"],NAVY,anchor="rs")
     return im
@@ -210,7 +225,7 @@ def model_page(result):
     from basic_customer_report_v3 import _footer
     de=result.get("language")=="de"
     tr=lambda en,german:german if de else en
-    im=background()
+    im=background(interior=True)
     d=ImageDraw.Draw(im)
     brand(d,72,48)
     b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
@@ -267,7 +282,7 @@ def action_page(result, findings):
     from basic_customer_report_v3 import _footer, _break_long_words
     de=result.get("language")=="de"
     tr=lambda en,german:german if de else en
-    im=background()
+    im=background(interior=True)
     d=ImageDraw.Draw(im)
     brand(d,72,48)
     b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
@@ -294,7 +309,13 @@ def action_page(result, findings):
     card(im,(72,y,1168,y+200))
     d=ImageDraw.Draw(im)
     b._fit_title(d,tr("VALIDATE & REASSESS","VALIDIEREN UND ERNEUT PRÜFEN"),(100,y+15,1138,y+65),28,22,2,NAVY)
-    b._wrap(d,tr("Confirm business semantics and dependencies, test representative totals and relevant runtime, then reassess the evidence. No implementation deadline is implied.","Fachliche Semantik und Abhängigkeiten bestätigen, repräsentative Summen und relevante Laufzeiten testen, anschließend die Nachweise erneut prüfen. Keine verbindliche Umsetzungsfrist."),(100,y+75,1138,y+185),b.F["small"],SLATE,max_lines=4)
+    for i,label in enumerate([tr("Validate","Validieren"),tr("Agree scope","Umfang klären"),tr("Test changes","Änderungen testen"),tr("Reassess","Erneut prüfen")]):
+        xx=100+i*260
+        d.rounded_rectangle((xx,y+75,xx+240,y+145),12,fill="#EEF5FC")
+        b._fit_title(d,f"{i+1} · "+label,(xx+8,y+82,xx+232,y+138),23,17,2,NAVY)
+        if i<3:
+            d.line((xx+241,y+110,xx+259,y+110),fill="#245A91",width=3)
+    b._wrap(d,tr("No implementation deadline is implied.","Keine verbindliche Umsetzungsfrist."),(100,y+155,1138,y+190),b.F["small"],SLATE,max_lines=1)
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"05",b.F["small"],NAVY,anchor="rs")
     return im
