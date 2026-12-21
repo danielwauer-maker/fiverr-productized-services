@@ -50,7 +50,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(result['assessment']['band'], 'Good')
         findings = result['assessment']['findings']
         self.assertEqual(len(findings), 10)
-        self.assertEqual([sum(f['priority']==p for f in findings) for p in ('P1','P2','P3')], [6,2,2])
+        self.assertEqual([sum(f['priority']==p for f in findings) for p in ('P1', 'P2', 'P3', 'P4')], [5, 0, 3, 2])
         self.assertEqual(sum(f['score_deduction'] for f in findings), 22)
         reference = {'REL-001','REL-002','DAX-003','DAX-004','DAX-005','DAX-007','DMA-003','DMA-004','PERF-001','GOV-003'}
         self.assertEqual({r['rule_id'] for r in coverage['records'] if r['rule_id'] in reference and r['coverage_status']=='partially_assessed'}, reference)
