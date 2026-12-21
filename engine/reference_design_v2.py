@@ -63,14 +63,14 @@ def cover(result):
         "standard":tr("HEALTH AUDIT","HEALTH AUDIT"),
         "premium":tr("COMPLETE ASSESSMENT","UMFASSENDE PRÜFUNG"),
     }
-    b._txt(d,(72,230),"POWER BI",b._font(100,True),NAVY)
-    b._fit_title(d,titles[result["package"]],(72,345,1168,510),92,48,2,NAVY)
-    b._txt(d,(76,530),tr("Dashboard & Model Quality Assessment","Dashboard- und Modellprüfung"),b._font(32),SLATE)
-    d.rectangle((76,590,160,597),fill=GOLD)
+    b._txt(d,(72,205),"POWER BI",b._font(100,True),NAVY)
+    b._fit_title(d,titles[result["package"]],(72,310,1168,475),92,48,2,NAVY)
+    b._txt(d,(76,490),tr("Dashboard & Model Quality Assessment","Dashboard- und Modellprüfung"),b._font(32),SLATE)
+    d.rectangle((76,550,160,557),fill=GOLD)
     project = str(result.get("project_name") or tr("Power BI project","Power-BI-Projekt"))
-    b._wrap(d," ".join(p for w in project.split() for p in textwrap.wrap(w,25)),(76,620,1160,700),b._font(30,True),NAVY,max_lines=2)
-    b._wrap(d,str(result.get("report_date") or ""),(76,710,1160,755),b.F["body"],SLATE,max_lines=1)
-    card(im,(72,795,1168,1120))
+    b._wrap(d," ".join(p for w in project.split() for p in textwrap.wrap(w,25)),(76,575,1160,655),b._font(30,True),NAVY,max_lines=2)
+    b._wrap(d,str(result.get("report_date") or ""),(76,665,1160,710),b.F["body"],SLATE,max_lines=1)
+    card(im,(72,750,1168,1120))
     d=ImageDraw.Draw(im)
     b._txt(d,(112,825),tr("HEALTH SCORE WITHIN ASSESSED SCOPE","BEWERTUNG IM UNTERSUCHTEN PRÜFUMFANG"),b.F["label"],SLATE)
     valid = isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
@@ -142,9 +142,21 @@ def executive(result, category_points):
             for dx,dy in [(-12,-10),(12,-10),(0,12)]:
                 d.rectangle((cx+dx-5,cy+dy-5,cx+dx+5,cy+dy+5),outline=NAVY,width=2)
             d.line((cx-12,cy-5,cx,cy+7,cx+12,cy-5),fill=NAVY,width=2)
+        elif i==1:
+            b._txt(d,(cx,cy),"fx",b._font(23,True),NAVY,anchor="mm")
+        elif i==2:
+            d.arc((cx-14,cy-14,cx+14,cy+14),35,320,fill=NAVY,width=3)
+            d.polygon([(cx+12,cy-12),(cx+15,cy),(cx+3,cy-4)],fill=NAVY)
+        elif i==3:
+            d.arc((cx-15,cy-12,cx+15,cy+18),180,360,fill=NAVY,width=3)
+            d.line((cx,cy+3,cx+10,cy-8),fill=NAVY,width=3)
+        elif i==4:
+            d.rectangle((cx-15,cy-12,cx+15,cy+12),outline=NAVY,width=2)
+            d.line((cx-15,cy-4,cx+15,cy-4),fill=NAVY,width=2)
+            d.line((cx,cy-4,cx,cy+12),fill=NAVY,width=2)
         else:
-            for j in range(3):
-                d.rectangle((cx-13+j*10,cy+12-(j+1)*8,cx-7+j*10,cy+12),fill=NAVY)
+            d.ellipse((cx-14,cy-14,cx+14,cy+14),outline=NAVY,width=2)
+            d.line((cx-7,cy,cx-2,cy+6,cx+9,cy-7),fill=NAVY,width=3)
         b._fit_title(d,label,(162,y+12,570,y+78),26,20,2,NAVY)
         if isinstance(points,str):
             try:
@@ -210,11 +222,11 @@ def findings_page(result, findings):
         levels={"critical":tr("Critical","Kritisch"),"high":tr("High","Hoch"),"medium":tr("Medium","Mittel"),"low":tr("Low","Niedrig")}
         severity=levels.get(f.get("severity"),"—")
         effort=levels.get(f.get("effort"),"—")
-        for j,(label,value) in enumerate([(tr("Severity","Schweregrad"),severity),(tr("Indicative effort","Geschätzter Aufwand"),effort)]):
+        for j,(label,value) in enumerate([(tr("Potential impact","Mögliche Auswirkung"),levels.get(f.get("impact"),"—")),(tr("Indicative effort","Geschätzter Aufwand"),effort)]):
             xx=100+j*510
             d.rounded_rectangle((xx,y+88,xx+490,y+119),8,fill="#EEF3F8")
             b._fit_title(d,label+": "+value,(xx+10,y+89,xx+480,y+118),20,16,1,SLATE)
-        b._txt(d,(100,y+128),tr("RECOMMENDATION","EMPFEHLUNG"),b._font(17,True),NAVY)
+        b._txt(d,(100,y+128),tr("RECOMMENDED VALIDATION","EMPFOHLENE VALIDIERUNG"),b._font(17,True),NAVY)
         b._wrap(d,_break_long_words(action),(100,y+150,1138,y+211),b._font(23),SLATE,spacing=2,max_lines=2)
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"03",b.F["small"],NAVY,anchor="rs")
