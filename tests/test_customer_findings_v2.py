@@ -79,5 +79,38 @@ class CustomerFindingTests(unittest.TestCase):
         self.assertNotIn('Query efficiency', output)
 
 
+class NativeParserRegressionTests(unittest.TestCase):
+    def test_native_pbir_and_tmdl(self):
+        import json
+        from analyzer_v1 import analyze
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def write(name, content):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding='utf-8')
+            write('model.tmdl', 'model Model\n')
+            write('tables/dim_date.tmdl', 'table dim_date\n\tcolumn date_key\n')
+            write('tables/fact_sales.tmdl', "table fact_sales\n\tcolumn date_key\n\t/// Documented measure\n\tmeasure Margin =\n\t\tVAR P = [Profit]\n\t\tRETURN P / [Revenue]\n\t\tformatString: 0.00\n\tmeasure Label = \"COUNT(/)\"\n")
+            write('relationships.tmdl', 'relationship r1\n\tfromColumn: fact_sales.date_key\n\ttoColumn: dim_date.date_key\n')
+            write('Report/definition/pages/p1/page.json', json.dumps({'name':'p1','displayName':'Sales'}))
+            for i in range(15):
+                write(f'Report/definition/pages/p1/visuals/v{i}/visual.json', json.dumps({'name':f'v{i}','visual':{'visualType':'card'}}))
+            result = analyze(root)
+            self.assertEqual(result['summary']['tables'], 2)
+            self.assertEqual(result['summary']['measures'], 2)
+            self.assertEqual(result['summary']['visuals'], 15)
+            self.assertEqual(result['metadata']['page_visual_counts'], {'p1':15})
+            self.assertEqual(result['metadata']['date_dimension_relationships'], ['r1'])
+            findings = result['candidate_findings']
+            ids = {f['rule_id'] for f in findings}
+            self.assertNotIn('DMA-003', ids)
+            self.assertNotIn('DAX-005', ids)
+            self.assertIn('PERF-001', ids)
+            self.assertIn('DAX-003', ids)
+            gov = next(f for f in findings if f['rule_id']=='GOV-003')
+            self.assertEqual(gov['evidence']['description_not_observed_count'], 1)
+            self.assertEqual({e['object_name'] for e in gov['structured_evidence_v2']}, {'Label'})
+
 if __name__ == '__main__':
     unittest.main()
