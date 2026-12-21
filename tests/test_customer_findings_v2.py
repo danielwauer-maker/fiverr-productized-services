@@ -131,6 +131,14 @@ class NativeParserRegressionTests(unittest.TestCase):
             from evaluate import evaluate
             assessment = evaluate([{**f, 'status': 'confirmed'} for f in findings])
             assessment['coverage_v2'] = coverage
+            from recommendation_v2 import build_recommendations
+            from customer_findings_v2 import customer_validation
+            assessment['recommendations_v2'] = build_recommendations(assessment['findings'])
+            confirmed_gov = next(f for f in assessment['findings'] if f['rule_id'] == 'GOV-003')
+            self.assertIsNotNone(customer_validation(confirmed_gov, assessment['recommendations_v2'], 'de'))
+            self.assertIsNone(customer_validation(confirmed_gov, [], 'de'))
+            altered = [dict(r, acceptance_criteria=['Injected']) for r in assessment['recommendations_v2']]
+            self.assertIsNone(customer_validation(confirmed_gov, altered, 'de'))
             for language in ('de', 'en'):
                 texts.clear()
                 with patch.object(platypus, 'Paragraph', capture):
@@ -140,6 +148,10 @@ class NativeParserRegressionTests(unittest.TestCase):
                 self.assertIn('fact_sales[Label]', content)
                 self.assertIn('Sales (15', content)
                 self.assertIn('Tatsächliche Regelabdeckung' if language == 'de' else 'Actual rule coverage', content)
+                self.assertIn('Abnahmekriterium' if language == 'de' else 'Acceptance criterion', content)
+                self.assertIn('Performance Analyzer', content)
+                self.assertNotIn('rec2_', content)
+                self.assertNotIn('ev2_', content)
                 self.assertNotIn('relationships.tmdl', content)
 
 
