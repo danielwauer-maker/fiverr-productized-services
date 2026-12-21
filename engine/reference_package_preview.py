@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from pypdf import PdfReader, PdfWriter
-from report_generator import generate_pdf, basic_category_points, _sorted_findings, PROFILES
+import report_generator
+from report_generator import basic_category_points, _sorted_findings, PROFILES
 from reference_design_v2 import cover, executive, findings_page, model_page, action_page
 
 def export_package_candidate(result, output, *, release=False):
@@ -28,7 +29,7 @@ def export_package_candidate(result, output, *, release=False):
             pdf.showPage()
         pdf.save()
         details=tmp/"details.pdf"
-        generate_pdf(result,details)
+        report_generator.generate_pdf(result,details)
         writer=PdfWriter()
         writer.append(str(overview),outline_item="Grafische Übersicht" if de else "Graphical overview")
         writer.append(str(details),outline_item="Technischer Anhang" if de else "Technical appendix")
