@@ -127,3 +127,38 @@ def executive(result, category_points):
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"02",b.F["small"],NAVY,anchor="rs")
     return im
+
+def findings_page(result, findings):
+    """Five bounded Basic finding cards; full recommendations remain in PDF."""
+    from customer_findings_v2 import customer_finding
+    from basic_customer_report_v3 import _footer, _break_long_words
+    de = result.get("language") == "de"
+    tr = lambda en, german: german if de else en
+    im = background()
+    d = ImageDraw.Draw(im)
+    brand(d,72,48)
+    b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
+    b._fit_title(d,tr("DETAILED FINDINGS","DETAILLIERTE FESTSTELLUNGEN"),(72,200,1168,310),60,38,2,NAVY)
+    confirmed = [f for f in findings if f.get("status") == "confirmed"][:5]
+    total = sum(f.get("status") == "confirmed" for f in result.get("assessment",{}).get("findings",[]))
+    b._txt(d,(72,325),tr(f"{len(confirmed)} of {total} confirmed findings",f"{len(confirmed)} von {total} bestätigten Feststellungen"),b.F["small"],SLATE)
+    colors = {"P1":("#FCE4E4","#A32929"),"P2":("#FFF0D5","#965A00"),"P3":("#EAF3FF","#245A91"),"P4":("#EDF1F5","#53647B")}
+    if not confirmed:
+        card(im,(72,385,1168,590))
+        d=ImageDraw.Draw(im)
+        b._fit_title(d,tr("No confirmed findings","Keine bestätigten Feststellungen"),(100,405,1140,470),32,24,2,NAVY)
+        b._wrap(d,tr("This does not establish that the project is free of issues.","Dies belegt keine Fehlerfreiheit des Projekts."),(100,480,1140,565),b.F["body"],SLATE,max_lines=2)
+    for i,f in enumerate(confirmed):
+        y=385+i*235
+        card(im,(72,y,1168,y+220))
+        d=ImageDraw.Draw(im)
+        priority=f.get("priority")
+        tint,ink=colors.get(priority,("#EDF1F5",SLATE))
+        d.rounded_rectangle((96,y+18,190,y+68),14,fill=tint)
+        b._txt(d,(143,y+43),priority if priority in colors else "—",b.F["body_b"],ink,anchor="mm")
+        title,action=customer_finding(f,"de" if de else "en")
+        b._fit_title(d,_break_long_words(title),(210,y+15,1138,y+90),30,22,2,NAVY)
+        b._wrap(d,_break_long_words(action),(100,y+100,1138,y+200),b.F["small"],SLATE,spacing=4,max_lines=3)
+    _footer(d,"de" if de else "en")
+    b._txt(d,(1168,1706),"03",b.F["small"],NAVY,anchor="rs")
+    return im
