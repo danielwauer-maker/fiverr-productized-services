@@ -82,13 +82,6 @@ def render(result, out_dir):
     from reference_design_v2 import model_page
     model_page(result).save(paths[3], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('PRIORITIZED\nACTION PLAN'), 5)
-    for i, (title, text) in enumerate([
-        (tr('1  Validate findings'), tr('Review observations and intended semantics with the model owner.')),
-        (tr('2  Agree scope'), tr('Confirm priorities, dependencies, exclusions, effort and schedule before implementation.')),
-        (tr('3  Test changes'), tr('Compare representative totals, security behavior and relevant runtime measurements.')),
-        (tr('4  Reassess'), tr('Repeat the assessment after changes and document the evidence and remaining limitations.')),
-    ]):
-        _card(d, 405+i*280, tr(title), text, 240)
-    _footer(d, language); im.save(paths[4], 'PNG', optimize=True)
+    from reference_design_v2 import action_page
+    action_page(result, findings).save(paths[4], 'PNG', optimize=True)
     return paths
