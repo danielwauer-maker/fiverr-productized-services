@@ -75,3 +75,27 @@ def customer_finding(finding, language="en"):
         'Finding requires review',
         'Review the available evidence and relevant business context before deciding whether action is needed.',
     ))
+
+
+def customer_objects(finding, language="en", limit=5):
+    """Bounded projection of observed identifiers, never raw evidence or expressions."""
+    import re
+    rule = finding.get("rule_id")
+    if rule not in CUSTOMER_FINDINGS:
+        return []
+    def safe_name(value):
+        return isinstance(value, str) and len(value) <= 100 and bool(
+            re.fullmatch(r"[\w .%()&+\-]+", value)) and bool(value.strip())
+    names = set()
+    for record in finding.get("structured_evidence_v2") or []:
+        if not isinstance(record, dict) or record.get("rule_id") != rule:
+            continue
+        table = record.get("table_name")
+        measure = record.get("measure_name")
+        if safe_name(table) and safe_name(measure):
+            names.add(f"{table}[{measure}]")
+    ordered = sorted(names, key=lambda n: (n.casefold(), n))
+    shown = ordered[:limit]
+    if len(ordered) > limit:
+        shown.append(f"+ {len(ordered)-limit} weitere" if language == "de" else f"+ {len(ordered)-limit} more")
+    return shown
