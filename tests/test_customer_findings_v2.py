@@ -111,6 +111,37 @@ class NativeParserRegressionTests(unittest.TestCase):
             gov = next(f for f in findings if f['rule_id']=='GOV-003')
             self.assertEqual(gov['evidence']['description_not_observed_count'], 1)
             self.assertEqual({e['object_name'] for e in gov['structured_evidence_v2']}, {'Label'})
+            from customer_findings_v2 import customer_objects
+            from coverage_v2 import build_coverage
+            self.assertEqual(customer_objects(gov, 'de'), ['fact_sales[Label]'])
+            perf = next(f for f in findings if f['rule_id']=='PERF-001')
+            self.assertEqual(customer_objects(perf, 'de'), ['Sales (15 Visuals)'])
+            tampered = dict(gov)
+            tampered['structured_evidence_v2'] = [
+                dict(gov['structured_evidence_v2'][0], measure_name='Injected')
+            ]
+            self.assertEqual(customer_objects(tampered), [])
+            coverage = build_coverage(result, {}, findings, [], [])
+            import reportlab.platypus as platypus
+            original = platypus.Paragraph
+            texts = []
+            def capture(text, *args, **kwargs):
+                texts.append(str(text))
+                return original(text, *args, **kwargs)
+            from evaluate import evaluate
+            assessment = evaluate(findings)
+            assessment['coverage_v2'] = coverage
+            for language in ('de', 'en'):
+                texts.clear()
+                with patch.object(platypus, 'Paragraph', capture):
+                    generate_pdf({'package':'premium','language':language,
+                                  'assessment':assessment,'analysis':result}, root / f'{language}.pdf')
+                content = '\n'.join(texts)
+                self.assertIn('fact_sales[Label]', content)
+                self.assertIn('Sales (15', content)
+                self.assertIn('Tatsächliche Regelabdeckung' if language == 'de' else 'Actual rule coverage', content)
+                self.assertNotIn('relationships.tmdl', content)
+
 
 if __name__ == '__main__':
     unittest.main()
