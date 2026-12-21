@@ -46,7 +46,7 @@ def cover(result):
     def tr(en, german):
         return german if de else en
     assessment = result.get("assessment", {})
-    findings = [f for f in assessment.get("findings", []) if f.get("status") == "confirmed"]
+    findings = [f for f in assessment.get("findings", []) if f.get("status", "confirmed") == "confirmed"]
     score = assessment.get("score")
     im = background()
     d = ImageDraw.Draw(im)
@@ -139,8 +139,8 @@ def findings_page(result, findings):
     brand(d,72,48)
     b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
     b._fit_title(d,tr("DETAILED FINDINGS","DETAILLIERTE FESTSTELLUNGEN"),(72,200,1168,310),60,38,2,NAVY)
-    confirmed = [f for f in findings if f.get("status") == "confirmed"][:5]
-    total = sum(f.get("status") == "confirmed" for f in result.get("assessment",{}).get("findings",[]))
+    confirmed = [f for f in findings if f.get("status", "confirmed") == "confirmed"][:5]
+    total = sum(f.get("status", "confirmed") == "confirmed" for f in result.get("assessment",{}).get("findings",[]))
     b._txt(d,(72,325),tr(f"{len(confirmed)} of {total} confirmed findings",f"{len(confirmed)} von {total} bestätigten Feststellungen"),b.F["small"],SLATE)
     colors = {"P1":("#FCE4E4","#A32929"),"P2":("#FFF0D5","#965A00"),"P3":("#EAF3FF","#245A91"),"P4":("#EDF1F5","#53647B")}
     if not confirmed:
@@ -213,7 +213,7 @@ def action_page(result, findings):
     brand(d,72,48)
     b._txt(d,(220,95),"Power BI",b.F["h3"],NAVY)
     b._fit_title(d,tr("PRIORITIZED ACTION PLAN","PRIORISIERTER MASSNAHMENPLAN"),(72,200,1168,340),56,34,2,NAVY)
-    confirmed=[f for f in findings if f.get("status")=="confirmed"]
+    confirmed=[f for f in findings if f.get("status", "confirmed")=="confirmed"]
     confirmed.sort(key=lambda f: {"P1":1,"P2":2,"P3":3,"P4":4}.get(f.get("priority"),9))
     b._txt(d,(72,345),tr("Recommended sequence · validate before implementation","Empfohlene Reihenfolge · vor Umsetzung validieren"),b.F["small"],SLATE)
     for i,f in enumerate(confirmed[:5]):
