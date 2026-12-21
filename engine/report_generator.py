@@ -315,6 +315,19 @@ def generate_pdf(result, output_path: Path):
                           [Paragraph(_safe(value), styles["H2Blue"]) for label, value in metrics]], colWidths=[42*mm]*4)
     metric_table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),light),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("TOPPADDING",(0,0),(-1,-1),10),("BOTTOMPADDING",(0,0),(-1,-1),10)]))
     story.extend([metric_table, Spacer(1,8*mm)])
+    coverage = result["assessment"].get("coverage_v2", {}).get("overall", {})
+    counts = coverage.get("counts", {})
+    states = ("fully_assessed", "partially_assessed", "not_assessed", "applicability_unknown", "not_applicable", "out_of_scope")
+    values = [counts.get(key) for key in states]
+    total = coverage.get("catalog_count")
+    if all(type(v) is int and v >= 0 for v in values) and type(total) is int and total == sum(values) and total > 0:
+        labels = ("Vollständig geprüft", "Teilweise geprüft", "Nicht geprüft", "Anwendbarkeit offen", "Nicht anwendbar", "Außerhalb des Umfangs") if language == "de" else ("Fully assessed", "Partially assessed", "Not assessed", "Applicability unknown", "Not applicable", "Out of scope")
+        story.append(Paragraph("Tatsächliche Regelabdeckung" if language == "de" else "Actual rule coverage", styles["H2Blue"]))
+        story.append(Paragraph(_safe(f"{total} " + ("Katalogregeln: " if language == "de" else "catalog rules: ") + "; ".join(f"{label}: {value}" for label, value in zip(labels, values))), styles["BodySmall"]))
+        story.append(Paragraph("Teilprüfungen sind keine vollständigen Prüfungen. Der Score misst nicht die Prüfabdeckung." if language == "de" else "Partial checks are not complete assessments. The score does not measure coverage.", styles["Muted"]))
+        story.append(Spacer(1, 4*mm))
+    else:
+        story.append(Paragraph("Regelabdeckung nicht verfügbar." if language == "de" else "Rule coverage unavailable.", styles["Muted"]))
     sections = [
         ("Dashboard UX", "Visuelle Hierarchie, Navigation und Barrierefreiheit müssen mit Anwendern geprüft werden.", "Visual hierarchy, navigation and accessibility require user validation."),
         ("Datenmodell" if language == "de" else "Data model", "Beziehungen, Filterpfade und fachliche Granularität vor Änderungen validieren.", "Validate relationships, filter paths and business grain before changes."),
