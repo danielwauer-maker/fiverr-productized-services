@@ -76,15 +76,8 @@ def render(result, out_dir):
               basic_category_points(result, include_maximum=True)]
     executive(result, points).save(paths[1], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('DETAILED\nFINDINGS'), 3)
-    total = len(assessment.get('findings', []))
-    b._txt(d, (b.M, 365), (f'{len(findings)} von {total} Feststellungen. Empfehlungen auch im PDF.' if language == 'de' else f'Showing {len(findings)} of {total} confirmed findings. Recommendations also in PDF.'), b.F['tiny'], b.MUTED)
-    if not findings:
-        _card(d, 405, tr('No confirmed findings'), tr('This does not establish that the project is free of issues.'), 200)
-    for i, f in enumerate(findings):
-        title, action = customer_finding(f, language)
-        _card(d, 405+i*240, str(f.get('priority', '')) + '  |  ' + title, action, 220)
-    _footer(d, language); im.save(paths[2], 'PNG', optimize=True)
+    from reference_design_v2 import findings_page
+    findings_page(result, findings).save(paths[2], 'PNG', optimize=True)
 
     im,d = _base(result, 'DASHBOARD- UND\nMODELLPRÜFUNG' if language == 'de' else 'DASHBOARD &\nMODEL ASSESSMENT', 4)
     analysis = result.get('analysis') or {}
