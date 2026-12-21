@@ -10,7 +10,7 @@
     "include_blueprint": false,
     "include_live_consultation_minutes": 0,
     "offer_multiplier_low": 2.5,
-    "offer_multiplier_high": 5.0,
+    "offer_multiplier_high": 5,
     "positioning": "Focused diagnostic with the most important technical risks and next steps."
   },
   "standard": {
@@ -22,9 +22,9 @@
     "include_category_scores": true,
     "include_priority_matrix": true,
     "include_blueprint": false,
-    "include_live_consultation_minutes": 30,
-    "offer_multiplier_low": 3.0,
-    "offer_multiplier_high": 7.0,
+    "include_live_consultation_minutes": 0,
+    "offer_multiplier_low": 3,
+    "offer_multiplier_high": 7,
     "positioning": "Structured full health audit with prioritized findings and practical recommendations."
   },
   "premium": {
@@ -36,9 +36,9 @@
     "include_category_scores": true,
     "include_priority_matrix": true,
     "include_blueprint": true,
-    "include_live_consultation_minutes": 60,
+    "include_live_consultation_minutes": 0,
     "offer_multiplier_low": 3.5,
-    "offer_multiplier_high": 8.0,
-    "positioning": "Deep assessment with prioritized optimization blueprint, roadmap and consultation."
+    "offer_multiplier_high": 8,
+    "positioning": "Deep assessment with prioritized optimization blueprint, roadmap and written guidance."
   }
 }
