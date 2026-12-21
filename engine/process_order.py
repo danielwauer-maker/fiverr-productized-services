@@ -13,6 +13,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from analyzer_v1 import analyze
 from evaluate import evaluate
+from recommendation_v2 import build_recommendations
+from coverage_v2 import build_coverage
+from optimization_v2 import build_potential
 
 REQUIRED = [
     "order_id", "package", "project_path", "business_goal", "primary_concern",
@@ -25,6 +28,8 @@ def validate_order(order):
     missing = [k for k in REQUIRED if k not in order]
     if missing:
         raise ValueError(f"Missing required intake fields: {', '.join(missing)}")
+    if order.get("language", "en") not in ("en", "de"):
+        raise ValueError("language must be en or de")
     if order["package"] not in PACKAGES:
         raise ValueError("package must be basic, standard or premium")
     if order["scope_confirmed"] is not True:
@@ -49,10 +54,15 @@ def _dedupe_candidates(candidates):
         if rid not in grouped:
             grouped[rid] = dict(item)
             grouped[rid]["evidence_hits"] = [item.get("evidence")]
+            grouped[rid]["structured_evidence_v2"] = list(item.get("structured_evidence_v2", []))
         else:
             grouped[rid]["evidence_hits"].append(item.get("evidence"))
+            grouped[rid]["structured_evidence_v2"].extend(item.get("structured_evidence_v2", []))
             if item.get("confidence") == "high":
                 grouped[rid]["confidence"] = "high"
+    for candidate in grouped.values():
+        unique = {entry["evidence_id"]: entry for entry in candidate["structured_evidence_v2"]}
+        candidate["structured_evidence_v2"] = [unique[key] for key in sorted(unique)]
     return list(grouped.values())
 
 
@@ -70,7 +80,7 @@ def _build_review(analysis, order):
         decision = decisions.get(rule_id)
         if decision:
             status = decision.get("status")
-            merged = {**candidate, **decision}
+            merged = {**candidate, **decision, "structured_evidence_v2": candidate["structured_evidence_v2"]}
             if status == "confirmed":
                 confirmed.append(merged)
             else:
@@ -88,9 +98,9 @@ def _build_review(analysis, order):
         if rule_id in seen:
             continue
         if decision.get("status") == "confirmed":
-            confirmed.append(dict(decision))
+            confirmed.append({**decision, "structured_evidence_v2": []})
         else:
-            rejected.append(dict(decision))
+            rejected.append({**decision, "structured_evidence_v2": []})
 
     return confirmed, review_queue, rejected
 
@@ -100,9 +110,15 @@ def process(order):
     analysis = analyze(project_path)
     confirmed, review_queue, rejected = _build_review(analysis, order)
     assessment = evaluate(confirmed)
+    assessment["recommendation_schema_version"] = "2.0"
+    assessment["recommendations_v2"] = build_recommendations(assessment["findings"])
+    assessment["coverage_v2"] = build_coverage(analysis, order, confirmed, review_queue, rejected)
+    assessment["optimization_review"] = {"unresolved_rule_ids": sorted(item["rule_id"] for item in review_queue)}
+    assessment["optimization_potential_v2"] = build_potential(assessment, [item["rule_id"] for item in review_queue])
     return {
         "order_id": order["order_id"],
         "package": order["package"],
+        "language": order.get("language", "en"),
         "customer_name": order.get("customer_name", "Client"),
         "project_name": order.get("project_name") or analysis["summary"].get("project", "Power BI Project"),
         "report_date": order.get("report_date", "October 2026"),

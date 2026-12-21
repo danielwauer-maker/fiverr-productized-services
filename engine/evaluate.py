@@ -11,15 +11,15 @@ RULES = {r["id"]: r for r in ALL_RULES}
 
 
 def priority(severity: str, impact: str, effort: str) -> str:
-    s = ENGINE["classification"]["numeric_maps"]["severity"][severity]
-    i = ENGINE["classification"]["numeric_maps"]["business_impact"][impact]
-    e_bonus = {"low": 2, "medium": 1, "high": 0}[effort]
-    if severity == "critical": return "P1"
-    score = s * 2 + i * 2 + e_bonus
-    if score >= 10: return "P1"
-    if score >= 7: return "P2"
-    if score >= 5: return "P3"
-    return "P4"
+    # Urgency is independent of implementation effort.
+    ENGINE["classification"]["numeric_maps"]["effort"][effort]
+    matrix = {
+        "critical": {"low": "P1", "medium": "P1", "high": "P1"},
+        "high": {"low": "P2", "medium": "P2", "high": "P1"},
+        "medium": {"low": "P3", "medium": "P3", "high": "P2"},
+        "low": {"low": "P4", "medium": "P3", "high": "P3"},
+    }
+    return matrix[severity][impact]
 
 
 def evaluate(findings):

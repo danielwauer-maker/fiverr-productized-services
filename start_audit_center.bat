@@ -7,9 +7,11 @@ if not exist ".venv\Scripts\python.exe" (
   py -3 -m venv .venv
   if errorlevel 1 goto :error
   ".venv\Scripts\python.exe" -m pip install --upgrade pip
-  ".venv\Scripts\python.exe" -m pip install -r requirements.txt
-  if errorlevel 1 goto :error
 )
+
+echo Checking release dependencies...
+".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if errorlevel 1 goto :error
 
 echo Starting Power BI Audit Center...
 ".venv\Scripts\python.exe" run_audit_center.py

@@ -1,0 +1,49 @@
+{% if assessment_state == 'review_complete' %}
+<section class="card internal-section" aria-labelledby="commercial-heading">
+<h2 id="commercial-heading">Commercial intelligence — internal</h2>
+<p>Non-binding planning only. No customer export or offer transmission. Reconcile overlapping work before estimating.</p>
+{% if commercial_status %}<p role="status">Commercial status: {{ commercial_status | replace('_',' ') }}</p>{% endif %}
+<form method="post" action="/order/{{ order.order_id }}/commercial">
+<input type="hidden" name="action" value="select">
+{% for f in findings %}<label class="choice"><input type="checkbox" name="rule_id" value="{{ f.rule_id }}" {% if commercial_draft and f.rule_id in commercial_draft.plan.selected_rule_ids %}checked{% endif %}>{{ f.priority }} · {{ f.rule_id }} · {{ display_titles.get(f.rule_id,f.title) }}</label>{% endfor %}
+<button class="primary" type="submit">Prepare commercial scope</button>
+</form>
+{% set plan = commercial_selection if commercial_selection else (commercial_draft.plan if commercial_draft else none) %}
+{% if plan and plan.work_packages %}
+<p>Conditional target: {{ plan.conditional_target_score }}/100; not a validated improvement.</p>
+<form method="post" action="/order/{{ order.order_id }}/commercial">
+<input type="hidden" name="action" value="save">
+{% for id in plan.selected_rule_ids %}<input type="hidden" name="rule_id" value="{{ id }}">{% endfor %}
+{% for w in plan.work_packages %}
+{% set key = w.work_package_id %}
+{% set e = commercial_inputs.estimates.get(key,{}) if commercial_inputs else {} %}
+<fieldset><legend>{{ w.priority }} · {{ w.title }}</legend>
+<p>{{ w.technical_objective }}</p><p>Prerequisites: {{ w.prerequisites | join('; ') }}</p><p>Validation: {{ w.validation_steps | join('; ') }}</p>
+<label>Minimum hours <input name="lo_{{ key }}" type="number" min="0" step="any" value="{{ e.get('minimum_hours','') }}"></label>
+<label>Maximum hours <input name="hi_{{ key }}" type="number" min="0" step="any" value="{{ e.get('maximum_hours','') }}"></label>
+<label>Estimate rationale <textarea name="why_{{ key }}" maxlength="1000">{{ e.get('rationale','') }}</textarea></label>
+<label class="choice"><input type="checkbox" name="verified_{{ key }}" value="yes" {% if e.get('status') == 'operator_verified_estimate' %}checked{% endif %}> Operator verified estimate (not measured hours)</label>
+</fieldset>{% endfor %}
+{% set cfg = commercial_inputs.config if commercial_inputs else {} %}
+<label>Currency <select name="currency"><option value="">Select</option>{% for currency in ['USD','EUR'] %}<option {% if cfg.get('currency') == currency %}selected{% endif %}>{{ currency }}</option>{% endfor %}</select></label>
+{% for k,label in [('hourly_target','Hourly target after fee'),('fee_percent','Assumed platform fee %'),('contingency_percent','Contingency %'),('fixed_charges','Fixed target proceeds'),('rounding_increment','Price rounding increment'),('minimum_offer','Minimum offer')] %}
+<label>{{ label }} <input type="number" min="0" step="any" name="{{ k }}" value="{{ cfg.get(k) or '' }}"></label>
+{% endfor %}
+<label>Scope and overlap reconciliation <textarea name="scope_note" required minlength="10" maxlength="2000">{{ commercial_inputs.scope_note if commercial_inputs else '' }}</textarea></label>
+<label>Additional exclusions (one per line) <textarea name="exclusions">{{ commercial_inputs.exclusions | join('\n') if commercial_inputs else '' }}</textarea></label>
+<label>Explicit delivery days <input type="number" name="delivery_days" min="1" max="365" value="{{ commercial_inputs.delivery_days or '' if commercial_inputs else '' }}"></label>
+<button class="primary" type="submit">Save internal draft and calculate</button>
+</form>
+{% endif %}
+{% if commercial_draft %}
+{% if commercial_draft.pricing.calculation %}<p>Internal calculated gross offer: <strong>{{ commercial_draft.pricing.configuration.currency }} {{ commercial_draft.pricing.calculation.minimum.gross_offer }} – {{ commercial_draft.pricing.calculation.maximum.gross_offer }}</strong>. Before tax; not binding.</p>{% else %}<p>Calculation unavailable: missing estimates or configuration.</p>{% endif %}
+{% if commercial_status == 'ready_for_operator_review' %}
+<form method="post" action="/order/{{ order.order_id }}/commercial">
+<input type="hidden" name="action" value="review"><input type="hidden" name="draft_id" value="{{ commercial_draft.draft_id }}">
+<label>Reviewer <input name="reviewer" required maxlength="128"></label>
+<label>Review rationale <textarea name="review_rationale" required minlength="20" maxlength="2000"></textarea></label>
+<button class="primary" type="submit">Record internal commercial review</button>
+</form>{% endif %}
+{% endif %}
+</section>
+{% endif %}
