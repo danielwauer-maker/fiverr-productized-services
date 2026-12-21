@@ -57,12 +57,36 @@ def analyze(path:Path):
             continue
         table=tm.group(1).strip()
         tables.append(table)
-        for match in MEASURE_RE.finditer(text):
-            name,expr=match.groups()
-            remainder=text[match.end():].splitlines()
-            next_line=next((line.strip() for line in remainder if line.strip()), '')
-            single_line_complete=not next_line or bool(re.match(r'^(measure|column|table|relationship)\s',next_line,re.I))
-            measures.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'expression':expr.strip(),'expression_complete':single_line_complete and minimize(expr.strip())==expr.strip(),'source_path':f.relative_to(project).as_posix(),'source_line':text.count('\n',0,match.start(1))+1})
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            match = re.match(r"^([ \t]*)measure\s+('(?:[^']|'')+'|[^=]+?)\s*=\s*(.*)$", line)
+            if not match:
+                continue
+            indent, name, first = match.groups()
+            depth = len(indent.expandtabs(4))
+            body = []
+            for following in lines[i+1:]:
+                if following.strip() and len(following.expandtabs(4))-len(following.expandtabs(4).lstrip()) <= depth:
+                    break
+                body.append(following)
+            expression = [first.strip()]
+            fenced = first.strip() == "```"
+            complete = True
+            if fenced:
+                expression = []
+                complete = False
+                for item in body:
+                    if item.strip() == "```":
+                        complete = True
+                        break
+                    expression.append(item.strip())
+            else:
+                for item in body:
+                    if re.match(r"^\s*(?:formatString|displayFolder|lineageTag|description|dataCategory|annotation|extendedProperty|isHidden|detailRowsDefinition|formatStringDefinition)\b", item):
+                        break
+                    expression.append(item.strip())
+            expr = "\n".join(expression).strip()
+            measures.append({'table':table,'table_declared':True,'name':name.strip().strip("'").replace("''","'"),'expression':expr,'expression_complete':complete and bool(expr) and minimize(expr)==expr,'source_path':f.relative_to(project).as_posix(),'source_line':i+1})
         for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None,'source_path':f.relative_to(project).as_posix()})
     pages=[]; visuals=[]; json_parse_errors=0
     for f in jsons:
@@ -86,11 +110,14 @@ def analyze(path:Path):
         fc=(r.get('fromCardinality') or '').lower(); tc=(r.get('toCardinality') or '').lower()
         if fc=='many' and tc=='many': findings.append(candidate('REL-002',{'relationship':r},'high'))
     for m in measures:
-        e=m['expression']; upper=e.upper()
-        if '/' in e and 'DIVIDE(' not in upper: findings.append(candidate('DAX-003',{'measure':m['name'],'expression':e},'medium'))
+        e=m['expression']
+        # Remove quoted identifiers, strings and comments before token heuristics.
+        tokens = re.sub(r'"(?:""|[^"])*"|\'(?:\'\'|[^\'])*\'|\[[^\]]*\]|/\*[\s\S]*?\*/|//[^\n]*|--[^\n]*', ' ', e)
+        upper=tokens.upper()
+        if '/' in tokens and 'DIVIDE(' not in upper: findings.append(candidate('DAX-003',{'measure':m['name'],'expression':e},'medium'))
         if 'HASONEVALUE(' in upper and 'VALUES(' in upper: findings.append(candidate('DAX-004',{'measure':m['name'],'expression':e},'high'))
         if re.search(r'\bCOUNT\s*\(',upper): findings.append(candidate('DAX-005',{'measure':m['name'],'expression':e},'medium'))
-        if ('ISBLANK(' in upper and re.search(r'\b0\b',e)) or 'COALESCE(' in upper: findings.append(candidate('DAX-006',{'measure':m['name'],'expression':e},'medium'))
+        if ('ISBLANK(' in upper and re.search(r'\b0\b',tokens)) or 'COALESCE(' in upper: findings.append(candidate('DAX-006',{'measure':m['name'],'expression':e},'medium'))
         if re.search(r'\b(SUMX|AVERAGEX|FILTER)\s*\(',upper): findings.append(candidate('DAX-007',{'measure':m['name'],'expression':e},'low'))
         if upper.count('IF(')>=3: findings.append(candidate('DAX-008',{'measure':m['name'],'expression':e},'high'))
     date_like=[t for t in tables if re.search(r'(^|[^a-zA-Z0-9])(date|calendar|datum|kalender)([^a-zA-Z0-9]|$)',t,re.I)]
