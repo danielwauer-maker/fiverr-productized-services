@@ -228,13 +228,30 @@ def model_page(result):
             value=len(metadata[key]) if isinstance(metadata.get(key),list) else "—"
         b._txt(d,(x+25,y+18),label,b.F["label"],SLATE)
         b._txt(d,(x+25,y+52),str(value),b._font(54,True),NAVY)
+    card(im,(72,710,1168,1110))
+    d=ImageDraw.Draw(im)
+    b._txt(d,(100,730),tr("OBSERVED MODEL INVENTORY","BEOBACHTETER MODELLBESTAND"),b.F["label"],NAVY)
+    counts=[]
+    for label,key in [(tr("Tables","Tabellen"),"tables"),("Measures","measures"),(tr("Relationships","Beziehungen"),"relationships"),("Visuals","visuals")]:
+        value=summary.get(key)
+        if not (isinstance(value,int) and not isinstance(value,bool) and value>=0):
+            value=len(metadata[key]) if isinstance(metadata.get(key),list) else None
+        counts.append((label,value))
+    maximum=max([v for _,v in counts if v is not None]+[1])
+    maximum=max(1,maximum)
+    for i,(label,value) in enumerate(counts):
+        yy=790+i*65
+        b._fit_title(d,label,(100,yy,350,yy+40),25,19,1,NAVY)
+        d.rounded_rectangle((365,yy+10,1040,yy+32),8,fill="#E3EAF2")
+        if value is not None and value>0:
+            d.rounded_rectangle((365,yy+10,365+max(1,round(675*value/maximum)),yy+32),8,fill=GOLD if i==3 else "#245A91")
+        b._txt(d,(1135,yy+21),str(value) if value is not None else "—",b.F["body_b"],NAVY,anchor="rm")
+    b._wrap(d,tr("Object counts only; not a complexity or quality rating.","Nur Objektanzahlen; keine Komplexitäts- oder Qualitätsbewertung."),(100,1055,1138,1098),b.F["small"],SLATE,max_lines=1)
     sections=[
-        (tr("MODEL & DATA","MODELL UND DATEN"),tr("Observed project metadata and selected static indicators; completeness is not established.","Beobachtete Projektmetadaten und ausgewählte statische Hinweise; Vollständigkeit nicht nachgewiesen.")),
-        (tr("PERFORMANCE","LEISTUNG"),tr("Visual counts do not establish query activity or measured runtime.","Visualanzahlen belegen weder Abfrageaktivität noch gemessene Laufzeit.")),
-        (tr("BUSINESS & UX","GESCHÄFT UND UX"),tr("KPI semantics, accessibility and user acceptance require additional context.","KPI-Semantik, Barrierefreiheit und Anwenderakzeptanz erfordern zusätzlichen Kontext.")),
-        (tr("ASSESSMENT SCOPE","PRÜFUMFANG"),tr("Unchecked areas are not evidence of quality.","Ungeprüfte Bereiche sind kein Qualitätsnachweis."))]
+        (tr("STATIC MODEL REVIEW","STATISCHE MODELLPRÜFUNG"),tr("Available metadata and selected static indicators; completeness is not established.","Verfügbare Metadaten und ausgewählte statische Hinweise; Vollständigkeit nicht nachgewiesen.")),
+        (tr("VALIDATION BOUNDARY","VALIDIERUNGSGRENZEN"),tr("Runtime, KPI semantics, accessibility and user acceptance require further evidence.","Laufzeit, KPI-Semantik, Barrierefreiheit und Anwenderakzeptanz erfordern weitere Nachweise."))]
     for i,(label,body) in enumerate(sections):
-        y=710+i*220
+        y=1140+i*220
         card(im,(72,y,1168,y+200))
         d=ImageDraw.Draw(im)
         d.rounded_rectangle((96,y+25,110,y+175),6,fill=GOLD if i==1 else "#245A91")
