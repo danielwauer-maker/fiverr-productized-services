@@ -110,3 +110,28 @@ def customer_objects(finding, language="en", limit=5):
     if len(ordered) > limit:
         shown.append(f"+ {len(ordered)-limit} weitere" if language == "de" else f"+ {len(ordered)-limit} more")
     return shown
+
+
+def customer_validation(finding, recommendations, language="en"):
+    """Project reviewed bilingual validation guidance only from a linked recommendation."""
+    from recommendation_v2 import validate_recommendation
+    rule = finding.get("rule_id")
+    matches = [r for r in recommendations if isinstance(r, dict) and r.get("rule_id") == rule]
+    if len(matches) != 1:
+        return None
+    record = matches[0]
+    try:
+        validate_recommendation(record)
+        if set(record["evidence_ids"]) != {e["evidence_id"] for e in finding.get("structured_evidence_v2", [])}:
+            return None
+    except (ValueError, TypeError, KeyError):
+        return None
+    guidance = {
+        "GOV-003": ("Fachliche Definition, Einheit, Filterbedingungen und Verantwortlichkeit dokumentieren; KPI-Ergebnisse vor und nach der Änderung vergleichen.", "Document business definition, unit, filter conditions and ownership; compare KPI results before and after the change."),
+        "PERF-001": ("Repräsentative Interaktionen mit dem Performance Analyzer messen und dokumentieren; Änderungen nur bei nachgewiesenem Bedarf vornehmen.", "Measure and document representative interactions using Performance Analyzer; make changes only when justified by evidence."),
+        "DAX-003": ("Ergebnisse bei positiven, negativen, leeren und nullwertigen Nennern sowie in relevanten Filterkontexten vergleichen.", "Compare results for positive, negative, blank and zero denominators in relevant filter contexts."),
+        "REL-001": ("Filterpfade, Summen, Slicer und gegebenenfalls Sicherheitsrollen vor und nach Änderungen prüfen.", "Check filter paths, totals, slicers and applicable security roles before and after changes."),
+        "REL-002": ("Schlüssel-Eindeutigkeit, Granularität und Summen anhand repräsentativer Daten prüfen.", "Check key uniqueness, grain and totals using representative data."),
+    }
+    pair = guidance.get(rule)
+    return pair[0 if language == "de" else 1] if pair else None
