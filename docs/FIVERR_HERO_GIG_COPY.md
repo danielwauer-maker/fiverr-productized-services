@@ -44,7 +44,7 @@ Full Power BI health assessment covering model, DAX, performance, UX and busines
 **Revisions:** 1  
 **Scope target:** 1 PBIX/PBIP, up to ~10 pages, ~25 tables, ~50 measures  
 **Deliverable:** PDF assessment + 0–100 Health Score + technical validation matrix  
-**Consultation:** 30 minutes included  
+**Written support:** Clarification of findings and recommendations via Fiverr messages; no calls.  
 **Implementation:** Not included
 
 ### PREMIUM — Optimization Blueprint — $250
@@ -54,7 +54,7 @@ Deep Power BI audit plus prioritized technical optimization roadmap and examples
 **Revisions:** 1  
 **Scope target:** 1 PBIX/PBIP, up to ~20 pages, ~40 tables, ~100 measures  
 **Deliverable:** PDF assessment + Health Score + Optimization Blueprint and validation plan  
-**Consultation:** 60 minutes included  
+**Written support:** Clarification of findings, roadmap and validation plan via Fiverr messages; no calls.  
 **Implementation:** Not included
 
 ## 3. Gig Description
@@ -75,6 +75,8 @@ Depending on the package, I review:
 You receive a professional PDF assessment with a Health Score, confirmed findings, priorities, quick wins and actionable recommendations.
 
 This Gig is an expert audit and optimization plan — not a full dashboard rebuild. That keeps the scope focused and gives you an independent second opinion before investing time in implementation.
+
+All communication and clarification take place in writing via Fiverr messages. No calls or live meetings are required or offered.
 
 For large or enterprise models, please contact me before ordering so I can confirm the right scope.
 
@@ -120,7 +122,7 @@ Yes. That is one of the main use cases for this service. The assessment gives yo
 7. Optional: state how you found the Gig.
 
 ## 6. Scope Protection
-**Audit only:** Implementation, full dashboard rebuilds, unlimited DAX rewrites, data migration, large-scale data cleansing, ongoing project management and unlimited meetings are not included unless explicitly stated in a custom offer.
+**Audit only:** Implementation, full dashboard rebuilds, unlimited DAX rewrites, data migration, large-scale data cleansing, and ongoing project management are not included unless explicitly stated in a custom offer. Phone calls, video calls and live meetings are never offered.
 
 **Revision boundary:** A revision clarifies or corrects the delivered assessment. Re-analysis of a modified file is a new validation scope.
 
@@ -130,10 +132,9 @@ Prepared:
 - Additional 10 Report Pages — +$29
 - Additional 25 Measures — +$29
 - Additional Power BI Report — +$79
-- 30-Minute Expert Consultation — +$79
 - Re-Validation After Changes — +$99
 
-Launch recommendation: enable extras only after confirming capacity and package consultation terms. Use Custom Offers for oversized models and re-validation until real buyer behavior is known.
+Launch recommendation: enable extras only after confirming capacity and written support scope. Use Custom Offers for oversized models and re-validation until real buyer behavior is known.
 
 ## 8. Conversion Positioning
 **Primary promise:** Know what to fix before you spend time fixing it.
@@ -159,4 +160,4 @@ The buyer should leave with answers to four questions:
 - No unsupported claims or fake customer outcomes.
 - Demo material must be labeled as a demo/case study where applicable.
 - No external contact details or off-platform payment/contact prompts.
-- Standard includes 30 minutes and Premium includes 60 minutes of consultation, consistent with the existing package configuration. Confirm scheduling and Fiverr settings before publishing.
+- All packages use asynchronous written communication via Fiverr messages only. No phone, video or live consultation, including custom offers. Written support is limited to the agreed audit scope; no unlimited support.
