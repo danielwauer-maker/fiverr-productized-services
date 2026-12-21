@@ -32,7 +32,7 @@ class OptimizationTests(unittest.TestCase):
     def test_reference_standard_scenarios_and_categories(self):
         a = self.assessment()
         self.assertEqual((a['score'], a['band'], len(a['findings'])), (78, 'Good', 10))
-        self.assertEqual([sum(f['priority']==p for f in a['findings']) for p in ('P1','P2','P3')], [6,2,2])
+        self.assertEqual([sum(f['priority']==p for f in a['findings']) for p in ('P1', 'P2', 'P3', 'P4')], [5, 0, 3, 2])
         self.assertEqual(sum(f['score_deduction'] for f in a['findings']), 22)
         scenarios = a['optimization_potential_v2']['scenarios']
         self.assertEqual([s['scenario_type'] for s in scenarios], ['no_changes','quick_wins','p1','p1_p2','all_confirmed'])
