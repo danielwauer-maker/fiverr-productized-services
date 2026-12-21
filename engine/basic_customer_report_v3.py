@@ -79,27 +79,8 @@ def render(result, out_dir):
     from reference_design_v2 import findings_page
     findings_page(result, findings).save(paths[2], 'PNG', optimize=True)
 
-    im,d = _base(result, 'DASHBOARD- UND\nMODELLPRÜFUNG' if language == 'de' else 'DASHBOARD &\nMODEL ASSESSMENT', 4)
-    analysis = result.get('analysis') or {}
-    metadata = analysis.get('metadata') or {}
-    summary = analysis.get('summary') or {}
-    def count(key):
-        value = summary.get(key)
-        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
-            return str(value)
-        value = metadata.get(key)
-        return str(len(value)) if isinstance(value, list) else tr('Unavailable')
-    for i, (label, key) in enumerate([('Tabellen' if language == 'de' else 'Tables','tables'),('Measures','measures'),('Beziehungen' if language == 'de' else 'Relationships','relationships'),('Visuals','visuals')]):
-        x = b.M + (i % 2)*550
-        y = 405 + (i // 2)*105
-        b._rr(d,(x,y,x+520,y+90),14)
-        b._txt(d,(x+18,y+12),label,b.F['small'],b.MUTED)
-        b._txt(d,(x+18,y+45),count(key),b.F['body_b'],b.NAVY)
-    _card(d, 640, tr('STATIC ANALYSIS'), tr('The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.'), 220)
-    _card(d, 870, tr('PERFORMANCE'), tr('Query activity, runtime, cardinality and production behavior are not established by static visual counts.'), 220)
-    _card(d, 1100, tr('BUSINESS AND UX'), tr('KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.'), 220)
-    _card(d, 1330, tr('SCORES'), tr('The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.'), 220)
-    _footer(d, language); im.save(paths[3], 'PNG', optimize=True)
+    from reference_design_v2 import model_page
+    model_page(result).save(paths[3], 'PNG', optimize=True)
 
     im,d = _base(result, tr('PRIORITIZED\nACTION PLAN'), 5)
     for i, (title, text) in enumerate([
