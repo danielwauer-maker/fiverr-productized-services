@@ -27,7 +27,7 @@ LIMITATIONS = {
     'DMA-004': 'A dimension-to-dimension relationship alone does not establish excessive snowflaking or measured performance impact.',
     'PERF-001': 'Static visual count is not measured slowness; query-generating visuals, durations and resource use are not measured.',
     'GOV-001': 'A naming pattern does not by itself establish poor governance or business meaning.',
-    'GOV-003': 'The current detector does not inspect descriptions or identify business-critical measures; documentation status is unavailable.',
+    'GOV-003': 'The detector observes preceding TMDL description comments; unobserved descriptions and business criticality require expert verification.',
 }
 
 # Mask all DAX string literals rather than attempting to identify every secret.
@@ -162,7 +162,7 @@ def build_records(finding, measures, relationships, columns, visuals, pages):
                     observed_value=evidence.get('visual_count'), query_generating_visual_count=None)
     elif rid in {'GOV-001', 'GOV-003'}:
         for measure in measures:
-            if rid == 'GOV-003' or measure['name'] in evidence.get('suspicious_measure_names', []):
+            if (rid == 'GOV-003' and measure.get('description_status') != 'present') or measure['name'] in evidence.get('suspicious_measure_names', []):
                 add('measure_metadata', 'A measure was observed; the existing detector does not establish business criticality.',
                     object_type='measure', object_name=measure['name'], table_name=measure['table'] if measure.get('table_declared') else None,
                     measure_name=measure['name'], qualified_object_name=f"{measure['table']}[{measure['name']}]" if measure.get('table_declared') else None,
