@@ -1,0 +1,22 @@
+name: Reference visual proof
+on:
+  push:
+    branches: [feature/report-reference-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python scripts/build_reference_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-visual-proof
+          path: reference-preview/
+          if-no-files-found: error

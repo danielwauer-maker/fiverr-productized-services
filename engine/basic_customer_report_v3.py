@@ -66,79 +66,22 @@ def render(result, out_dir):
     assessment = result.get('assessment', {})
     findings = _findings(result)
 
-    im,d = _base(result, tr('POWER BI\nQUICK AUDIT'), 1)
-    b._rr(d, (b.M, 440, b.W-b.M, 730), 24)
-    b._txt(d, (b.M+42, 475), tr('OVERALL HEALTH SCORE'), b.F['label'], b.MUTED)
+    from reference_design_v2 import cover
     score = assessment.get('score')
-    if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100:
-        b._txt(d, (b.M+42, 530), str(score), b.F['score'], b.NAVY)
-        b._txt(d, (b.M+240, 570), '/ 100', b.F['score2'], b.MUTED)
-        b._txt(d, (b.M+42, 670), tr(str(assessment.get('band') or 'Not rated')), b.F['body_b'], b.BLUE)
-    else:
-        b._txt(d, (b.M+42, 555), tr('Unavailable'), b.F['h2'], b.NAVY)
-    _card(d, 770, tr('CONFIRMED FINDINGS'), (f'{len(assessment.get("findings", []))} bestätigte Feststellungen im Prüfumfang.' if language == 'de' else f'{len(assessment.get("findings", []))} findings in the assessed scope.'), 190)
-    _card(d, 1000, tr('ASSESSMENT BOUNDARY'), tr('Static indicators require semantic, business and, where relevant, runtime validation. Unchecked areas are not evidence of quality.'), 240)
-    _footer(d, language); im.save(paths[0], 'PNG', optimize=True)
+    cover(dict(result, package='basic')).save(paths[0], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('EXECUTIVE\nSUMMARY'), 2)
-    _card(d, 405, tr('OVERALL QUALITY SCORE (WEIGHTED)'),
-          f'{score}/100' if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100 else tr('Unavailable'), 160)
-    b._txt(d, (b.M, 590), tr('CATEGORY SCORE POINTS'), b.F['label'], b.MUTED)
+    from reference_design_v2 import executive
     from report_generator import basic_category_points
-    for i, (label, points, maximum) in enumerate(basic_category_points(result, include_maximum=True)):
-        y = 635 + i * 85
-        b._rr(d, (b.M, y, b.W-b.M, y+70), 14)
-        b._txt(d, (b.M+30, y+20), tr(label), b.F['body_b'], b.NAVY)
-        b._txt(d, (b.W-b.M-30, y+25), f'{points} / {maximum}' if points != 'Unavailable' else tr(points), b.F['small'], b.NAVY, anchor='rm')
-        if points != 'Unavailable' and 0 <= float(points) <= maximum:
-            left, right = b.M+30, b.W-b.M-30
-            d.rounded_rectangle((left, y+54, right, y+62), 4, fill='#D9E0E7')
-            end = left + int((right-left)*float(points)/maximum)
-            if end > left:
-                d.rounded_rectangle((left, y+54, end, y+62), 4, fill=b.BLUE)
-    _card(d, 1170, tr('ASSESSMENT & NEXT STEP'),
-          tr('Points reflect confirmed findings, not complete coverage. Validate semantics, business context and runtime before changes.'), 230)
-    _footer(d, language); im.save(paths[1], 'PNG', optimize=True)
+    points = [(tr(label), value, maximum) for label, value, maximum in
+              basic_category_points(result, include_maximum=True)]
+    executive(result, points).save(paths[1], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('DETAILED\nFINDINGS'), 3)
-    total = len(assessment.get('findings', []))
-    b._txt(d, (b.M, 365), (f'{len(findings)} von {total} Feststellungen. Empfehlungen auch im PDF.' if language == 'de' else f'Showing {len(findings)} of {total} confirmed findings. Recommendations also in PDF.'), b.F['tiny'], b.MUTED)
-    if not findings:
-        _card(d, 405, tr('No confirmed findings'), tr('This does not establish that the project is free of issues.'), 200)
-    for i, f in enumerate(findings):
-        title, action = customer_finding(f, language)
-        _card(d, 405+i*240, str(f.get('priority', '')) + '  |  ' + title, action, 220)
-    _footer(d, language); im.save(paths[2], 'PNG', optimize=True)
+    from reference_design_v2 import findings_page
+    findings_page(result, findings).save(paths[2], 'PNG', optimize=True)
 
-    im,d = _base(result, 'DASHBOARD- UND\nMODELLPRÜFUNG' if language == 'de' else 'DASHBOARD &\nMODEL ASSESSMENT', 4)
-    analysis = result.get('analysis') or {}
-    metadata = analysis.get('metadata') or {}
-    summary = analysis.get('summary') or {}
-    def count(key):
-        value = summary.get(key)
-        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
-            return str(value)
-        value = metadata.get(key)
-        return str(len(value)) if isinstance(value, list) else tr('Unavailable')
-    for i, (label, key) in enumerate([('Tabellen' if language == 'de' else 'Tables','tables'),('Measures','measures'),('Beziehungen' if language == 'de' else 'Relationships','relationships'),('Visuals','visuals')]):
-        x = b.M + (i % 2)*550
-        y = 405 + (i // 2)*105
-        b._rr(d,(x,y,x+520,y+90),14)
-        b._txt(d,(x+18,y+12),label,b.F['small'],b.MUTED)
-        b._txt(d,(x+18,y+45),count(key),b.F['body_b'],b.NAVY)
-    _card(d, 640, tr('STATIC ANALYSIS'), tr('The assessment uses available project metadata and selected static indicators. It does not establish complete rule coverage.'), 220)
-    _card(d, 870, tr('PERFORMANCE'), tr('Query activity, runtime, cardinality and production behavior are not established by static visual counts.'), 220)
-    _card(d, 1100, tr('BUSINESS AND UX'), tr('KPI meaning, ownership, business impact, accessibility and user acceptance require additional context.'), 220)
-    _card(d, 1330, tr('SCORES'), tr('The overall score is a rule-based assessment score, not proof that all categories have been fully reviewed.'), 220)
-    _footer(d, language); im.save(paths[3], 'PNG', optimize=True)
+    from reference_design_v2 import model_page
+    model_page(result).save(paths[3], 'PNG', optimize=True)
 
-    im,d = _base(result, tr('PRIORITIZED\nACTION PLAN'), 5)
-    for i, (title, text) in enumerate([
-        (tr('1  Validate findings'), tr('Review observations and intended semantics with the model owner.')),
-        (tr('2  Agree scope'), tr('Confirm priorities, dependencies, exclusions, effort and schedule before implementation.')),
-        (tr('3  Test changes'), tr('Compare representative totals, security behavior and relevant runtime measurements.')),
-        (tr('4  Reassess'), tr('Repeat the assessment after changes and document the evidence and remaining limitations.')),
-    ]):
-        _card(d, 405+i*280, tr(title), text, 240)
-    _footer(d, language); im.save(paths[4], 'PNG', optimize=True)
+    from reference_design_v2 import action_page
+    action_page(result, findings).save(paths[4], 'PNG', optimize=True)
     return paths

@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "engine"))
 from test_basic_image_report import sample_result
 from report_generator import generate_pdf
-from basic_image_report_v2 import generate_basic_report_images
+from basic_customer_report_v3 import render as generate_basic_report_images
 
 def main():
     parser = argparse.ArgumentParser()
