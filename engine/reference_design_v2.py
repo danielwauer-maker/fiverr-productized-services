@@ -21,6 +21,8 @@ def background(interior=False):
         d.rectangle((0,0,w,h),fill="#FCFDFE")
         d.polygon(_curve([(int(w*.72),0),(int(w*.88),30),(int(w*.92),160),(w,220)])+[(w,0)],fill="#EEF5FC")
         d.rectangle((72,170,155,177),fill=GOLD)
+        d.polygon(_curve([(int(w*.78),h),(int(w*.92),h-22),(int(w*.95),h-65),(w,h-100)])+[(w,h)],fill="#E7F1FB")
+        d.polygon(_curve([(int(w*.91),h),(int(w*.96),h-12),(int(w*.98),h-35),(w,h-58)])+[(w,h)],fill=GOLD)
         return im
     for i,(x,top) in enumerate(((.70,.29),(.80,.21),(.90,.12))):
         x=int(w*x); top=int(h*top); bottom=int(h*.48)
@@ -60,7 +62,7 @@ def cover(result):
     b._txt(d,(220,110),"Power BI",b._font(40,True),NAVY)
     titles = {
         "basic":tr("QUICK AUDIT","KURZPRÜFUNG"),
-        "standard":tr("HEALTH AUDIT","HEALTH AUDIT"),
+        "standard":tr("HEALTH AUDIT","QUALITÄTSPRÜFUNG"),
         "premium":tr("COMPLETE ASSESSMENT","UMFASSENDE PRÜFUNG"),
     }
     b._txt(d,(72,205),"POWER BI",b._font(100,True),NAVY)
@@ -250,8 +252,8 @@ def observed_edges(metadata):
             tables.add(name)
     def endpoint(rel,side):
         value=rel.get(side+"Table")
-        if isinstance(value,str) and value in tables:
-            return value
+        if value is not None:
+            return value if isinstance(value,str) and value in tables else None
         value=rel.get(side+"Column")
         if not isinstance(value,str):
             return None
@@ -279,7 +281,7 @@ def model_page(result):
     analysis=result.get("analysis") or {}
     summary=analysis.get("summary") or {}
     metadata=analysis.get("metadata") or {}
-    for i,(label,key) in enumerate([(tr("Tables","Tabellen"),"tables"),("Measures","measures"),(tr("Relationships","Beziehungen"),"relationships"),("Visuals","visuals")]):
+    for i,(label,key) in enumerate([(tr("Tables","Tabellen"),"tables"),(tr("Measures","Kennzahlen"),"measures"),(tr("Relationships","Beziehungen"),"relationships"),("Visuals","visuals")]):
         x=72+(i%2)*555
         y=365+(i//2)*160
         card(im,(x,y,x+541,y+145))
@@ -295,12 +297,13 @@ def model_page(result):
     edges=observed_edges(metadata)
     if edges:
         for i,(left,right) in enumerate(edges[:3]):
-            yy=785+i*85
+            yy=785+i*85 if len(edges)>1 else 865
             for xx,name in [(100,left),(720,right)]:
-                d.rounded_rectangle((xx,yy,xx+410,yy+64),10,fill="#EEF5FC",outline="#C7D6E6",width=2)
-                b._fit_title(d,name,(xx+12,yy+6,xx+398,yy+58),25,17,2,NAVY)
-            d.line((510,yy+32,720,yy+32),fill="#245A91",width=4)
-            d.ellipse((609,yy+26,621,yy+38),fill=GOLD)
+                d.rounded_rectangle((xx,yy,xx+410,yy+(64 if len(edges)>1 else 105)),10,fill="#EEF5FC",outline="#C7D6E6",width=2)
+                b._fit_title(d,name,(xx+12,yy+6,xx+398,yy+(58 if len(edges)>1 else 99)),25,17,2,NAVY)
+            mid=yy+(32 if len(edges)>1 else 52)
+            d.line((510,mid,720,mid),fill="#245A91",width=4)
+            d.ellipse((609,mid-6,621,mid+6),fill=GOLD)
         note=tr(f"Showing {min(3,len(edges))} of {len(edges)} observed table pairs; no filter direction inferred.",f"{min(3,len(edges))} von {len(edges)} beobachteten Tabellenpaaren; keine Filterrichtung abgeleitet.")
     else:
         note=tr("No verified table pairs available for visualization.","Keine verifizierbaren Tabellenpaare zur Visualisierung verfügbar.")
@@ -334,8 +337,8 @@ def action_page(result, findings):
     confirmed.sort(key=lambda f: {"P1":1,"P2":2,"P3":3,"P4":4}.get(f.get("priority"),9))
     b._txt(d,(72,345),tr("Recommended sequence · validate before implementation","Empfohlene Reihenfolge · vor Umsetzung validieren"),b.F["small"],SLATE)
     for i,f in enumerate(confirmed[:5]):
-        y=400+i*195
-        card(im,(72,y,1168,y+180))
+        y=400+i*175
+        card(im,(72,y,1168,y+165))
         d=ImageDraw.Draw(im)
         d.ellipse((96,y+20,154,y+78),fill="#FFF0C0")
         b._txt(d,(125,y+49),str(i+1),b.F["h3"],NAVY,anchor="mm")
@@ -347,18 +350,18 @@ def action_page(result, findings):
         impact=levels.get(f.get("impact"),"—")
         effort=levels.get(f.get("effort"),"—")
         b._fit_title(d,tr("Impact","Auswirkung")+": "+impact+"    ·    "+tr("Indicative effort","Geschätzter Aufwand")+": "+effort,(175,y+78,1138,y+108),20,16,1,SLATE)
-        b._wrap(d,_break_long_words(action),(175,y+112,1138,y+171),b._font(20),SLATE,spacing=2,max_lines=2)
-    y=400+min(len(confirmed),5)*195
-    card(im,(72,y,1168,y+200))
+        b._wrap(d,_break_long_words(action),(175,y+112,1138,y+158),b._font(20),SLATE,spacing=2,max_lines=2)
+    y=400+min(len(confirmed),5)*175
+    card(im,(72,y,1168,y+290))
     d=ImageDraw.Draw(im)
     b._fit_title(d,tr("VALIDATE & REASSESS","VALIDIEREN UND ERNEUT PRÜFEN"),(100,y+15,1138,y+65),28,22,2,NAVY)
     for i,label in enumerate([tr("Validate","Validieren"),tr("Agree scope","Umfang klären"),tr("Test changes","Änderungen testen"),tr("Reassess","Erneut prüfen")]):
         xx=100+i*260
-        d.rounded_rectangle((xx,y+75,xx+240,y+145),12,fill="#EEF5FC")
-        b._fit_title(d,f"{i+1} · "+label,(xx+8,y+82,xx+232,y+138),23,17,2,NAVY)
+        d.rounded_rectangle((xx,y+75,xx+240,y+215),12,fill="#EEF5FC")
+        b._fit_title(d,f"{i+1} · "+label,(xx+8,y+82,xx+232,y+205),23,17,2,NAVY)
         if i<3:
-            d.line((xx+241,y+110,xx+259,y+110),fill="#245A91",width=3)
-    b._wrap(d,tr("No implementation deadline is implied.","Keine verbindliche Umsetzungsfrist."),(100,y+155,1138,y+190),b.F["small"],SLATE,max_lines=1)
+            d.line((xx+241,y+145,xx+259,y+145),fill="#245A91",width=3)
+    b._wrap(d,tr("No implementation deadline is implied.","Keine verbindliche Umsetzungsfrist."),(100,y+230,1138,y+270),b.F["small"],SLATE,max_lines=1)
     _footer(d,"de" if de else "en")
     b._txt(d,(1168,1706),"05",b.F["small"],NAVY,anchor="rs")
     return im
