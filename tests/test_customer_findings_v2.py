@@ -129,7 +129,7 @@ class NativeParserRegressionTests(unittest.TestCase):
                 texts.append(str(text))
                 return original(text, *args, **kwargs)
             from evaluate import evaluate
-            assessment = evaluate(findings)
+            assessment = evaluate([{**f, 'status': 'confirmed'} for f in findings])
             assessment['coverage_v2'] = coverage
             for language in ('de', 'en'):
                 texts.clear()
