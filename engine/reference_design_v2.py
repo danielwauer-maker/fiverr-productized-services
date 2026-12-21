@@ -1,5 +1,6 @@
 """Reference-inspired artwork; no assessment data is embedded in the design."""
 from PIL import Image, ImageDraw, ImageFilter
+import textwrap
 import basic_image_report as b
 
 NAVY = "#07152F"
@@ -45,7 +46,7 @@ def cover(result):
     def tr(en, german):
         return german if de else en
     assessment = result.get("assessment", {})
-    findings = assessment.get("findings", [])
+    findings = [f for f in assessment.get("findings", []) if f.get("status") == "confirmed"]
     score = assessment.get("score")
     im = background()
     d = ImageDraw.Draw(im)
@@ -61,7 +62,7 @@ def cover(result):
     b._txt(d,(76,530),tr("Dashboard & Model Quality Assessment","Dashboard- und Modellprüfung"),b._font(32),SLATE)
     d.rectangle((76,590,160,597),fill=GOLD)
     project = str(result.get("project_name") or tr("Power BI project","Power-BI-Projekt"))
-    b._wrap(d,project,(76,620,1160,700),b._font(30,True),NAVY,max_lines=2)
+    b._wrap(d," ".join(p for w in project.split() for p in textwrap.wrap(w,25)),(76,620,1160,700),b._font(30,True),NAVY,max_lines=2)
     b._wrap(d,str(result.get("report_date") or ""),(76,710,1160,755),b.F["body"],SLATE,max_lines=1)
     card(im,(72,795,1168,1120))
     d=ImageDraw.Draw(im)
@@ -69,9 +70,9 @@ def cover(result):
     valid = isinstance(score,(int,float)) and not isinstance(score,bool) and 0<=score<=100
     b._txt(d,(112,875),str(score) if valid else "—",b._font(125,True),NAVY)
     if valid:
-        b._txt(d,(360,925),"/ 100",b._font(52,True),SLATE)
+        right = d.textbbox((112,875),str(score),font=b._font(125,True))[2]
+        b._txt(d,(right+24,925),"/ 100",b._font(52,True),SLATE)
     b._wrap(d,tr("Rule-based score, not proof of complete coverage.","Regelbasierte Bewertung, kein Nachweis vollständiger Prüfabdeckung."),(112,1040,1128,1100),b.F["small"],SLATE,max_lines=2)
-    overall=assessment.get("coverage_v2",{}).get("overall",{})
     items=[
         (tr("Confirmed findings","Bestätigte Feststellungen"),str(len(findings)),"#EAF3FF"),
         (tr("Priority P1","Priorität P1"),str(sum(f.get("priority")=="P1" for f in findings)),"#FFF4C7"),
@@ -85,5 +86,6 @@ def cover(result):
         b._txt(d,(x+54,1214),str(i+1),b.F["h3"],NAVY,anchor="mm")
         b._fit_title(d,label,(x+24,1260,x+332,1335),26,20,2,NAVY)
         b._fit_title(d,value,(x+24,1340,x+332,1410),36,21,2,NAVY)
-    b._footer(d) if not de else b._txt(d,(72,1660),"Erstellt von Daniel Wauer",b.F["label"],NAVY)
+    from basic_customer_report_v3 import _footer
+    _footer(d, "de" if de else "en")
     return im
