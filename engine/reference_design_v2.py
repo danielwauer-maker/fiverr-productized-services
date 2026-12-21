@@ -247,7 +247,7 @@ def observed_edges(metadata):
         value=rel.get(side+"Column")
         if not isinstance(value,str):
             return None
-        match=re.fullmatch(r"'((?:[^']|'')+)'\\..+",value)
+        match=re.fullmatch(r"'((?:[^']|'')+)'[.].+",value)
         name=match.group(1).replace("''","'") if match else value.split(".",1)[0] if "." in value else None
         return name if name in tables else None
     edges=set()
