@@ -135,7 +135,7 @@ class BasicImageReportTests(unittest.TestCase):
                 self.assertEqual({k:v for k,v in baseline.items() if k != "text"},
                                  {k:v for k,v in offer.items() if k != "text"})
                 if language == "de":
-                    self.assertIn("Gesamtbewertung: 77/100", build_delivery_summary(result))
+                    self.assertIn("Bewertung im untersuchten Prüfumfang: 77/100", build_delivery_summary(result))
                     self.assertIn("Geschätzter Aufwand", offer["text"])
             result["language"] = "fr"
             with self.assertRaises(ValueError):
