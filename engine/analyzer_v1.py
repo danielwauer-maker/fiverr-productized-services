@@ -53,10 +53,9 @@ def analyze(path:Path):
                     'crossFilteringBehavior':prop(block,'crossFilteringBehavior'),'isActive':prop(block,'isActive')})
             continue
         tm=TABLE_RE.search(text)
-        if not tm:
-            continue
-        table=tm.group(1).strip()
-        tables.append(table)
+        table=tm.group(1).strip() if tm else None
+        if tm:
+            tables.append(table)
         lines = text.splitlines()
         for i, line in enumerate(lines):
             match = re.match(r"^([ \t]*)measure\s+('(?:[^']|'')+'|[^=]+?)\s*=\s*(.*)$", line)
@@ -65,8 +64,11 @@ def analyze(path:Path):
             indent, name, first = match.groups()
             depth = len(indent.expandtabs(4))
             body = []
+            ambiguous_continuation = False
             for following in lines[i+1:]:
                 if following.strip() and len(following.expandtabs(4))-len(following.expandtabs(4).lstrip()) <= depth:
+                    if re.match(r'^\s*[+*/&<>=,-]', following):
+                        ambiguous_continuation = True
                     break
                 body.append(following)
             expression = [first.strip()]
@@ -91,7 +93,7 @@ def analyze(path:Path):
             while preceding >= 0 and lines[preceding].strip().startswith('///'):
                 description = description or bool(lines[preceding].strip()[3:].strip())
                 preceding -= 1
-            measures.append({'description_status':'present' if description else 'not_observed','table':table,'table_declared':True,'name':name.strip().strip("'").replace("''","'"),'expression':expr,'expression_complete':complete and bool(expr) and minimize(expr)==expr,'source_path':f.relative_to(project).as_posix(),'source_line':i+1})
+            measures.append({'description_status':'present' if description else 'not_observed','table':table,'table_declared':bool(tm),'name':name.strip().strip("'").replace("''","'"),'expression':expr,'expression_complete':bool(tm) and complete and not ambiguous_continuation and bool(expr) and minimize(expr)==expr,'source_path':f.relative_to(project).as_posix(),'source_line':i+1})
         for name,expr in COLUMN_RE.findall(text): columns.append({'table':table,'table_declared':bool(tm),'name':name.strip(),'calculated':bool(expr.strip()),'expression':expr.strip() or None,'source_path':f.relative_to(project).as_posix()})
     pages=[]; visuals=[]; json_parse_errors=0
     for f in jsons:
