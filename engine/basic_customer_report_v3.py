@@ -66,19 +66,9 @@ def render(result, out_dir):
     assessment = result.get('assessment', {})
     findings = _findings(result)
 
-    im,d = _base(result, tr('POWER BI\nQUICK AUDIT'), 1)
-    b._rr(d, (b.M, 440, b.W-b.M, 730), 24)
-    b._txt(d, (b.M+42, 475), tr('OVERALL HEALTH SCORE'), b.F['label'], b.MUTED)
+    from reference_design_v2 import cover
     score = assessment.get('score')
-    if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100:
-        b._txt(d, (b.M+42, 530), str(score), b.F['score'], b.NAVY)
-        b._txt(d, (b.M+240, 570), '/ 100', b.F['score2'], b.MUTED)
-        b._txt(d, (b.M+42, 670), tr(str(assessment.get('band') or 'Not rated')), b.F['body_b'], b.BLUE)
-    else:
-        b._txt(d, (b.M+42, 555), tr('Unavailable'), b.F['h2'], b.NAVY)
-    _card(d, 770, tr('CONFIRMED FINDINGS'), (f'{len(assessment.get("findings", []))} bestätigte Feststellungen im Prüfumfang.' if language == 'de' else f'{len(assessment.get("findings", []))} findings in the assessed scope.'), 190)
-    _card(d, 1000, tr('ASSESSMENT BOUNDARY'), tr('Static indicators require semantic, business and, where relevant, runtime validation. Unchecked areas are not evidence of quality.'), 240)
-    _footer(d, language); im.save(paths[0], 'PNG', optimize=True)
+    cover(result).save(paths[0], 'PNG', optimize=True)
 
     im,d = _base(result, tr('EXECUTIVE\nSUMMARY'), 2)
     _card(d, 405, tr('OVERALL QUALITY SCORE (WEIGHTED)'),
